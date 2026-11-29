@@ -33,8 +33,27 @@ if ! grep -q '^REDIS_PASSWORD=' .env; then
 fi
 REDIS_PASSWORD="$(grep '^REDIS_PASSWORD=' .env | tail -1 | cut -d= -f2-)" docker compose -f deploy/docker-compose.yml up -d --wait
 
-npm ci
+# Reinstall dependencies only when package-lock.json or the Node version changed since the last install.
+# npm ci deletes node_modules first, so a stale marker never survives a reinstall.
+DEPS_HASH="$( (cat package-lock.json; node -v) | sha256sum | cut -d' ' -f1)"
+if [ -d node_modules ] && [ "$(cat node_modules/.deps-hash 2>/dev/null)" = "$DEPS_HASH" ]; then
+  echo "Dependencies unchanged; skipping npm ci"
+else
+  echo "Installing dependencies (npm ci)..."
+  SECONDS=0
+  # An interrupted install can leave folders npm ci fails to remove (ENOTEMPTY); clear them first.
+  rm -rf node_modules
+  # A hung install fails the deploy after 15 minutes instead of blocking it forever.
+  if ! timeout 900 npm ci --no-audit --no-fund --prefer-offline; then
+    echo "ERROR: npm ci failed or took longer than 15 minutes"; exit 1
+  fi
+  echo "$DEPS_HASH" > node_modules/.deps-hash
+  echo "npm ci finished in ${SECONDS}s"
+fi
+echo "Building Next.js..."
+SECONDS=0
 NODE_ENV=production NEXT_PUBLIC_API_URL="$PUBLIC_URL" npx next build
+echo "next build finished in ${SECONDS}s"
 
 # nginx micro-cache directory for /api/products (proxy_cache_path in nginx.conf).
 mkdir -p /var/cache/nginx/ipdokan
