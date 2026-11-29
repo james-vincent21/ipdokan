@@ -199,7 +199,8 @@ html[data-theme="dark"] .checkout-page {
 html[data-theme="dark"] .product-detail-image {
     background: linear-gradient(145deg, #f5f7fb, #dde5f1)
 }
-html[data-theme="dark"] .product-detail-info {
+html[data-theme="dark"] .product-detail-info,
+html[data-theme="dark"] .product-detail-description {
     background: linear-gradient(145deg, rgb(43 45 50 / 96%), rgb(35 36 40 / 96%)) !important
 }
 html[data-theme="dark"] .product-detail-category {

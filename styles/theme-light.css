@@ -355,8 +355,9 @@ html[data-theme="light"] .product-detail-rating {
     color: rgb(200 151 7)
 }
 html[data-theme="light"] .product-detail-description {
-    border-top: 1px solid rgb(15 23 42 / 7.2%);
-    border-bottom: 1px solid rgb(15 23 42 / 7.2%);
+    border: 1px solid rgb(15 23 42 / 9.6%) !important;
+    background: linear-gradient(145deg, rgb(253 253 254 / 96%), rgb(246 248 251 / 96%)) !important;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 4.9%);
     color: rgb(46 58 76)
 }
 html[data-theme="light"] .product-detail-sku {
