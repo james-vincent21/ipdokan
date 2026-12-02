@@ -1,3 +1,5 @@
+import { HeroGlobe } from "./hero-globe";
+
 const requestPath = "M105 90 C265 95 390 195 600 210 C800 225 925 115 1090 90";
 const networkPath = "M105 390 C270 300 420 260 600 250 C790 240 905 335 1090 400";
 
@@ -40,26 +42,7 @@ export function HeroSection() {
         <div className="network-orb orb-one" />
         <div className="network-orb orb-two" />
         <div className="globe-wrap">
-          <svg className="globe" viewBox="0 0 300 300" fill="none">
-            <defs>
-              <radialGradient id="globe-fill" cx="35%" cy="28%" r="78%">
-                <stop offset="0" stopColor="#3985ff" stopOpacity=".2" />
-                <stop offset=".75" stopColor="#184994" stopOpacity=".08" />
-                <stop offset="1" stopColor="#0c1d3c" stopOpacity=".02" />
-              </radialGradient>
-              <clipPath id="globe-clip"><circle cx="150" cy="150" r="119" /></clipPath>
-            </defs>
-            <circle cx="150" cy="150" r="119" fill="url(#globe-fill)" stroke="#6daaff" strokeOpacity=".34" />
-            <g className="globe-grid" clipPath="url(#globe-clip)">
-              <ellipse cx="150" cy="150" rx="48" ry="119" />
-              <ellipse cx="150" cy="150" rx="91" ry="119" />
-              <ellipse cx="150" cy="150" rx="119" ry="42" />
-              <ellipse cx="150" cy="150" rx="119" ry="82" />
-              <path d="M31 150h238M42 104h216M42 196h216" />
-              <path className="globe-continent" d="m82 83 21-17 27 4 8 14 22 4 13 18-12 13 8 14-18 14-4 21-19 4-11-15-16-3-7-21-16-7-6-22-13-9 3-12Zm93 91 15-10 18 8 5 18 16 12-8 17-18-5-7-16-15-7-6-17Z" />
-            </g>
-            <circle cx="150" cy="150" r="122" stroke="#7bb6ff" strokeOpacity=".1" strokeDasharray="2 7" />
-          </svg>
+          <HeroGlobe />
         </div>
         <svg className="network-lines" viewBox="0 0 1200 500" preserveAspectRatio="none">
           <defs>
