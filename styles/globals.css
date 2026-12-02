@@ -2005,7 +2005,16 @@ html[data-theme="light"] .footer-protected-badge { border-color: #dce2ec; backgr
 @keyframes products-loader-dot { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .products-loader-box, .products-loader-shadow, .products-loader-label, .products-loader-dots i { animation: none; } .products-loader-label { color: #a4adbf; } }
 
-/* Hero: dotted Earth on a canvas (components/sections/hero-globe.jsx) */
-.globe-wrap { width: clamp(320px, 54vw, 640px); opacity: .9; }
-.hero-globe { display: block; width: 100%; height: 100%; }
-@media (max-width: 760px) { .globe-wrap { width: min(92vw, 380px); opacity: .8; } }
+/* Hero: photo Earth (components/sections/hero-globe.jsx). It rises from the bottom of the hero like a
+   horizon: the sphere's top sits --earth-cap above the hero's bottom edge. */
+.hero { padding-bottom: 240px; }
+.hero .network-scene { left: 0; width: 100%; max-width: none; transform: none; opacity: 1; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.globe-wrap { --earth-size: min(1400px, 115vw); --earth-cap: 430px; top: auto; bottom: calc(var(--earth-cap) - var(--earth-size) * .9); width: var(--earth-size); transform: translateX(-50%); opacity: 1; }
+.hero-earth { position: relative; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+.hero-earth.is-ready { opacity: 1; }
+.hero-earth canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hero-earth-label { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 999px; background: rgb(12 16 26 / 72%); padding: 6px 12px 6px 7px; color: #eef2fa; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 20px rgb(0 0 0 / 35%); backdrop-filter: blur(8px); will-change: transform, opacity; }
+.hero-earth-label .ui-icon { width: 22px; height: 22px; border-radius: 50%; background: rgb(255 255 255 / 10%); padding: 4px; }
+.hero-earth-satellite { position: absolute; top: 0; left: 0; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 9px; background: rgb(12 16 26 / 70%); color: #dce8ff; box-shadow: 0 4px 14px rgb(0 0 0 / 35%); will-change: transform, opacity; transition: opacity .3s ease; }
+.hero-earth-satellite svg { width: 17px; height: 17px; }
+@media (max-width: 760px) { .hero { padding-bottom: 170px; } .globe-wrap { --earth-size: 150vw; --earth-cap: 300px; top: auto; } .hero-earth-label { padding: 4px 9px 4px 5px; font-size: 10px; } .hero-earth-label .ui-icon { width: 18px; height: 18px; } }

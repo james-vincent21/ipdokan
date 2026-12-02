@@ -1,8 +1,5 @@
 import { HeroGlobe } from "./hero-globe";
 
-const requestPath = "M105 90 C265 95 390 195 600 210 C800 225 925 115 1090 90";
-const networkPath = "M105 390 C270 300 420 260 600 250 C790 240 905 335 1090 400";
-
 const benefits = [
   {
     icon: (
@@ -43,72 +40,6 @@ export function HeroSection() {
         <div className="network-orb orb-two" />
         <div className="globe-wrap">
           <HeroGlobe />
-        </div>
-        <svg className="network-lines" viewBox="0 0 1200 500" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="link-gradient" x1="0" x2="1" y1="0" y2="1">
-              <stop className="link-start" offset="0" stopColor="#4285ff" stopOpacity="0" />
-              <stop className="link-middle" offset=".5" stopColor="#5b9aff" stopOpacity=".8" />
-              <stop className="link-end" offset="1" stopColor="#36d9ff" stopOpacity="0" />
-            </linearGradient>
-            <filter id="link-glow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-            </filter>
-          </defs>
-          <ellipse className="orbit orbit-one" cx="600" cy="250" rx="205" ry="83" transform="rotate(-17 600 250)" />
-          <ellipse className="orbit orbit-two" cx="600" cy="250" rx="166" ry="118" transform="rotate(58 600 250)" />
-          <path className="route route-request" d={requestPath} />
-          <path className="route route-network" d={networkPath} />
-          <circle className="packet packet-a" r="4">
-            <animateMotion dur="5.5s" repeatCount="indefinite" calcMode="paced" path={requestPath} />
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.07;.88;1" dur="5.5s" repeatCount="indefinite" />
-          </circle>
-          <circle className="packet packet-a packet-trail" r="3">
-            <animateMotion dur="5.5s" begin="-2.75s" repeatCount="indefinite" calcMode="paced" path={requestPath} />
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.07;.88;1" dur="5.5s" begin="-2.75s" repeatCount="indefinite" />
-          </circle>
-          <circle className="packet packet-b" r="3.5">
-            <animateMotion dur="6.5s" repeatCount="indefinite" calcMode="paced" path={networkPath} />
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.07;.88;1" dur="6.5s" repeatCount="indefinite" />
-          </circle>
-          <circle className="packet packet-b packet-trail" r="2.7">
-            <animateMotion dur="6.5s" begin="-3.25s" repeatCount="indefinite" calcMode="paced" path={networkPath} />
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.07;.88;1" dur="6.5s" begin="-3.25s" repeatCount="indefinite" />
-          </circle>
-        </svg>
-        <div className="network-node node-server">
-          <span className="node-caption">SERVER</span>
-          <span className="server-rack"><i /><i /><i /></span>
-        </div>
-        <div className="network-node node-internet">
-          <span className="node-caption">NETWORK</span>
-          <span className="internet-symbol" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M4 11.5a18 18 0 0 1 24 0M8.5 16a11.5 11.5 0 0 1 15 0M12.5 20a5.5 5.5 0 0 1 7 0" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="16" cy="25" r="1.8" fill="currentColor" />
-            </svg>
-          </span>
-        </div>
-        <div className="network-node node-isp">
-          <span className="benefit-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M12 21V12m0 0 4-6m-4 6L8 6m4 15H7m5 0h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M5.2 8.4a9 9 0 0 1 13.6 0M8.2 11a5 5 0 0 1 7.6 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-              <circle cx="12" cy="4" r="1.5" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="node-caption">ISP PROXY</span>
-        </div>
-        <div className="network-node node-proxy">
-          <span className="node-caption">PROXY</span>
-          <span className="proxy-symbol" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <rect x="3.5" y="4" width="7" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="13.5" y="14" width="7" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-              <path d="M10.5 7h2a3 3 0 0 1 3 3v4M13.5 17h-2a3 3 0 0 1-3-3v-4m0 0 2 2m-2-2-2 2m9 4-2-2m2 2 2-2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
         </div>
       </div>
       <div className="hero-glow" aria-hidden="true" />
