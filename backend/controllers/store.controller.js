@@ -9,6 +9,7 @@ import { config } from "../config/env.js";
 import { SUPPLIER_CATEGORIES, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
 import { SUPPLIER_MAX_QUANTITY, fulfillSupplierOrder, lowestSetPrice, supplierVariantsInput } from "./supplier.controller.js";
 import { withServiceFee } from "../utils/service-fee.js";
+import { sortVariantsBySize } from "../utils/variant-order.js";
 import { notifyOrderPaid } from "../lib/order-notifications.js";
 import { CouponError, normalizeCouponCode, orderDiscount, validCheckoutId } from "./coupon.controller.js";
 
@@ -76,7 +77,7 @@ function getInvoiceId(order) {
 function publicProduct(product, locationOptions = []) {
   // Supplier products have no local stock: each plan can be bought up to SUPPLIER_MAX_QUANTITY at a time.
   const fromSupplier = product.source === "myproxyapi";
-  const variants = (product.variants || []).map((variant) => ({
+  const variants = sortVariantsBySize(product.variants || []).map((variant) => ({
     id: variant._id,
     name: variant.name,
     price: variant.price,
@@ -590,7 +591,7 @@ export async function adminProducts(_req, res, next) {
     res.json({ products: products.map((product) => {
       const codes = [...(product.codes || []), ...(product.variants || []).flatMap((variant) => variant.codes || [])];
       const variantAvailable = (product.variants || []).reduce((sum, variant) => sum + (variant.stockQuantity ?? 0), 0);
-      return { ...product, id: product._id, stockAvailable: codes.filter((code) => code.status === "available").length + variantAvailable, stockReserved: codes.filter((code) => code.status === "reserved").length, stockSold: codes.filter((code) => code.status === "sold").length };
+      return { ...product, variants: sortVariantsBySize(product.variants || []), id: product._id, stockAvailable: codes.filter((code) => code.status === "available").length + variantAvailable, stockReserved: codes.filter((code) => code.status === "reserved").length, stockSold: codes.filter((code) => code.status === "sold").length };
     }) });
   } catch (error) { next(error); }
 }
