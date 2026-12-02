@@ -199,12 +199,14 @@ html[data-theme="dark"] .checkout-page {
 html[data-theme="dark"] .product-detail-image {
     background: linear-gradient(145deg, #f5f7fb, #dde5f1)
 }
-html[data-theme="dark"] .product-detail-info,
-html[data-theme="dark"] .product-detail-description {
+html[data-theme="dark"] .product-detail-info {
     background: linear-gradient(145deg, rgb(43 45 50 / 96%), rgb(35 36 40 / 96%)) !important
 }
 html[data-theme="dark"] .product-detail-category {
     background: rgb(112 143 231 / 10%)
+}
+html[data-theme="dark"] .product-detail-description {
+    background: linear-gradient(145deg, rgb(43 45 50 / 96%), rgb(35 36 40 / 96%)) !important
 }
 html[data-theme="dark"] .product-payment-currency {
     background: rgb(33 35 38)
@@ -1075,6 +1077,33 @@ html[data-theme="dark"] .admin-activity-body code {
 }
 html[data-theme="dark"] .admin-activity-who {
     background: transparent
+}
+html[data-theme="dark"] .blog-page {
+    background: var(--background)
+}
+html[data-theme="dark"] .blog-featured {
+    background: rgb(39 40 45)
+}
+html[data-theme="dark"] .blog-card {
+    background: rgb(39 40 45)
+}
+html[data-theme="dark"] .blog-card-image {
+    background: rgb(44 46 51)
+}
+html[data-theme="dark"] .admin-blog-preview {
+    background: var(--background)
+}
+html[data-theme="dark"] .admin-access-chip {
+    background: rgb(57 119 255 / 10%)
+}
+html[data-theme="dark"] .admin-access-chip.is-all {
+    background: rgb(52 211 153 / 10%)
+}
+html[data-theme="dark"] .admin-access-email input {
+    background: rgb(255 255 255 / 4%)
+}
+html[data-theme="dark"] .admin-access-option.is-checked {
+    background: rgb(57 119 255 / 10%)
 }
 
 html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-product-card, html[data-theme="dark"] .proxy-plan-card, html[data-theme="dark"] .proxy-type-card:not(.is-selected), html[data-theme="dark"] .benefit-card, html[data-theme="dark"] .service-card, html[data-theme="dark"] .overview-service-card, html[data-theme="dark"] .trust-feature { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }

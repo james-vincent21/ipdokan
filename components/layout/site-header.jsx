@@ -38,7 +38,8 @@ const serviceItems = [
 const allItem = { label: "All Item", href: "/catalog", icon: "grid" };
 const discountItem = { label: "Discount Proxy Panel", href: "/catalog?category=Discount%20Proxy%20Panel", icon: "discount" };
 const supportItem = { label: "Support", href: "/#support", icon: "support" };
-const navItems = [allItem, discountItem, ...serviceItems, supportItem];
+const blogItem = { label: "Blog", href: "/blog", icon: "blog" };
+const navItems = [allItem, discountItem, ...serviceItems, blogItem, supportItem];
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 // Which nav item belongs to the current page ("" = none, e.g. the home page or the profile).
@@ -50,6 +51,7 @@ function navKeyFor({ pathname, search, hash }) {
   if (pathname.startsWith("/proxies")) return "services";
   if (pathname.startsWith("/catalog")) return category === discountItem.label ? "discount" : ["Dedicated Servers", "VPS"].includes(category) ? "services" : "all";
   if (pathname.startsWith("/product")) return "all";
+  if (pathname.startsWith("/blog")) return "blog";
   if (pathname === "/" && hash === "#support") return "support";
   return "";
 }
@@ -316,6 +318,7 @@ export function SiteHeader() {
               ))}
             </div>
           </div>
+          <a className="nav-link" data-nav-key="blog" href={blogItem.href} onClick={() => setMenuOpen(false)}><span className="nav-icon"><Icon name={blogItem.icon} /></span>{blogItem.label}</a>
           <a className="nav-link" data-nav-key="support" href={supportItem.href} onClick={() => setMenuOpen(false)}><span className="nav-icon"><Icon name={supportItem.icon} /></span>{supportItem.label}</a>
           <a className="nav-link account-nav-link" href="/profile" onClick={() => setMenuOpen(false)}><span className="nav-icon"><Icon name="user" /></span>Account</a>
           {isAdmin && <a className="nav-link" data-nav-key="admin" href="/admin" onClick={() => setMenuOpen(false)}><span className="nav-icon"><Icon name="dashboard" /></span><span>Admin<span className="nav-label-extra"> dashboard</span></span></a>}

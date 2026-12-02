@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { Product } from "../models/product.model.js";
 import { Order } from "../models/order.model.js";
 import { AdminEmail } from "../models/admin-email.model.js";
+import { ADMIN_PERMISSIONS, PERMISSION_KEYS, cleanPermissions, permissionsOf } from "../lib/admin-permissions.js";
 import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
 import { SUPPLIER_CATEGORIES, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
@@ -974,15 +975,27 @@ export async function productActivity(_req, res, next) {
   } catch (error) { next(error); }
 }
 
+const adminEntryView = (item) => ({ id: String(item._id), email: item.email, source: "Admin panel", addedAt: item.createdAt, addedBy: item.addedBy || "", permissions: permissionsOf(item), owner: false });
+
 export async function listAdminEmails(_req, res, next) {
   try {
     const databaseAdmins = await AdminEmail.find().sort({ email: 1 }).lean();
-    const byEmail = new Map(databaseAdmins.map((item) => [item.email, { id: String(item._id), email: item.email, source: "Admin panel", addedAt: item.createdAt }]));
+    const byEmail = new Map(databaseAdmins.map((item) => [item.email, adminEntryView(item)]));
     for (const email of config.adminEmails) {
-      if (!byEmail.has(email)) byEmail.set(email, { id: "", email, source: "Environment", addedAt: null });
+      // Environment admins are owners: full access that cannot be changed from the panel.
+      byEmail.set(email, { id: "", email, source: "Environment", addedAt: null, addedBy: "", permissions: [...PERMISSION_KEYS], owner: true });
     }
-    res.json({ admins: [...byEmail.values()].sort((a, b) => a.email.localeCompare(b.email)) });
+    res.json({ admins: [...byEmail.values()].sort((a, b) => Number(b.owner) - Number(a.owner) || a.email.localeCompare(b.email)), sections: ADMIN_PERMISSIONS });
   } catch (error) { next(error); }
+}
+
+// Owners can give any section; other admins can only give the sections they have themselves.
+function grantablePermissions(req, input) {
+  const wanted = cleanPermissions(input);
+  if (!wanted.length) return { error: "Choose at least one section this admin can see." };
+  const notAllowed = req.admin.owner ? [] : wanted.filter((key) => !req.admin.permissions.includes(key));
+  if (notAllowed.length) return { error: `You can only give access to sections you have yourself (not: ${notAllowed.map((key) => ADMIN_PERMISSIONS.find((item) => item.key === key)?.label || key).join(", ")}).` };
+  return { permissions: wanted };
 }
 
 export async function addAdminEmail(req, res, next) {
@@ -990,12 +1003,28 @@ export async function addAdminEmail(req, res, next) {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
     if (config.adminEmails.includes(email)) return res.status(409).json({ error: "This email is already allowed by the environment settings." });
-    const result = await AdminEmail.findOneAndUpdate(
-      { email },
-      { $setOnInsert: { email, addedBy: String(req.user.email || "").toLowerCase() } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
-    );
-    res.status(201).json({ admin: { id: String(result._id), email: result.email, source: "Admin panel", addedAt: result.createdAt } });
+    const granted = grantablePermissions(req, req.body?.permissions);
+    if (granted.error) return res.status(400).json({ error: granted.error });
+    if (await AdminEmail.exists({ email })) return res.status(409).json({ error: "This email is already an admin. Use \"Edit access\" to change what it can see." });
+    const result = await AdminEmail.create({ email, addedBy: req.admin.email, permissions: granted.permissions });
+    res.status(201).json({ admin: adminEntryView(result) });
+  } catch (error) { next(error); }
+}
+
+export async function updateAdminPermissions(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid admin entry." });
+    const admin = await AdminEmail.findById(req.params.id);
+    if (!admin) return res.status(404).json({ error: "Admin email not found." });
+    if (!req.admin.owner && admin.email === req.admin.email) return res.status(403).json({ error: "You cannot change your own access. Ask the owner." });
+    const granted = grantablePermissions(req, req.body?.permissions);
+    if (granted.error) return res.status(400).json({ error: granted.error });
+    // A non-owner cannot take away sections they cannot give back.
+    if (!req.admin.owner && permissionsOf(admin).some((key) => !req.admin.permissions.includes(key) && !granted.permissions.includes(key))) return res.status(403).json({ error: "This admin has sections you do not have. Only the owner can change their access." });
+    if (!config.adminEmails.length && !granted.permissions.includes("admins") && !(await AdminEmail.exists({ _id: { $ne: admin._id }, $or: [{ permissions: "admins" }, { permissions: { $exists: false } }] }))) return res.status(409).json({ error: "Keep at least one admin who can manage admins." });
+    admin.permissions = granted.permissions;
+    await admin.save();
+    res.json({ admin: adminEntryView(admin) });
   } catch (error) { next(error); }
 }
 
@@ -1004,6 +1033,7 @@ export async function removeAdminEmail(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid admin entry." });
     const admin = await AdminEmail.findById(req.params.id);
     if (!admin) return res.status(404).json({ error: "Admin email not found." });
+    if (!req.admin.owner && permissionsOf(admin).some((key) => !req.admin.permissions.includes(key))) return res.status(403).json({ error: "This admin has sections you do not have. Only the owner can remove them." });
     if (!config.adminEmails.length && await AdminEmail.countDocuments({ _id: { $ne: admin._id } }) === 0) return res.status(409).json({ error: "Keep at least one admin email so the panel remains accessible." });
     await AdminEmail.deleteOne({ _id: admin._id });
     res.json({ removed: admin.email });

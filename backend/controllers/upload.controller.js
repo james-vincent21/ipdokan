@@ -1,4 +1,4 @@
-import { CloudinaryError, cloudinaryConfigured, uploadImage } from "../lib/cloudinary.js";
+import { CloudinaryError, PRODUCT_IMAGE_FOLDER, cloudinaryConfigured, uploadImage } from "../lib/cloudinary.js";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -15,15 +15,15 @@ function looksLikeImage(buffer) {
 }
 
 // Admin: the raw image is the request body. Returns the Cloudinary URL; the admin form saves it
-// as the product's imageUrl when the product is saved.
-export async function uploadProductImage(req, res, next) {
+// with the product (or blog post) when that is saved.
+const imageUploader = (folder) => async function upload(req, res, next) {
   try {
     if (!cloudinaryConfigured()) return res.status(503).json({ error: "Image upload is not configured. Add the CLOUDINARY_* settings to .env and restart the API." });
     const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
     if (!IMAGE_TYPES.includes(type)) return res.status(415).json({ error: "Upload a JPG, PNG, WebP, GIF or AVIF image." });
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "The image file is empty." });
     if (!looksLikeImage(req.body)) return res.status(415).json({ error: "That file is not a valid image." });
-    const image = await uploadImage(req.body, type);
+    const image = await uploadImage(req.body, type, folder);
     res.status(201).json({ url: image.url, width: image.width, height: image.height, bytes: image.bytes });
   } catch (error) {
     if (error instanceof CloudinaryError) {
@@ -32,7 +32,10 @@ export async function uploadProductImage(req, res, next) {
     }
     next(error);
   }
-}
+};
+
+export const uploadProductImage = imageUploader(PRODUCT_IMAGE_FOLDER);
+export const uploadBlogImage = imageUploader("ipdokan/blog");
 
 // express.raw rejects bodies over the limit with a 413 before the handler runs; this turns it into JSON.
 export function imageTooLarge(error, _req, res, next) {

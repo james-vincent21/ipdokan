@@ -9,6 +9,7 @@ import { stripeWebhook } from "./controllers/store.controller.js";
 import { zinipayWebhook } from "./controllers/zinipay.controller.js";
 import { cryptomusWebhook } from "./controllers/cryptomus.controller.js";
 import botRoutes from "./routes/bot.routes.js";
+import blogRoutes from "./routes/blog.routes.js";
 
 const app = express();
 
@@ -44,14 +45,18 @@ app.all("/api/payments/zinipay/webhook", express.json({ limit: "16kb" }), expres
 app.post("/api/payments/cryptomus/webhook", express.json({ limit: "64kb" }), cryptomusWebhook);
 
 // Better Auth needs the raw request stream, so JSON parsing is applied after its handler.
+// Blog posts are long text, so their admin routes accept larger bodies; the parser below then skips them.
+app.use("/api/admin/blogs", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "16kb" }));
 // Telegram bot bridge: local requests with the bot secret only (see routes/bot.routes.js).
 app.use("/api/bot", botRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/blogs", blogRoutes);
 app.use("/api", storeRoutes);
 app.use("/api/admin", adminRoutes);
 app.use((_req, res) => res.status(404).json({ error: "Route not found." }));
 app.use((error, _req, res, _next) => {
+  if (error?.type === "entity.too.large") return res.status(413).json({ error: "The request is too large." });
   console.error(error);
   res.status(500).json({ error: "An unexpected server error occurred." });
 });

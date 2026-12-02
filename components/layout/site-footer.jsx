@@ -7,6 +7,7 @@ const categories = ["Discount Proxy Panel", "Monthly ISP Proxy", "Dedicated Serv
 const usefulLinks = [
   ["Home", "/"],
   ["Shop", "/catalog"],
+  ["Blog", "/blog"],
   ["About Us", "/#about"],
   ["Contact Us", "/#support"],
   ["Support", "/#support"],
