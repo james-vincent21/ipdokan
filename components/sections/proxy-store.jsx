@@ -30,7 +30,7 @@ const typeTaglines = {
 };
 
 function formatPrice(amount, currency) {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2 }).format(amount); }
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: currency === "BDT" && Number.isInteger(Number(amount)) ? 0 : 2 }).format(amount); }
   catch { return `${currency} ${Number(amount).toFixed(2)}`; }
 }
 const flag = (code) => /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0))) : "🌐";
@@ -88,7 +88,7 @@ export function ProxyStore() {
   const provider = city?.providers.find((item) => item.locationId === locationId) || null;
   const unitPrice = plan ? (currency === "BDT" ? plan.priceBdt : plan.priceUsd) : 0;
   const ipsNeeded = (plan?.ips || 1) * quantity;
-  const charge = withServiceFee(unitPrice * quantity, serviceFeePercent);
+  const charge = withServiceFee(unitPrice * quantity, serviceFeePercent, currency);
   const relatedProducts = type ? otherProducts.filter((product) => product.category === type.category) : [];
   const visiblePlans = (showAllPlans ? type?.plans : type?.plans.slice(0, PLANS_SHOWN)) || [];
 

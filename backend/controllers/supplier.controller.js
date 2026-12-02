@@ -247,7 +247,7 @@ export async function listProxyStore(_req, res, next) {
         information: String(product.description || "").split(" · ").map((line) => line.trim()).filter(Boolean),
         plans: (product.variants || []).filter((variant) => variant.supplier?.planId).map((variant) => ({
           id: String(variant._id), name: variant.name, ips: variant.supplier?.ips || 1,
-          priceUsd: wholePrice(variant.priceUsd), priceBdt: wholePrice(variant.priceBdt), chooseLocation: !variant.supplier?.locations,
+          priceUsd: Number(variant.priceUsd) || 0, priceBdt: wholePrice(variant.priceBdt), chooseLocation: !variant.supplier?.locations,
         })).sort((a, b) => a.ips - b.ips),
         isps: tree.isps, countries: tree.countries, locationsError,
       };

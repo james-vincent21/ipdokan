@@ -8,7 +8,7 @@ import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
 import { SUPPLIER_CATEGORIES, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
 import { SUPPLIER_MAX_QUANTITY, fulfillSupplierOrder, lowestSetPrice, supplierVariantsInput } from "./supplier.controller.js";
-import { wholePrice, withServiceFee } from "../utils/service-fee.js";
+import { roundPrice, wholePrice, withServiceFee } from "../utils/service-fee.js";
 import { sortVariantsBySize } from "../utils/variant-order.js";
 import { notifyOrderPaid } from "../lib/order-notifications.js";
 import { CouponError, normalizeCouponCode, orderDiscount, validCheckoutId } from "./coupon.controller.js";
@@ -48,9 +48,9 @@ async function findUsedCode(codes) {
 const usedCodeMessage = (code) => `The code "${code}" has already been added or sold before. Each code can only be used once.`;
 
 // Order price fields: the product price, less any coupon discount, plus the service fee; `amount` is what the gateway charges.
-function orderCharge(productTotal, discount = 0) {
-  const subtotal = withServiceFee(productTotal).subtotal;
-  const { serviceFee, total } = withServiceFee(subtotal - discount);
+function orderCharge(productTotal, currency, discount = 0) {
+  const subtotal = withServiceFee(productTotal, undefined, currency).subtotal;
+  const { serviceFee, total } = withServiceFee(subtotal - discount, undefined, currency);
   return { subtotal, discount, serviceFee, serviceFeePercent: config.serviceFeePercent, amount: total };
 }
 
@@ -59,11 +59,11 @@ function orderCharge(productTotal, discount = 0) {
 async function chargeWithCoupon(req, productTotal, currency, productId) {
   const checkoutId = validCheckoutId(req.body?.checkoutId) ? req.body.checkoutId : "";
   const code = normalizeCouponCode(req.body?.couponCode);
-  if (!code) return { ...orderCharge(productTotal), checkoutId };
+  if (!code) return { ...orderCharge(productTotal, currency), checkoutId };
   if (!checkoutId) throw new CouponError("Refresh the page and apply the coupon again.");
-  const subtotal = withServiceFee(productTotal).subtotal;
+  const subtotal = withServiceFee(productTotal, undefined, currency).subtotal;
   const { couponId, couponCode, discount } = await orderDiscount({ code, checkoutId, userId: String(req.user.id), userEmail: req.user.email || "", currency, subtotal, productId });
-  return { ...orderCharge(productTotal, discount), couponId, couponCode, checkoutId };
+  return { ...orderCharge(productTotal, currency, discount), couponId, couponCode, checkoutId };
 }
 
 function getInvoiceId(order) {
@@ -80,8 +80,8 @@ function publicProduct(product, locationOptions = []) {
   const variants = sortVariantsBySize(product.variants || []).map((variant) => ({
     id: variant._id,
     name: variant.name,
-    price: wholePrice(variant.price),
-    priceUsd: wholePrice(variant.priceUsd ?? variant.price),
+    price: variant.price,
+    priceUsd: variant.priceUsd ?? variant.price,
     priceBdt: wholePrice(variant.priceBdt ?? 0),
     available: fromSupplier
       ? (supplierConfigured() ? SUPPLIER_MAX_QUANTITY : 0)
@@ -106,8 +106,8 @@ function publicProduct(product, locationOptions = []) {
     reviewCount: product.reviewCount || 0,
     showInPopular: Boolean(product.showInPopular),
     popularOrder: product.popularOrder || 0,
-    price: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.price)) : wholePrice(product.price),
-    priceUsd: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.priceUsd ?? variant.price)) : wholePrice(product.priceUsd ?? product.price),
+    price: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.price)) : product.price,
+    priceUsd: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.priceUsd ?? variant.price)) : (product.priceUsd ?? product.price),
     priceBdt: fromSupplier ? lowestSetPrice(variants, "priceBdt") : variants.length ? Math.min(...variants.map((variant) => variant.priceBdt ?? 0)) : wholePrice(product.priceBdt ?? 0),
     ...(fromSupplier ? { priceOnRequest: variants.every((variant) => variant.priceOnRequest) } : {}),
     currency: product.currency,
@@ -260,9 +260,9 @@ export async function createOrder(req, res, next) {
     const variant = req.body?.variantId ? product.variants.id(req.body.variantId) : null;
     if (req.body?.variantId && !variant) return res.status(404).json({ error: "Product variant not found." });
     if (product.source === "myproxyapi") return await createSupplierOrder(req, res, { product, variant, quantity, currency });
-    const charge = await chargeWithCoupon(req, wholePrice(currency === "BDT"
+    const charge = await chargeWithCoupon(req, roundPrice(currency === "BDT"
       ? (variant?.priceBdt ?? product.priceBdt)
-      : (variant?.priceUsd ?? product.priceUsd ?? variant?.price ?? product.price)) * quantity, currency, product._id);
+      : (variant?.priceUsd ?? product.priceUsd ?? variant?.price ?? product.price), currency) * quantity, currency, product._id);
     const sharedVariantStock = Boolean(variant && variant.stockQuantity !== null && variant.stockQuantity !== undefined);
     if (sharedVariantStock && quantity > 1) return res.status(409).json({ error: `${variant.name} has only one shared code, so it can be bought one at a time. Ask the store to add separate codes for this plan.` });
     if (sharedVariantStock) {
@@ -360,7 +360,7 @@ async function createSupplierOrder(req, res, { product, variant, quantity, curre
     locations = location.id;
     locationName = location.name;
   }
-  const charge = await chargeWithCoupon(req, wholePrice(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)) * quantity, currency, product._id);
+  const charge = await chargeWithCoupon(req, roundPrice(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price), currency) * quantity, currency, product._id);
   const whitelistIp = isIpv4(req.body?.whitelistIp) ? req.body.whitelistIp.trim() : customerIpv4(req);
   if (!whitelistIp) return res.status(400).json({ error: "We could not detect your public IPv4 address, which the proxy needs. Turn off any VPN and try again, or contact support." });
   let costUsd;
