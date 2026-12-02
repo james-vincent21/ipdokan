@@ -162,6 +162,8 @@ ${SCOPE} .proxy-plan-card.is-selected { border-color: var(--blue); box-shadow: 0
 /* Hero Earth: labels and satellites sit on the photo of the planet, so they stay dark glass in light mode too. */
 ${SCOPE} .hero-earth-label, ${SCOPE} .hero-earth-satellite { border-color: rgb(255 255 255 / 22%); background: rgb(12 16 26 / 74%); color: #eef2fa; box-shadow: 0 6px 20px rgb(15 23 42 / 30%); }
 ${SCOPE} .hero-earth-label .ui-icon { background: rgb(255 255 255 / 12%); }
+/* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
+${SCOPE} .hero .benefit-card, ${SCOPE} .hero .benefit-card:hover { background: rgb(255 255 255 / 86%); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
 `;
 
 const source = postcss.parse(readFileSync(SOURCE, "utf8"));

@@ -108,6 +108,8 @@ ${inDark(GLASS_CARDS)} { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
 ${inDark([".proxy-plan-price", ".proxy-plan-card ul li::before", ".catalog-home-cta"])} { color: #d3e0ff; }
 ${inDark([".proxy-plan-price small", ".proxy-plan-per-ip", ".proxy-type-card small", ".store-product-category", ".store-product-rating small", ".service-card > p", ".overview-service-card p", ".overview-service-number", ".benefit-card p", ".trust-feature p", ".catalog-product-description", ".product-rating", ".product-rating i", ".store-product-rating i"])} { color: #e6e9f0; }
 ${inDark([".proxy-plan-card ul", ".popular-product-name", ".service-card-footer", ".store-product-info h2", ".store-product-price"])} { color: #f7f8fb; }
+/* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
+${inDark([".hero .benefit-card", ".hero .benefit-card:hover"])} { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 `;
 
 const extras = CARD_TEXT + `

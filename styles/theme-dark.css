@@ -1232,6 +1232,8 @@ html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-pr
 html[data-theme="dark"] .proxy-plan-price, html[data-theme="dark"] .proxy-plan-card ul li::before, html[data-theme="dark"] .catalog-home-cta { color: #d3e0ff; }
 html[data-theme="dark"] .proxy-plan-price small, html[data-theme="dark"] .proxy-plan-per-ip, html[data-theme="dark"] .proxy-type-card small, html[data-theme="dark"] .store-product-category, html[data-theme="dark"] .store-product-rating small, html[data-theme="dark"] .service-card > p, html[data-theme="dark"] .overview-service-card p, html[data-theme="dark"] .overview-service-number, html[data-theme="dark"] .benefit-card p, html[data-theme="dark"] .trust-feature p, html[data-theme="dark"] .catalog-product-description, html[data-theme="dark"] .product-rating, html[data-theme="dark"] .product-rating i, html[data-theme="dark"] .store-product-rating i { color: #e6e9f0; }
 html[data-theme="dark"] .proxy-plan-card ul, html[data-theme="dark"] .popular-product-name, html[data-theme="dark"] .service-card-footer, html[data-theme="dark"] .store-product-info h2, html[data-theme="dark"] .store-product-price { color: #f7f8fb; }
+/* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
+html[data-theme="dark"] .hero .benefit-card, html[data-theme="dark"] .hero .benefit-card:hover { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 
 html[data-theme="dark"] {
   --background: #1f2125;
