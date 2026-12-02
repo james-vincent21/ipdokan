@@ -1206,6 +1206,18 @@ html[data-theme="dark"] .viz-meter-track span {
 html[data-theme="dark"] .viz-rank {
     background: rgb(57 119 255 / 14%)
 }
+html[data-theme="dark"] .products-loader-box {
+    background: linear-gradient(150deg, rgb(57 119 255 / 22%), rgb(139 92 246 / 14%))
+}
+html[data-theme="dark"] .products-loader-shadow {
+    background: radial-gradient(closest-side, rgb(57 119 255 / 35%), transparent)
+}
+html[data-theme="dark"] .products-loader-label {
+    background: linear-gradient(90deg, #8f9bb3 0%, #8f9bb3 35%, #e9efff 50%, #8f9bb3 65%, #8f9bb3 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text
+}
 
 html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-product-card, html[data-theme="dark"] .proxy-plan-card, html[data-theme="dark"] .proxy-type-card:not(.is-selected), html[data-theme="dark"] .benefit-card, html[data-theme="dark"] .service-card, html[data-theme="dark"] .overview-service-card, html[data-theme="dark"] .trust-feature { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
 html[data-theme="dark"] .proxy-plan-price, html[data-theme="dark"] .proxy-plan-card ul li::before, html[data-theme="dark"] .catalog-home-cta { color: #d3e0ff; }

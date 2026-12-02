@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductsLoader } from "@/components/ui/products-loader";
 import { useEffect, useState } from "react";
 import { useCurrencyPreference } from "@/lib/currency-preference";
 import { Icon } from "@/components/ui/icons";
@@ -68,6 +69,7 @@ const popularProductHref = (product) => (product.proxyType ? productHref(product
 
 export function ServiceCatalog() {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currency] = useCurrencyPreference();
 
   useEffect(() => {
@@ -89,7 +91,8 @@ export function ServiceCatalog() {
       })
       .catch((error) => {
         if (error.name !== "AbortError") setProducts([]);
-      });
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
 
@@ -131,7 +134,8 @@ export function ServiceCatalog() {
               </a>
               );
             })}
-            {!products.length && <p className="popular-products-empty">No products are featured yet.</p>}
+            {loading && !products.length && <ProductsLoader />}
+            {!loading && !products.length && <p className="popular-products-empty">No products are featured yet.</p>}
           </div>
           <a className="view-products-button" href="/catalog">View all products <span aria-hidden="true">→</span></a>
         </section>

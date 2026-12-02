@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductsLoader } from "@/components/ui/products-loader";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrencyPreference } from "@/lib/currency-preference";
@@ -165,7 +166,7 @@ export function ProxyStore() {
     setNotice(`${planTitle(plan, type)} (${locationLabel}) added to your cart.`);
   }
 
-  if (loading) return <main className="proxy-store"><p className="proxy-store-state">Loading proxies…</p></main>;
+  if (loading) return <main className="proxy-store"><ProductsLoader /></main>;
   if (loadError) return <main className="proxy-store"><p className="proxy-store-state" role="alert">{loadError}</p></main>;
   if (!type) return <main className="proxy-store"><p className="proxy-store-state">No proxies are available right now. Please check back soon.</p></main>;
 

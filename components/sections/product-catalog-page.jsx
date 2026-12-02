@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductsLoader } from "@/components/ui/products-loader";
 import { useEffect, useMemo, useState } from "react";
 import { useCurrencyPreference } from "@/lib/currency-preference";
 import { productHref } from "@/lib/proxy-links";
@@ -92,7 +93,7 @@ export function ProductCatalogPage() {
           <label className="catalog-sort"><span className="sr-only">Sort products</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option>Popular</option><option>Top rated</option><option>Name A–Z</option></select></label>
         </div>
         <div className="catalog-product-grid" aria-live="polite">
-          {loading && <p className="catalog-empty">Loading products…</p>}
+          {loading && <ProductsLoader />}
           {!loading && loadError && <p className="catalog-empty" role="alert">{loadError}</p>}
           {!loading && !loadError && shownProducts.map((product) => {
             const usdPrices = product.variants?.length ? product.variants.map((variant) => Number(variant.priceUsd ?? variant.price)) : [Number(product.priceUsd ?? product.price)];
