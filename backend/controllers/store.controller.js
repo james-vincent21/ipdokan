@@ -8,7 +8,7 @@ import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
 import { SUPPLIER_CATEGORIES, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
 import { SUPPLIER_MAX_QUANTITY, fulfillSupplierOrder, lowestSetPrice, supplierVariantsInput } from "./supplier.controller.js";
-import { withServiceFee } from "../utils/service-fee.js";
+import { wholePrice, withServiceFee } from "../utils/service-fee.js";
 import { sortVariantsBySize } from "../utils/variant-order.js";
 import { notifyOrderPaid } from "../lib/order-notifications.js";
 import { CouponError, normalizeCouponCode, orderDiscount, validCheckoutId } from "./coupon.controller.js";
@@ -80,9 +80,9 @@ function publicProduct(product, locationOptions = []) {
   const variants = sortVariantsBySize(product.variants || []).map((variant) => ({
     id: variant._id,
     name: variant.name,
-    price: variant.price,
-    priceUsd: variant.priceUsd ?? variant.price,
-    priceBdt: variant.priceBdt ?? 0,
+    price: wholePrice(variant.price),
+    priceUsd: wholePrice(variant.priceUsd ?? variant.price),
+    priceBdt: wholePrice(variant.priceBdt ?? 0),
     available: fromSupplier
       ? (supplierConfigured() ? SUPPLIER_MAX_QUANTITY : 0)
       : variant.stockQuantity !== null && variant.stockQuantity !== undefined
@@ -106,9 +106,9 @@ function publicProduct(product, locationOptions = []) {
     reviewCount: product.reviewCount || 0,
     showInPopular: Boolean(product.showInPopular),
     popularOrder: product.popularOrder || 0,
-    price: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.price)) : product.price,
-    priceUsd: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.priceUsd ?? variant.price)) : (product.priceUsd ?? product.price),
-    priceBdt: fromSupplier ? lowestSetPrice(variants, "priceBdt") : variants.length ? Math.min(...variants.map((variant) => variant.priceBdt ?? 0)) : (product.priceBdt ?? 0),
+    price: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.price)) : wholePrice(product.price),
+    priceUsd: fromSupplier ? lowestSetPrice(variants, "priceUsd") : variants.length ? Math.min(...variants.map((variant) => variant.priceUsd ?? variant.price)) : wholePrice(product.priceUsd ?? product.price),
+    priceBdt: fromSupplier ? lowestSetPrice(variants, "priceBdt") : variants.length ? Math.min(...variants.map((variant) => variant.priceBdt ?? 0)) : wholePrice(product.priceBdt ?? 0),
     ...(fromSupplier ? { priceOnRequest: variants.every((variant) => variant.priceOnRequest) } : {}),
     currency: product.currency,
     available,
@@ -260,7 +260,7 @@ export async function createOrder(req, res, next) {
     const variant = req.body?.variantId ? product.variants.id(req.body.variantId) : null;
     if (req.body?.variantId && !variant) return res.status(404).json({ error: "Product variant not found." });
     if (product.source === "myproxyapi") return await createSupplierOrder(req, res, { product, variant, quantity, currency });
-    const charge = await chargeWithCoupon(req, (currency === "BDT"
+    const charge = await chargeWithCoupon(req, wholePrice(currency === "BDT"
       ? (variant?.priceBdt ?? product.priceBdt)
       : (variant?.priceUsd ?? product.priceUsd ?? variant?.price ?? product.price)) * quantity, currency, product._id);
     const sharedVariantStock = Boolean(variant && variant.stockQuantity !== null && variant.stockQuantity !== undefined);
@@ -360,7 +360,7 @@ async function createSupplierOrder(req, res, { product, variant, quantity, curre
     locations = location.id;
     locationName = location.name;
   }
-  const charge = await chargeWithCoupon(req, (currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)) * quantity, currency, product._id);
+  const charge = await chargeWithCoupon(req, wholePrice(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)) * quantity, currency, product._id);
   const whitelistIp = isIpv4(req.body?.whitelistIp) ? req.body.whitelistIp.trim() : customerIpv4(req);
   if (!whitelistIp) return res.status(400).json({ error: "We could not detect your public IPv4 address, which the proxy needs. Turn off any VPN and try again, or contact support." });
   let costUsd;

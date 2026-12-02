@@ -9,7 +9,7 @@ import { categoryHref, productHref } from "@/lib/proxy-links";
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 function formatPrice(amount, currency) {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2 }).format(amount); }
   catch { return `${currency} ${Number(amount || 0).toFixed(2)}`; }
 }
 

@@ -24,7 +24,7 @@ const faqs = [
 ];
 
 function formatCatalogPrice(amount, currency) {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2 }).format(amount); }
   catch { return `${currency} ${Number(amount).toFixed(2)}`; }
 }
 

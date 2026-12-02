@@ -49,14 +49,15 @@ export async function orderDiscount({ code, checkoutId, userId, userEmail, curre
   const coupon = await usableCoupon(code, userId, checkoutId, userEmail);
   if (!appliesTo(coupon, productId)) return { couponId: null, couponCode: "", discount: 0 };
   let discount;
-  if (coupon.type === "percent") discount = roundMoney(subtotal * coupon.percent / 100);
+  if (coupon.type === "percent") discount = Math.round(roundMoney(subtotal * coupon.percent / 100));
   else {
     const fixed = currency === "BDT" ? coupon.amountBdt : coupon.amountUsd;
     if (!(fixed > 0)) throw new CouponError(`This coupon cannot be used when paying in ${currency}.`);
     const [given] = await Order.aggregate([{ $match: { userId, checkoutId, couponId: coupon._id, status: { $ne: "cancelled" } } }, { $group: { _id: null, total: { $sum: "$discount" } } }]);
-    discount = roundMoney(Math.max(0, fixed - (given?.total || 0)));
+    discount = Math.round(roundMoney(Math.max(0, fixed - (given?.total || 0))));
   }
-  discount = Math.min(discount, roundMoney(subtotal * 0.99));
+  // Whole-number discounts keep every order total a round figure.
+  discount = Math.min(discount, Math.floor(roundMoney(subtotal * 0.99)));
   return { couponId: coupon._id, couponCode: coupon.code, discount: Math.max(0, discount) };
 }
 

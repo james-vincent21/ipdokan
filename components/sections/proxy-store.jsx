@@ -30,7 +30,7 @@ const typeTaglines = {
 };
 
 function formatPrice(amount, currency) {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2 }).format(amount); }
   catch { return `${currency} ${Number(amount).toFixed(2)}`; }
 }
 const flag = (code) => /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0))) : "🌐";

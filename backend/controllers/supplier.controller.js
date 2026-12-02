@@ -4,6 +4,7 @@ import { notifyOrderPaid, notifyProxiesReady } from "../lib/order-notifications.
 import { Product } from "../models/product.model.js";
 import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
+import { wholePrice } from "../utils/service-fee.js";
 import {
   SUPPLIER_CATEGORIES, SUPPLIER_PERIODS, SUPPLIER_PROTOCOLS, SupplierError,
   accountInfo, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
@@ -246,7 +247,7 @@ export async function listProxyStore(_req, res, next) {
         information: String(product.description || "").split(" · ").map((line) => line.trim()).filter(Boolean),
         plans: (product.variants || []).filter((variant) => variant.supplier?.planId).map((variant) => ({
           id: String(variant._id), name: variant.name, ips: variant.supplier?.ips || 1,
-          priceUsd: Number(variant.priceUsd) || 0, priceBdt: Number(variant.priceBdt) || 0, chooseLocation: !variant.supplier?.locations,
+          priceUsd: wholePrice(variant.priceUsd), priceBdt: wholePrice(variant.priceBdt), chooseLocation: !variant.supplier?.locations,
         })).sort((a, b) => a.ips - b.ips),
         isps: tree.isps, countries: tree.countries, locationsError,
       };
