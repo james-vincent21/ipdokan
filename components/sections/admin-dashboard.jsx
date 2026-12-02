@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { adminDashboardCache, clearAdminDashboardCache, setAdminDashboardCache } from "@/lib/admin-dashboard-cache";
 import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { SupplierImport, SupplierOrderActions, SupplierPlanBrowser, SupplierVariantEditor, emptySupplierVariant, useSupplierLocations } from "./admin-supplier";
@@ -11,6 +10,8 @@ import { AdminCoupons } from "./admin-coupons";
 import { AdminActivity } from "./admin-activity";
 import { AdminBlogs } from "./admin-blogs";
 import { AdminAccess } from "./admin-access";
+import { OrderStatusBars, RevenueColumns, TopProducts } from "./admin-overview-charts";
+import { Icon } from "@/components/ui/icons";
 import { AdminTopups, PAYMENT_METHOD_LABEL } from "./admin-topups";
 import { OrderFilterBar, buildRevenueChart, defaultOrderFilter, filterOrders, isFilterActive, summarizeOrders, variantOptions } from "./admin-order-filter";
 import { useErrorToast } from "@/lib/toast";
@@ -19,6 +20,7 @@ const CHANNEL_LABEL = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket", upay: 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 // Each tab and the admin permission it needs (backend/lib/admin-permissions.js).
 const tabs = [["Overview", "overview"], ["Products", "products"], ["Orders", "orders"], ["Users", "users"], ["Activity", "activity"], ["Coupons", "coupons"], ["Reviews", "reviews"], ["Product history", "product_history"], ["Blogs", "blogs"], ["Admins", "admins"]];
+const TAB_ICON = { Overview: "dashboard", Products: "package", Orders: "cart", Users: "user", Activity: "layers", Coupons: "discount", Reviews: "star", "Product history": "grid", Blogs: "blog", Admins: "shield" };
 const productCategories = ["Discount Proxy Panel", "Monthly ISP Proxy", "Dedicated Servers", "Private Proxy", "Residential Static Proxy", "VPS"];
 const parseCodes = (text) => String(text || "").split(/\r?\n/).map((code) => code.trim()).filter(Boolean);
 const emptyVariant = { name: "", capacity: "", unit: "GB", price: "", priceUsd: "", priceBdt: "", codesText: "" };
@@ -325,22 +327,41 @@ export function AdminDashboard() {
   return <main className="admin-page">
     {/* Overview and Orders are wide tables and charts: they use the full screen width. */}
     <div className={`admin-shell${tab === "Overview" || tab === "Orders" ? " is-wide" : ""}`}>
-      <header className="admin-heading"><div><span className="auth-kicker">IP DOKAN CONTROL ROOM</span><h1>Admin panel</h1><p>Manage your catalog, inventory codes, users, and orders.</p></div><button type="button" className="admin-refresh" onClick={() => refresh(true)}>Refresh</button></header>
-      <nav className="admin-tabs" aria-label="Admin sections">{visibleTabs.map((item) => <button key={item} type="button" className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
+      <header className="admin-heading">
+        <div><span className="admin-kicker"><i aria-hidden="true" />IP DOKAN CONTROL ROOM</span><h1>Admin panel</h1><p>Manage your catalog, inventory codes, users, orders and blog.</p></div>
+        <div className="admin-heading-actions">
+          {access?.email && <span className="admin-me" title={access.email}><span className="admin-me-avatar" aria-hidden="true">{access.email.charAt(0).toUpperCase()}</span><span className="admin-me-text"><b>{access.email}</b><small>{access.owner ? "Owner · full access" : `Admin · ${access.permissions?.length || 0} section${access.permissions?.length === 1 ? "" : "s"}`}</small></span></span>}
+          <button type="button" className="admin-refresh" onClick={() => refresh(true)} disabled={loading}><span className={`admin-refresh-icon${loading ? " is-spinning" : ""}`} aria-hidden="true">↻</span>Refresh</button>
+        </div>
+      </header>
+      <nav className="admin-tabs" aria-label="Admin sections">{visibleTabs.map((item) => <button key={item} type="button" className={tab === item ? "is-active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => setTab(item)}><Icon name={TAB_ICON[item]} />{item}</button>)}</nav>
       {message && <p className="admin-notice" role="status">{message}</p>}
       {loading ? <p className="admin-loading">Loading admin data…</p> : error && !access ? <p className="admin-loading">Sign in with an authorized admin account to continue.</p> : <>
         {access && !visibleTabs.length && <p className="admin-loading">Your admin account has no sections yet. Ask the owner to give you access.</p>}
         {tab === "Overview" && can("overview") && data.stats && <><AdminDevMode api={api} />
           {filterBar}
-          <section className="admin-stat-grid">{[["Orders", orderSummary.orders], ["Units sold", orderSummary.paidUnits], ["Paid in USD", `$${orderSummary.revenue.USD.toFixed(2)}`], ["Paid in BDT", `৳${orderSummary.revenue.BDT.toFixed(2)}`]].map(([label, value]) => <article className="admin-stat" key={label}><span>{label}</span><strong>{value}</strong></article>)}{(() => {
-            // USD + BDT together, BDT converted at the wallet rate (BDT_PER_USD).
+          <section className="admin-stat-grid">{(() => {
+            // Total = USD + BDT, BDT converted at the wallet rate (BDT_PER_USD).
             const rate = data.stats?.bdtPerUsd || 0;
-            if (!rate) return null;
-            const totalUsd = orderSummary.revenue.USD + orderSummary.revenue.BDT / rate;
-            return <article className="admin-stat admin-stat-total"><span>Total earnings (USD + BDT)</span><strong>${totalUsd.toFixed(2)}</strong><small>≈ ৳{(totalUsd * rate).toLocaleString("en-US", { maximumFractionDigits: 2 })} · ৳{rate} = $1</small></article>;
+            const totalUsd = rate ? orderSummary.revenue.USD + orderSummary.revenue.BDT / rate : null;
+            const amount = (value) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const tiles = [
+              { label: "Orders", value: orderSummary.orders.toLocaleString("en-US"), note: `${orderSummary.pending} pending`, icon: "cart", tone: "blue" },
+              { label: "Units sold", value: orderSummary.paidUnits.toLocaleString("en-US"), note: "Paid orders only", icon: "package", tone: "violet" },
+              { label: "Paid in USD", value: `$${amount(orderSummary.revenue.USD)}`, note: "Card, crypto & wallet", icon: "wallet", tone: "teal" },
+              { label: "Paid in BDT", value: `৳${amount(orderSummary.revenue.BDT)}`, note: "bKash, Nagad & more", icon: "wallet", tone: "amber" },
+            ];
+            return <>{tiles.map((tile) => <article className={`admin-stat is-${tile.tone}`} key={tile.label}><span className="admin-stat-icon"><Icon name={tile.icon} /></span><span className="admin-stat-label">{tile.label}</span><strong>{tile.value}</strong><small>{tile.note}</small></article>)}
+              {totalUsd !== null && <article className="admin-stat admin-stat-total"><span className="admin-stat-icon"><Icon name="dashboard" /></span><span className="admin-stat-label">Total earnings (USD + BDT)</span><strong>${amount(totalUsd)}</strong><small>≈ ৳{(totalUsd * rate).toLocaleString("en-US", { maximumFractionDigits: 2 })} · ৳{rate} = $1</small></article>}</>;
           })()}</section>
           <p className="admin-filter-note">{data.stats.products ?? 0} products · {data.stats.users ?? 0} users · {orderSummary.pending} pending order(s) in this view</p>
-          <section className="admin-card admin-chart-card"><div className="admin-card-heading"><div><h2>Revenue</h2><p>Paid orders {revenueChart.daily ? "per day" : "per month"}{filterActive ? " for the current filter" : ""}</p></div><div className="admin-currency-toggle" role="group" aria-label="Chart currency">{[["USD", "USD"], ["BDT", "BDT"], ["ALL", "All (USD)"]].map(([currency, label]) => <button key={currency} type="button" className={chartCurrency === currency ? "is-active" : ""} aria-pressed={chartCurrency === currency} onClick={() => setChartCurrency(currency)}>{label}</button>)}</div></div><div className="admin-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueChart.data}><defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5687ff" stopOpacity={0.4} /><stop offset="95%" stopColor="#5687ff" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="rgba(255,255,255,.08)" vertical={false} /><XAxis dataKey="label" stroke="#8894aa" tickLine={false} axisLine={false} minTickGap={16} /><YAxis stroke="#8894aa" tickLine={false} axisLine={false} /><Tooltip contentStyle={{ background: "#111827", border: "1px solid #29364d", borderRadius: 10 }} formatter={(value, name) => name === "revenue" ? [`${chartCurrency === "BDT" ? "৳" : "$"}${Number(value).toFixed(2)}`, "Revenue"] : [value, name]} /><Area type="monotone" dataKey="revenue" stroke="#78a0ff" strokeWidth={2} fill="url(#revenueFill)" /></AreaChart></ResponsiveContainer></div></section>
+          <div className="admin-overview-grid">
+            <section className="admin-card admin-chart-card"><div className="admin-card-heading"><div><h2>Revenue</h2><p>Paid orders {revenueChart.daily ? "per day" : "per month"}{filterActive ? " for the current filter" : ""}</p></div><div className="admin-currency-toggle" role="group" aria-label="Chart currency">{[["USD", "USD"], ["BDT", "BDT"], ["ALL", "All (USD)"]].map(([currency, label]) => <button key={currency} type="button" className={chartCurrency === currency ? "is-active" : ""} aria-pressed={chartCurrency === currency} onClick={() => setChartCurrency(currency)}>{label}</button>)}</div></div><RevenueColumns data={revenueChart.data} daily={revenueChart.daily} currency={chartCurrency} /></section>
+            <div className="admin-overview-side">
+              <section className="admin-card"><div className="admin-card-heading"><div><h2>Order status</h2><p>All orders in this view</p></div></div><OrderStatusBars orders={filteredOrders} /></section>
+              <section className="admin-card"><div className="admin-card-heading"><div><h2>Top products</h2><p>By paid revenue, in USD</p></div></div><TopProducts orders={filteredOrders} bdtPerUsd={data.stats?.bdtPerUsd || 0} /></section>
+            </div>
+          </div>
           <section className="admin-card"><h2>{filterActive ? "Matching orders" : "Recent orders"}</h2><OrderTable orders={filteredOrders.slice(0, overviewLimit)} emptyText={filterActive ? "No orders match these filters." : undefined} />{filteredOrders.length > overviewLimit && <button type="button" className="admin-secondary admin-view-all" onClick={() => setTab("Orders")}>View all {filteredOrders.length} in Orders</button>}</section>
           <AdminTopups api={api} refreshKey={data} />
         </>}
