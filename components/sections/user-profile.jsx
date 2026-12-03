@@ -4,12 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { PurchaseReviewPopup } from "./purchase-review-popup";
+import { ProxySettingsCard, protocolLabels } from "./proxy-settings";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-const credentialPattern = "[A-Za-z0-9]{5,20}";
-
-const protocolLabels = { http: "HTTP/HTTPS", socks5: "SOCKS5" };
-
 async function patchOrder(order, path, body) {
   const response = await fetch(`${apiUrl}/api/orders/${order.id}/${path}`, {
     method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -17,55 +14,6 @@ async function patchOrder(order, path, body) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Could not update the proxy.");
   return result;
-}
-
-// "Proxy settings" for one delivered proxy order: switch HTTP/HTTPS ↔ SOCKS5 and change the login.
-function ProxySettings({ order, onChanged }) {
-  const [editingLogin, setEditingLogin] = useState(false);
-  const [busy, setBusy] = useState("");
-  const [note, setNote] = useState({ text: "", error: false });
-  const protocol = order.proxyProtocol || "http";
-  const done = (result, fields) => {
-    onChanged({ ...fields, deliveredCodes: result.deliveredCodes || order.deliveredCodes });
-    setNote({ text: result.message || "Saved.", error: Boolean(result.failed?.length) });
-  };
-  async function switchProtocol(next) {
-    if (next === protocol || busy) return;
-    setBusy("protocol"); setNote({ text: "", error: false });
-    try { const result = await patchOrder(order, "proxy-protocol", { protocol: next }); done(result, { proxyProtocol: result.protocol || next }); }
-    catch (error) { setNote({ text: error.message, error: true }); }
-    finally { setBusy(""); }
-  }
-  async function saveLogin(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy("login"); setNote({ text: "", error: false });
-    try {
-      const result = await patchOrder(order, "proxy-credentials", { username: form.get("username"), password: form.get("password") });
-      done(result, {});
-      if (!result.failed?.length) setEditingLogin(false);
-    } catch (error) { setNote({ text: error.message, error: true }); }
-    finally { setBusy(""); }
-  }
-  return <section className="proxy-settings" aria-label="Proxy settings">
-    <h3>Proxy settings</h3>
-    <div className="proxy-settings-row">
-      <div><strong>Protocol</strong><small>Applies to every proxy in this order.</small></div>
-      <div className="proxy-protocol-select" role="radiogroup" aria-label="Proxy protocol"><div>
-        {Object.entries(protocolLabels).map(([value, label]) => <button key={value} type="button" role="radio" aria-checked={protocol === value} className={protocol === value ? "is-selected" : ""} disabled={Boolean(busy)} onClick={() => switchProtocol(value)}>{busy === "protocol" && value !== protocol ? "Switching…" : label}</button>)}
-      </div></div>
-    </div>
-    <div className="proxy-settings-row">
-      <div><strong>Username &amp; password</strong><small>5–20 letters and numbers only.</small></div>
-      {!editingLogin && <button type="button" className="invoice-download" disabled={Boolean(busy)} onClick={() => { setEditingLogin(true); setNote({ text: "", error: false }); }}>Change</button>}
-    </div>
-    {editingLogin && <form className="proxy-settings-form" onSubmit={saveLogin}>
-      <label>New username<input name="username" required minLength={5} maxLength={20} pattern={credentialPattern} autoComplete="off" spellCheck={false} /></label>
-      <label>New password<input name="password" required minLength={5} maxLength={20} pattern={credentialPattern} autoComplete="new-password" spellCheck={false} /></label>
-      <div><button type="submit" className="invoice-download" disabled={Boolean(busy)}>{busy === "login" ? "Saving…" : "Save"}</button><button type="button" className="invoice-download" disabled={Boolean(busy)} onClick={() => setEditingLogin(false)}>Cancel</button></div>
-    </form>}
-    {note.text && <p className={`profile-order-hint${note.error ? " profile-order-wait" : ""}`} role="status">{note.text}</p>}
-  </section>;
 }
 
 export function UserProfile() {
@@ -136,6 +84,8 @@ export function UserProfile() {
     ["Completed", paidOrders.length],
     ["Codes received", paidOrders.reduce((sum, order) => sum + codesOf(order).length, 0)],
   ];
+  const proxyOrders = orders.filter((order) => order.isProxyOrder && order.status === "paid" && !order.deliveryPending);
+  const updateOrder = (id, fields) => setOrders((current) => current.map((item) => item.id === id ? { ...item, ...fields, deliveredCode: fields.deliveredCodes?.[0] || item.deliveredCode } : item));
   const statusLabel = (order) => order.status === "pending" ? "Awaiting payment" : order.status === "processing" ? "Processing" : order.status === "cancelled" ? "Cancelled" : "Paid";
 
   return (
@@ -164,6 +114,20 @@ export function UserProfile() {
 
           {message && <p className="profile-notice" role="status">{message}</p>}
 
+          {proxyOrders.length > 0 && <section id="proxy-settings" className="profile-card profile-proxy-settings" aria-labelledby="profile-proxy-settings-title">
+            <header className="profile-section-head"><h2 id="profile-proxy-settings-title">Proxy settings</h2><span>{proxyOrders.length} proxy order{proxyOrders.length === 1 ? "" : "s"}</span></header>
+            <p className="profile-proxy-settings-intro">Switch between HTTP/HTTPS and SOCKS5, or set a new username and password for your proxies.</p>
+            <div className="proxy-settings-list">{proxyOrders.map((order) => <ProxySettingsCard
+              key={order.id}
+              title={`${order.productName}${order.variantName ? ` · ${order.variantName}` : ""}`}
+              subtitle={`Invoice ${order.invoiceId || `IPD-${String(order.id).toUpperCase()}`}${order.paidAt ? ` · Paid ${new Date(order.paidAt).toLocaleDateString()}` : ""}`}
+              protocol={order.proxyProtocol || "http"}
+              codes={codesOf(order)}
+              send={(path, body) => patchOrder(order, path, body)}
+              onChanged={(fields) => updateOrder(order.id, fields)}
+            />)}</div>
+          </section>}
+
           <section className="profile-card profile-orders" aria-labelledby="profile-orders-title">
             <header className="profile-section-head"><h2 id="profile-orders-title">Purchase history</h2>{orders.length > 0 && <span>{orders.length} order{orders.length === 1 ? "" : "s"}</span>}</header>
             {orders.length ? <div className="profile-order-list">{orders.map((order) => {
@@ -189,7 +153,7 @@ export function UserProfile() {
                 {order.isProxyOrder && order.status === "processing" && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && order.deliveryPending && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <p className="profile-order-hint">Protocol: {protocolLabels[order.proxyProtocol] || "HTTP/HTTPS"}. Format: IP:port:username:password. The IP address you ordered from is also whitelisted, so it can connect without a password.</p>}
-                {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <ProxySettings order={order} onChanged={(fields) => setOrders((current) => current.map((item) => item.id === order.id ? { ...item, ...fields, deliveredCode: fields.deliveredCodes?.[0] || item.deliveredCode } : item))} />}
+                {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <a className="profile-proxy-settings-link" href="#proxy-settings">Change protocol or username/password in Proxy settings ↑</a>}
                 {order.status === "paid" && <footer><button type="button" className="invoice-download" onClick={() => { if (!downloadInvoicePdf(order, user)) setMessage("Allow pop-ups to download your invoice as a PDF."); }}>Download invoice PDF</button></footer>}
               </article>;
             })}</div> : <div className="profile-empty-orders"><strong>No purchases yet</strong><p>Products you buy will show up here with their codes and invoices.</p><Link className="profile-home-link" href="/catalog">Browse products</Link></div>}

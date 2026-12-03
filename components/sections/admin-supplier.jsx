@@ -1,5 +1,6 @@
 "use client";
 
+import { ProxySettingsCard, protocolLabels } from "./proxy-settings";
 import { useState } from "react";
 import { useErrorToast } from "@/lib/toast";
 
@@ -165,34 +166,13 @@ export function SupplierOrderActions({ order, api, onDone, onError }) {
     } catch (requestError) { onError(requestError.message); }
     finally { setBusy(false); }
   }
-  async function changeLogin(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    try {
-      const result = await api(`/admin/orders/${order._id}/proxy-credentials`, { method: "PATCH", body: JSON.stringify({ username: form.get("username"), password: form.get("password") }) });
-      await onDone(result?.message || "Proxy login changed.");
-    } catch (requestError) { onError(requestError.message); }
-    finally { setBusy(false); }
-  }
-  async function switchProtocol(event) {
-    event.preventDefault();
-    setBusy(true);
-    try {
-      const result = await api(`/admin/orders/${order._id}/proxy-protocol`, { method: "PATCH", body: JSON.stringify({ protocol: new FormData(event.currentTarget).get("protocol") }) });
-      await onDone(result?.message || "Protocol changed.");
-    } catch (requestError) { onError(requestError.message); }
-    finally { setBusy(false); }
-  }
-  const currentProtocol = order.supplierPlan?.protocol || "http";
   const canRetry = order.status === "processing" || (order.status === "paid" && order.supplierDeliveryPending);
   return <div className="admin-supplier-order">
     {order.supplierError && <small className="admin-supplier-error">{order.supplierError}</small>}
     {order.supplierOrders?.length > 0 && <small>Supplier order(s): {order.supplierOrders.map((item) => item.orderId).join(", ")}</small>}
     {canRetry && <button type="button" className="admin-secondary" disabled={busy} onClick={retry}>{order.status === "processing" ? "Retry delivery" : "Check proxies again"}</button>}
     {order.status === "paid" && order.supplierDeliveryPending && <details><summary>Paste proxies by hand</summary><form onSubmit={paste}><textarea name="lines" rows={4} required placeholder="ip:port:user:pass, one per line" /><button type="submit" className="admin-secondary" disabled={busy}>Deliver</button></form>{order.supplierOrders?.some((item) => item.details) && <pre className="admin-supplier-raw">{JSON.stringify(order.supplierOrders.map((item) => item.details), null, 2)}</pre>}</details>}
-    {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <details><summary>Change proxy username / password</summary><form onSubmit={changeLogin}><input name="username" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New username" autoComplete="off" /><input name="password" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New password" autoComplete="off" /><button type="submit" className="admin-secondary" disabled={busy}>Change login</button></form></details>}
-    {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <details><summary>Protocol: {currentProtocol === "socks5" ? "SOCKS5" : "HTTP/HTTPS"} · change</summary><form onSubmit={switchProtocol}><select name="protocol" defaultValue={currentProtocol === "socks5" ? "http" : "socks5"}><option value="http">HTTP/HTTPS</option><option value="socks5">SOCKS5</option></select><button type="submit" className="admin-secondary" disabled={busy}>Switch protocol</button></form></details>}
+    {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <small>Protocol {protocolLabels[order.supplierPlan?.protocol] || "HTTP/HTTPS"} · change it in the Proxy settings tab</small>}
   </div>;
 }
 
@@ -201,4 +181,27 @@ export function useSupplierLocations() {
   const [locationOptions, setLocationOptions] = useState({});
   const remember = (plan) => { if (plan.locations?.length) setLocationOptions((current) => ({ ...current, [String(plan.id)]: plan.locations })); };
   return [locationOptions, remember];
+}
+
+// "Proxy settings" tab: every delivered supplier order, searchable, with protocol and login controls.
+export function AdminProxySettings({ orders, api, onChanged }) {
+  const [query, setQuery] = useState("");
+  const delivered = orders.filter((order) => order.source === "myproxyapi" && order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length);
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? delivered.filter((order) => [order.userEmail, order.userName, order.invoiceId, String(order._id), order.productName, order.variantName, ...(order.supplierOrders || []).map((item) => item.orderId), ...(order.deliveredCodes || [])]
+    .some((value) => String(value || "").toLowerCase().includes(needle))) : delivered;
+  return <section className="admin-card admin-proxy-settings">
+    <h2>Proxy settings <small>({delivered.length})</small></h2>
+    <p className="admin-help-text">Switch a customer&apos;s proxies between HTTP/HTTPS and SOCKS5, or set a new username and password. Changes apply to every proxy in the order.</p>
+    <label className="admin-proxy-search">Search<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Email, name, invoice, supplier order id or IP" /></label>
+    {shown.length ? <div className="proxy-settings-list">{shown.map((order) => <ProxySettingsCard
+      key={order._id}
+      title={`${order.productName}${order.variantName ? ` · ${order.variantName}` : ""}`}
+      subtitle={`${order.userName || "Customer"} · ${order.userEmail || order.userId} · ${order.invoiceId || `#${String(order._id).slice(-7)}`} · Supplier ${order.supplierOrders.map((item) => item.orderId).join(", ")}`}
+      protocol={order.supplierPlan?.protocol || "http"}
+      codes={order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []}
+      send={(path, body) => api(`/admin/orders/${order._id}/${path}`, { method: "PATCH", body: JSON.stringify(body) })}
+      onChanged={(fields) => onChanged(order._id, fields)}
+    />)}</div> : <p className="admin-empty">{delivered.length ? "No proxy orders match this search." : "No delivered proxy orders yet."}</p>}
+  </section>;
 }
