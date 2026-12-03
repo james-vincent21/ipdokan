@@ -16,14 +16,14 @@ const CITIES = [
   [103.8, 1.35], [139.7, 35.7], [151.2, -33.9], [-46.6, -23.5], [28, -26.2],
 ];
 // Floating service labels: [longitude, latitude], icon, text.
-// The hero shows the top of the planet, so they sit in the northern half.
+// On wide screens the planet stands upright on the right, so they are spread from south to north.
 const LABELS = [
-  { at: [-25, 22], icon: "cloud", text: "VPS" },
-  { at: [72, 18], icon: "shield", text: "Private Proxy" },
-  { at: [-95, 24], icon: "wifi", text: "ISP Proxy" },
-  { at: [128, 20], icon: "home", text: "Residential" },
-  { at: [22, 14], icon: "server", text: "Dedicated Server" },
-  { at: [175, 24], icon: "layers", text: "Proxy Panel" },
+  { at: [-25, 34], icon: "cloud", text: "VPS" },
+  { at: [72, 8], icon: "shield", text: "Private Proxy" },
+  { at: [-95, -16], icon: "wifi", text: "ISP Proxy" },
+  { at: [128, 28], icon: "home", text: "Residential" },
+  { at: [22, -26], icon: "server", text: "Dedicated Server" },
+  { at: [175, -4], icon: "layers", text: "Proxy Panel" },
 ];
 // Satellites on tilted orbits: inclination (degrees), speed, phase.
 const SATELLITES = [{ tilt: 62, speed: 0.07, phase: 0 }, { tilt: 38, speed: 0.05, phase: 2.4 }];
