@@ -194,6 +194,14 @@ export async function orderDetails(orderId) {
   return (await request(`orders/view/${encodeURIComponent(orderId)}`)).data ?? null;
 }
 
+// Supplier rule for proxy login details: letters and digits only, 5–20 characters.
+export const PROXY_CREDENTIAL_PATTERN = /^[A-Za-z0-9]{5,20}$/;
+
+// Sets a new username and password on every proxy of one supplier order (the order must be active).
+export async function changeCredentials({ orderId, username, password }) {
+  return (await request("orders/change-credentials", { method: "PATCH", body: { order_id: String(orderId), username, password } })).data ?? null;
+}
+
 const ipv4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 export const isIpv4 = (value) => typeof value === "string" && ipv4.test(value.trim());
 

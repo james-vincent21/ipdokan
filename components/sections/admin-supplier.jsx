@@ -165,12 +165,23 @@ export function SupplierOrderActions({ order, api, onDone, onError }) {
     } catch (requestError) { onError(requestError.message); }
     finally { setBusy(false); }
   }
+  async function changeLogin(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    try {
+      const result = await api(`/admin/orders/${order._id}/proxy-credentials`, { method: "PATCH", body: JSON.stringify({ username: form.get("username"), password: form.get("password") }) });
+      await onDone(result?.message || "Proxy login changed.");
+    } catch (requestError) { onError(requestError.message); }
+    finally { setBusy(false); }
+  }
   const canRetry = order.status === "processing" || (order.status === "paid" && order.supplierDeliveryPending);
   return <div className="admin-supplier-order">
     {order.supplierError && <small className="admin-supplier-error">{order.supplierError}</small>}
     {order.supplierOrders?.length > 0 && <small>Supplier order(s): {order.supplierOrders.map((item) => item.orderId).join(", ")}</small>}
     {canRetry && <button type="button" className="admin-secondary" disabled={busy} onClick={retry}>{order.status === "processing" ? "Retry delivery" : "Check proxies again"}</button>}
     {order.status === "paid" && order.supplierDeliveryPending && <details><summary>Paste proxies by hand</summary><form onSubmit={paste}><textarea name="lines" rows={4} required placeholder="ip:port:user:pass, one per line" /><button type="submit" className="admin-secondary" disabled={busy}>Deliver</button></form>{order.supplierOrders?.some((item) => item.details) && <pre className="admin-supplier-raw">{JSON.stringify(order.supplierOrders.map((item) => item.details), null, 2)}</pre>}</details>}
+    {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <details><summary>Change proxy username / password</summary><form onSubmit={changeLogin}><input name="username" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New username" autoComplete="off" /><input name="password" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New password" autoComplete="off" /><button type="submit" className="admin-secondary" disabled={busy}>Change login</button></form></details>}
   </div>;
 }
 

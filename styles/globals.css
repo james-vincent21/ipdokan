@@ -129,6 +129,13 @@ a { color: inherit; }
 .profile-code button:hover { background: rgb(255 255 255 / 10%); }
 .profile-order-hint { margin: 0; color: #c9b27f; font-size: 12px; }
 .profile-order footer { display: flex; justify-content: flex-end; }
+.profile-credentials { display: grid; gap: 8px; }
+.profile-credentials form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; border: 1px solid rgb(120 160 255 / 18%); border-radius: 10px; background: #0b1020; padding: 12px; }
+.profile-credentials label { display: grid; gap: 4px; color: #9aa6bc; font-size: 11px; font-weight: 700; }
+.profile-credentials input { min-height: 34px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 7px; background: rgb(255 255 255 / 4%); padding: 0 10px; color: #e8edf8; font: inherit; font-size: 13px; }
+.profile-credentials input:focus { outline: 2px solid rgb(112 150 255 / 55%); outline-offset: 1px; }
+.profile-credentials small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+.profile-credentials form div { grid-column: 1 / -1; display: flex; gap: 8px; }
 .profile-empty-orders { display: grid; justify-items: center; gap: 6px; border: 1px dashed rgb(255 255 255 / 12%); border-radius: 13px; padding: 34px 18px; text-align: center; }
 .profile-empty-orders strong { color: #e8edf8; font-size: 14px; }
 .profile-empty-orders p { margin: 0; color: var(--muted); font-size: 12px; }

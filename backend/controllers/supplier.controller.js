@@ -7,7 +7,7 @@ import { config } from "../config/env.js";
 import { wholePrice } from "../utils/service-fee.js";
 import {
   SUPPLIER_CATEGORIES, SUPPLIER_PERIODS, SUPPLIER_PROTOCOLS, SupplierError,
-  accountInfo, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
+  PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
 } from "../lib/myproxyapi.js";
 
 // Each unit of quantity is one supplier order (a plan already holds its own number of IPs).
@@ -182,6 +182,78 @@ async function refreshDelivery(orderId) {
     console.log(`Proxies delivered for order ${order._id} ${Math.round((Date.now() - new Date(order.paidAt).getTime()) / 1000)}s after payment.`);
   }
   if (order.supplierDeliveryPending && !delivery.supplierDeliveryPending) notifyProxiesReady(order._id);
+}
+
+// ----- Proxy username / password -----
+
+const CREDENTIAL_COOLDOWN_MS = 30 * 1000;
+const PROXY_LINE = /^([^\s:]+):(\d{2,5})(?::[^\s:]+:[^\s:]+)?$/;
+const withCredentials = (line, username, password) => {
+  const match = PROXY_LINE.exec(line);
+  return match ? `${match[1]}:${match[2]}:${username}:${password}` : line;
+};
+
+// Changes the login of every proxy in a paid supplier order (each supplier order is changed in turn)
+// and rewrites the delivered proxy lines with the new username and password.
+// `filter` narrows the order lookup, e.g. to the signed-in customer's own orders.
+async function changeOrderCredentials(req, res, filter) {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid order id." });
+  const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  const password = typeof req.body?.password === "string" ? req.body.password.trim() : "";
+  if (!PROXY_CREDENTIAL_PATTERN.test(username) || !PROXY_CREDENTIAL_PATTERN.test(password)) {
+    return res.status(400).json({ error: "Username and password must each be 5–20 characters, letters and numbers only." });
+  }
+  if (!supplierConfigured()) return res.status(503).json({ error: "Proxy settings are not available right now. Please contact support." });
+  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, credentialsChangedAt: 1 }).lean();
+  if (!found) return res.status(404).json({ error: "Proxy order not found." });
+  if (found.status !== "paid" || !found.supplierOrders?.length) return res.status(409).json({ error: "The login can be changed once the proxy has been delivered." });
+  if (found.supplierDeliveryPending) return res.status(409).json({ error: "Your proxy is still being prepared. Try again once it has arrived." });
+  const waitMs = found.credentialsChangedAt ? CREDENTIAL_COOLDOWN_MS - (Date.now() - new Date(found.credentialsChangedAt).getTime()) : 0;
+  if (waitMs > 0) return res.status(429).json({ error: `Please wait ${Math.ceil(waitMs / 1000)} seconds before changing the login again.` });
+
+  const order = await acquireLock(found._id, ["paid"]);
+  if (!order) return res.status(409).json({ error: "This order is being updated. Try again in a moment." });
+  const supplierOrders = order.supplierOrders.map((entry) => entry.toObject());
+  const replaced = new Map();
+  const failed = [];
+  for (const item of supplierOrders) {
+    try { await changeCredentials({ orderId: item.orderId, username, password }); }
+    catch (error) {
+      console.error(`MyProxyApi credential change for ${item.orderId} failed:`, error.message);
+      failed.push({ orderId: item.orderId, error: error instanceof SupplierError ? error.message : "Unexpected supplier error." });
+      continue;
+    }
+    item.proxies = (item.proxies || []).map((line) => {
+      const next = withCredentials(line, username, password);
+      replaced.set(line, next);
+      return next;
+    });
+  }
+  const changedAll = failed.length === 0;
+  const deliveredCodes = (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : [])
+    .map((line) => replaced.get(line) ?? (changedAll ? withCredentials(line, username, password) : line));
+  const changedAny = failed.length < supplierOrders.length;
+  await Order.updateOne({ _id: order._id }, { $set: {
+    supplierLockUntil: null,
+    ...(changedAny ? { supplierOrders, deliveredCodes, deliveredCode: deliveredCodes[0] || "", credentialsChangedAt: new Date() } : {}),
+  } });
+  if (!changedAny) return res.status(502).json({ error: failed[0]?.error || "The proxy provider could not change the login." });
+  res.json({
+    deliveredCodes,
+    changed: supplierOrders.length - failed.length,
+    failed,
+    message: changedAll ? "Proxy username and password updated." : `Updated ${supplierOrders.length - failed.length} of ${supplierOrders.length} proxy orders. The rest could not be changed: ${failed.map((item) => item.error).join(" ")}`,
+  });
+}
+
+// Customer: PATCH /api/orders/:id/proxy-credentials  { username, password }
+export async function changeMyProxyCredentials(req, res, next) {
+  try { await changeOrderCredentials(req, res, { userId: req.user.id }); } catch (error) { next(error); }
+}
+
+// Admin: PATCH /api/admin/orders/:id/proxy-credentials  { username, password }
+export async function adminChangeProxyCredentials(req, res, next) {
+  try { await changeOrderCredentials(req, res, {}); } catch (error) { next(error); }
 }
 
 // ----- Admin endpoints -----

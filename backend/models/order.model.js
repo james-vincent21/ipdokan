@@ -78,6 +78,8 @@ const orderSchema = new mongoose.Schema({
   // Orders were placed but their proxy list was not ready yet; a background job keeps checking.
   supplierDeliveryPending: { type: Boolean, default: false, index: true },
   supplierCheckedAt: { type: Date, default: null },
+  // Last time the proxy username/password was changed through the supplier (used for a short cooldown).
+  credentialsChangedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 export const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);

@@ -6,6 +6,42 @@ import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { PurchaseReviewPopup } from "./purchase-review-popup";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+const credentialPattern = "[A-Za-z0-9]{5,20}";
+
+// Lets the customer set a new username and password on all proxies of one order.
+function ProxyCredentialsForm({ order, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState({ text: "", error: false });
+  async function submit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setNote({ text: "", error: false });
+    try {
+      const response = await fetch(`${apiUrl}/api/orders/${order.id}/proxy-credentials`, {
+        method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: form.get("username"), password: form.get("password") }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not change the proxy login.");
+      onChanged(result.deliveredCodes || []);
+      setNote({ text: result.message || "Proxy username and password updated.", error: Boolean(result.failed?.length) });
+      if (!result.failed?.length) setOpen(false);
+    } catch (error) { setNote({ text: error.message, error: true }); }
+    finally { setBusy(false); }
+  }
+  return <div className="profile-credentials">
+    {!open && <button type="button" className="invoice-download" onClick={() => { setOpen(true); setNote({ text: "", error: false }); }}>Change username / password</button>}
+    {open && <form onSubmit={submit}>
+      <label>New username<input name="username" required minLength={5} maxLength={20} pattern={credentialPattern} autoComplete="off" spellCheck={false} /></label>
+      <label>New password<input name="password" required minLength={5} maxLength={20} pattern={credentialPattern} autoComplete="new-password" spellCheck={false} /></label>
+      <small>5–20 letters and numbers only. Applies to every proxy in this order.</small>
+      <div><button type="submit" className="invoice-download" disabled={busy}>{busy ? "Saving…" : "Save"}</button><button type="button" className="invoice-download" disabled={busy} onClick={() => setOpen(false)}>Cancel</button></div>
+    </form>}
+    {note.text && <p className={`profile-order-hint${note.error ? " profile-order-wait" : ""}`} role="status">{note.text}</p>}
+  </div>;
+}
 
 export function UserProfile() {
   const [user, setUser] = useState(null);
@@ -128,6 +164,7 @@ export function UserProfile() {
                 {order.isProxyOrder && order.status === "processing" && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && order.deliveryPending && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <p className="profile-order-hint">Format: IP:port:username:password. The IP address you ordered from is also whitelisted, so it can connect without a password.</p>}
+                {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <ProxyCredentialsForm order={order} onChanged={(deliveredCodes) => setOrders((current) => current.map((item) => item.id === order.id ? { ...item, deliveredCodes, deliveredCode: deliveredCodes[0] || "" } : item))} />}
                 {order.status === "paid" && <footer><button type="button" className="invoice-download" onClick={() => { if (!downloadInvoicePdf(order, user)) setMessage("Allow pop-ups to download your invoice as a PDF."); }}>Download invoice PDF</button></footer>}
               </article>;
             })}</div> : <div className="profile-empty-orders"><strong>No purchases yet</strong><p>Products you buy will show up here with their codes and invoices.</p><Link className="profile-home-link" href="/catalog">Browse products</Link></div>}
