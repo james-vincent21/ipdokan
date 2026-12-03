@@ -6,7 +6,7 @@ import { AdminEmail } from "../models/admin-email.model.js";
 import { ADMIN_PERMISSIONS, PERMISSION_KEYS, cleanPermissions, permissionsOf } from "../lib/admin-permissions.js";
 import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
-import { SUPPLIER_CATEGORIES, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
+import { SUPPLIER_CATEGORIES, SUPPLIER_PROTOCOLS, SupplierError, availableBalanceUsd, categoryLocations, getPrice, isIpv4, supplierConfigured } from "../lib/myproxyapi.js";
 import { SUPPLIER_MAX_QUANTITY, fulfillSupplierOrder, lowestSetPrice, supplierVariantsInput } from "./supplier.controller.js";
 import { roundPrice, wholePrice, withServiceFee } from "../utils/service-fee.js";
 import { sortVariantsBySize } from "../utils/variant-order.js";
@@ -361,6 +361,8 @@ async function createSupplierOrder(req, res, { product, variant, quantity, curre
     locationName = location.name;
   }
   const charge = await chargeWithCoupon(req, roundPrice(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price), currency) * quantity, currency, product._id);
+  // The buyer picks HTTP/HTTPS ("http") or SOCKS5 ("socks5"); otherwise the plan's default is used.
+  const protocol = SUPPLIER_PROTOCOLS.includes(req.body?.protocol) ? req.body.protocol : (variant.supplier.protocol || "http");
   const whitelistIp = isIpv4(req.body?.whitelistIp) ? req.body.whitelistIp.trim() : customerIpv4(req);
   if (!whitelistIp) return res.status(400).json({ error: "We could not detect your public IPv4 address, which the proxy needs. Turn off any VPN and try again, or contact support." });
   let costUsd;
@@ -398,7 +400,7 @@ async function createSupplierOrder(req, res, { product, variant, quantity, curre
     quantity,
     source: "myproxyapi",
     whitelistIp,
-    supplierPlan: { planId: variant.supplier.planId, period: variant.supplier.period, locations, protocol: variant.supplier.protocol, planName: variant.supplier.planName },
+    supplierPlan: { planId: variant.supplier.planId, period: variant.supplier.period, locations, protocol, planName: variant.supplier.planName },
     supplierCostUsd: costUsd,
   });
   order.invoiceId = getInvoiceId(order);
@@ -412,7 +414,7 @@ export async function listMyOrders(req, res, next) {
     // Products this customer has already rated, so the "rate your purchase" pop-up is not shown for them again.
     const productIds = [...new Set(orders.filter((order) => order.status === "paid").map((order) => String(order.productId)))];
     const reviewed = new Set(productIds.length ? (await Product.find({ _id: { $in: productIds }, "reviews.userId": String(req.user.id) }, { _id: 1 }).lean()).map((product) => String(product._id)) : []);
-    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], isProxyOrder: order.source === "myproxyapi", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
+    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], isProxyOrder: order.source === "myproxyapi", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
   } catch (error) { next(error); }
 }
 

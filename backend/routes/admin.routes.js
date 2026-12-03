@@ -7,7 +7,7 @@ import { adminGetSiteStatus, setDevMode } from "../controllers/site-status.contr
 import { banUser, creditUserWallet, debitUserWallet, deleteUser, lookupUser, recentTopups, searchUsers, unbanUser } from "../controllers/admin-users.controller.js";
 import { adminActivity } from "../controllers/activity.controller.js";
 import { couponOrders, createCoupon, deleteCoupon, listCoupons, updateCoupon } from "../controllers/coupon.controller.js";
-import { adminChangeProxyCredentials, importSupplierProducts, retrySupplierDelivery, setSupplierDelivery, supplierPlans, supplierPrice, supplierStatus } from "../controllers/supplier.controller.js";
+import { adminChangeProxyCredentials, adminChangeProxyProtocol, importSupplierProducts, retrySupplierDelivery, setSupplierDelivery, supplierPlans, supplierPrice, supplierStatus } from "../controllers/supplier.controller.js";
 import { adminListBlogs, createBlog, deleteBlog, updateBlog } from "../controllers/blog.controller.js";
 import { ADMIN_PERMISSIONS } from "../lib/admin-permissions.js";
 
@@ -61,6 +61,7 @@ router.delete("/orders/:id", can("orders"), deleteOrder);
 router.post("/orders/:id/supplier-retry", can("orders"), retrySupplierDelivery);
 router.patch("/orders/:id/supplier-delivery", can("orders"), setSupplierDelivery);
 router.patch("/orders/:id/proxy-credentials", can("orders"), adminChangeProxyCredentials);
+router.patch("/orders/:id/proxy-protocol", can("orders"), adminChangeProxyProtocol);
 router.get("/supplier/status", can("products"), supplierStatus);
 router.get("/supplier/plans", can("products"), supplierPlans);
 router.post("/supplier/price", can("products"), supplierPrice);

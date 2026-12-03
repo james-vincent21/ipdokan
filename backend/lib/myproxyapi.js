@@ -202,6 +202,11 @@ export async function changeCredentials({ orderId, username, password }) {
   return (await request("orders/change-credentials", { method: "PATCH", body: { order_id: String(orderId), username, password } })).data ?? null;
 }
 
+// Switches every proxy of one active supplier order between "http" (HTTP/HTTPS) and "socks5".
+export async function changeProtocol({ orderId, protocol }) {
+  return (await request("orders/change-protocol", { method: "PATCH", body: { order_id: String(orderId), protocol } })).data ?? null;
+}
+
 const ipv4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 export const isIpv4 = (value) => typeof value === "string" && ipv4.test(value.trim());
 

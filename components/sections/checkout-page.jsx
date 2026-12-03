@@ -229,7 +229,7 @@ export function CheckoutPage() {
     } catch (requestError) { setError(requestError.message); }
   }
 
-  const sameLine = (a, b) => a.productId === b.productId && (a.variantId || "") === (b.variantId || "") && (a.locationId || "") === (b.locationId || "");
+  const sameLine = (a, b) => a.productId === b.productId && (a.variantId || "") === (b.variantId || "") && (a.locationId || "") === (b.locationId || "") && (a.protocol || "") === (b.protocol || "");
 
   function persistCart(nextCart) {
     setCart(nextCart);
@@ -368,7 +368,7 @@ export function CheckoutPage() {
     const checkoutId = newCheckoutId();
     try {
       for (const item of [...cart]) {
-        const response = await fetch(`${apiUrl}/api/orders`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ productId: item.productId, variantId: item.variantId || undefined, locationId: item.locationId || undefined, quantity: item.quantity, currency: currency || item.currency, checkoutId, couponCode: coupon?.code || undefined }) });
+        const response = await fetch(`${apiUrl}/api/orders`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ productId: item.productId, variantId: item.variantId || undefined, locationId: item.locationId || undefined, protocol: item.protocol || undefined, quantity: item.quantity, currency: currency || item.currency, checkoutId, couponCode: coupon?.code || undefined }) });
         const result = await response.json();
         if (response.status === 401) throw new Error("Sign in before placing your order.");
         if (!response.ok) throw new Error(result.error || `Could not place the ${item.name} order.`);

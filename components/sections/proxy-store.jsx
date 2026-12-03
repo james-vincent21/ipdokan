@@ -36,6 +36,9 @@ function formatPrice(amount, currency) {
 const flag = (code) => /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0))) : "🌐";
 const planTitle = (plan, type) => `${plan.ips} × ${type.label} ${plan.ips === 1 ? "Proxy" : "Proxies"}`;
 
+// Supplier protocol values: "http" covers both HTTP and HTTPS.
+const protocolLabels = { http: "HTTP/HTTPS", socks5: "SOCKS5" };
+
 export function ProxyStore() {
   const [types, setTypes] = useState([]);
   const [maxQuantity, setMaxQuantity] = useState(10);
@@ -49,6 +52,7 @@ export function ProxyStore() {
   const [locationId, setLocationId] = useState("");
   const [ispFilter, setIspFilter] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [protocol, setProtocol] = useState("http");
   const [showAllPlans, setShowAllPlans] = useState(false);
   const [notice, setNotice] = useState("");
   const [otherProducts, setOtherProducts] = useState([]);
@@ -150,16 +154,16 @@ export function ProxyStore() {
     if (!plan || !provider) return setNotice("Choose a plan, a location and a provider first.");
     if (!(unitPrice > 0)) return setNotice("The price for this plan is not set yet. Please contact admin.");
     if (provider.stock < ipsNeeded) return setNotice(`Only ${provider.stock} IP(s) are left here. Lower the quantity or pick another provider.`);
-    const line = { productId: type.productId, variantId: plan.id, locationId: provider.locationId };
+    const line = { productId: type.productId, variantId: plan.id, locationId: provider.locationId, protocol };
     const cart = readCart();
-    const same = (item) => item.productId === line.productId && (item.variantId || "") === line.variantId && (item.locationId || "") === line.locationId;
+    const same = (item) => item.productId === line.productId && (item.variantId || "") === line.variantId && (item.locationId || "") === line.locationId && (item.protocol || "http") === line.protocol;
     const existing = cart.find(same);
     const nextQuantity = (existing?.quantity || 0) + quantity;
     if (nextQuantity > maxQuantity) return setNotice(`You can buy up to ${maxQuantity} of this plan in one order.`);
     const locationLabel = `${country.name} · ${city.name}${city.state ? `, ${city.state}` : ""} · ${provider.isp}`;
     const nextCart = existing
       ? cart.map((item) => same(item) ? { ...item, quantity: nextQuantity } : item)
-      : [...cart, { ...line, variantName: `${plan.name} · ${locationLabel}`, name: type.name, codeNumber: type.codeNumber || "", imageUrl: "", price: unitPrice, currency, available: maxQuantity, quantity }];
+      : [...cart, { ...line, variantName: `${plan.name} · ${locationLabel} · ${protocolLabels[protocol]}`, name: type.name, codeNumber: type.codeNumber || "", imageUrl: "", price: unitPrice, currency, available: maxQuantity, quantity }];
     try { writeCart(nextCart); }
     catch { return setNotice("Your browser blocked the cart. Allow site storage and try again."); }
     if (goToCheckout) { router.push("/checkout"); return; }
@@ -256,6 +260,9 @@ export function ProxyStore() {
         <span>{provider ? `${flag(country.code)} ${country.name} · ${city.name}${city.state ? `, ${city.state}` : ""} · ${provider.isp}` : "Choose a country, area and provider above"}</span>
       </div>
       {unitPrice > 0 ? <>
+        <div className="proxy-protocol-select" role="radiogroup" aria-label="Proxy protocol"><span>Protocol</span><div>
+          {Object.entries(protocolLabels).map(([value, label]) => <button key={value} type="button" role="radio" aria-checked={protocol === value} className={protocol === value ? "is-selected" : ""} onClick={() => setProtocol(value)}>{label}</button>)}
+        </div><small>You can switch later from your profile.</small></div>
         <div className="product-quantity-control"><span>Quantity</span><div>
           <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
           <output>{quantity}</output>

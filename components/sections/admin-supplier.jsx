@@ -175,6 +175,16 @@ export function SupplierOrderActions({ order, api, onDone, onError }) {
     } catch (requestError) { onError(requestError.message); }
     finally { setBusy(false); }
   }
+  async function switchProtocol(event) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const result = await api(`/admin/orders/${order._id}/proxy-protocol`, { method: "PATCH", body: JSON.stringify({ protocol: new FormData(event.currentTarget).get("protocol") }) });
+      await onDone(result?.message || "Protocol changed.");
+    } catch (requestError) { onError(requestError.message); }
+    finally { setBusy(false); }
+  }
+  const currentProtocol = order.supplierPlan?.protocol || "http";
   const canRetry = order.status === "processing" || (order.status === "paid" && order.supplierDeliveryPending);
   return <div className="admin-supplier-order">
     {order.supplierError && <small className="admin-supplier-error">{order.supplierError}</small>}
@@ -182,6 +192,7 @@ export function SupplierOrderActions({ order, api, onDone, onError }) {
     {canRetry && <button type="button" className="admin-secondary" disabled={busy} onClick={retry}>{order.status === "processing" ? "Retry delivery" : "Check proxies again"}</button>}
     {order.status === "paid" && order.supplierDeliveryPending && <details><summary>Paste proxies by hand</summary><form onSubmit={paste}><textarea name="lines" rows={4} required placeholder="ip:port:user:pass, one per line" /><button type="submit" className="admin-secondary" disabled={busy}>Deliver</button></form>{order.supplierOrders?.some((item) => item.details) && <pre className="admin-supplier-raw">{JSON.stringify(order.supplierOrders.map((item) => item.details), null, 2)}</pre>}</details>}
     {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <details><summary>Change proxy username / password</summary><form onSubmit={changeLogin}><input name="username" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New username" autoComplete="off" /><input name="password" required minLength={5} maxLength={20} pattern="[A-Za-z0-9]{5,20}" placeholder="New password" autoComplete="off" /><button type="submit" className="admin-secondary" disabled={busy}>Change login</button></form></details>}
+    {order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length > 0 && <details><summary>Protocol: {currentProtocol === "socks5" ? "SOCKS5" : "HTTP/HTTPS"} · change</summary><form onSubmit={switchProtocol}><select name="protocol" defaultValue={currentProtocol === "socks5" ? "http" : "socks5"}><option value="http">HTTP/HTTPS</option><option value="socks5">SOCKS5</option></select><button type="submit" className="admin-secondary" disabled={busy}>Switch protocol</button></form></details>}
   </div>;
 }
 

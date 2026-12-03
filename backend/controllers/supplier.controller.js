@@ -7,7 +7,7 @@ import { config } from "../config/env.js";
 import { wholePrice } from "../utils/service-fee.js";
 import {
   SUPPLIER_CATEGORIES, SUPPLIER_PERIODS, SUPPLIER_PROTOCOLS, SupplierError,
-  PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
+  PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, changeProtocol, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
 } from "../lib/myproxyapi.js";
 
 // Each unit of quantity is one supplier order (a plan already holds its own number of IPs).
@@ -254,6 +254,67 @@ export async function changeMyProxyCredentials(req, res, next) {
 // Admin: PATCH /api/admin/orders/:id/proxy-credentials  { username, password }
 export async function adminChangeProxyCredentials(req, res, next) {
   try { await changeOrderCredentials(req, res, {}); } catch (error) { next(error); }
+}
+
+// Switches a paid supplier order between HTTP/HTTPS and SOCKS5, then re-reads the proxy list
+// (the supplier may hand out different ports per protocol).
+async function changeOrderProtocol(req, res, filter) {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid order id." });
+  const protocol = SUPPLIER_PROTOCOLS.includes(req.body?.protocol) ? req.body.protocol : "";
+  if (!protocol) return res.status(400).json({ error: "Choose HTTP/HTTPS or SOCKS5." });
+  if (!supplierConfigured()) return res.status(503).json({ error: "Proxy settings are not available right now. Please contact support." });
+  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, protocolChangedAt: 1, supplierPlan: 1 }).lean();
+  if (!found) return res.status(404).json({ error: "Proxy order not found." });
+  if (found.status !== "paid" || !found.supplierOrders?.length) return res.status(409).json({ error: "The protocol can be changed once the proxy has been delivered." });
+  if (found.supplierDeliveryPending) return res.status(409).json({ error: "Your proxy is still being prepared. Try again once it has arrived." });
+  if ((found.supplierPlan?.protocol || "http") === protocol) return res.status(400).json({ error: `This order already uses ${protocol === "socks5" ? "SOCKS5" : "HTTP/HTTPS"}.` });
+  const waitMs = found.protocolChangedAt ? CREDENTIAL_COOLDOWN_MS - (Date.now() - new Date(found.protocolChangedAt).getTime()) : 0;
+  if (waitMs > 0) return res.status(429).json({ error: `Please wait ${Math.ceil(waitMs / 1000)} seconds before changing the protocol again.` });
+
+  const order = await acquireLock(found._id, ["paid"]);
+  if (!order) return res.status(409).json({ error: "This order is being updated. Try again in a moment." });
+  const supplierOrders = order.supplierOrders.map((entry) => entry.toObject());
+  const failed = [];
+  let refreshed = 0;
+  for (const item of supplierOrders) {
+    try { await changeProtocol({ orderId: item.orderId, protocol }); }
+    catch (error) {
+      console.error(`MyProxyApi protocol change for ${item.orderId} failed:`, error.message);
+      failed.push({ orderId: item.orderId, error: error instanceof SupplierError ? error.message : "Unexpected supplier error." });
+      continue;
+    }
+    try {
+      const details = await orderDetails(item.orderId);
+      const proxies = extractProxies(details);
+      if (proxies.length) { item.proxies = proxies; item.details = compactDetails(details); refreshed += 1; }
+    } catch (error) { console.error(`MyProxyApi details for ${item.orderId} after protocol change failed:`, error.message); }
+  }
+  const changed = supplierOrders.length - failed.length;
+  // Only rebuilt from the supplier lists when every one was re-read, so hand-pasted lines are kept otherwise.
+  const delivery = refreshed === supplierOrders.length ? rebuildDelivery(supplierOrders) : {};
+  await Order.updateOne({ _id: order._id }, { $set: {
+    supplierLockUntil: null,
+    ...(changed ? { supplierOrders, ...delivery, "supplierPlan.protocol": protocol, protocolChangedAt: new Date() } : {}),
+  } });
+  if (!changed) return res.status(502).json({ error: failed[0]?.error || "The proxy provider could not change the protocol." });
+  const updated = await Order.findById(order._id, { deliveredCodes: 1, deliveredCode: 1 }).lean();
+  const label = protocol === "socks5" ? "SOCKS5" : "HTTP/HTTPS";
+  res.json({
+    protocol,
+    deliveredCodes: updated.deliveredCodes?.length ? updated.deliveredCodes : updated.deliveredCode ? [updated.deliveredCode] : [],
+    failed,
+    message: failed.length ? `Switched ${changed} of ${supplierOrders.length} proxy orders to ${label}. The rest could not be changed: ${failed.map((item) => item.error).join(" ")}` : `Protocol switched to ${label}.`,
+  });
+}
+
+// Customer: PATCH /api/orders/:id/proxy-protocol  { protocol: "http" | "socks5" }
+export async function changeMyProxyProtocol(req, res, next) {
+  try { await changeOrderProtocol(req, res, { userId: req.user.id }); } catch (error) { next(error); }
+}
+
+// Admin: PATCH /api/admin/orders/:id/proxy-protocol  { protocol: "http" | "socks5" }
+export async function adminChangeProxyProtocol(req, res, next) {
+  try { await changeOrderProtocol(req, res, {}); } catch (error) { next(error); }
 }
 
 // ----- Admin endpoints -----
