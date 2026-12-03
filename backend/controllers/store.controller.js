@@ -250,6 +250,7 @@ export async function deleteProductReview(req, res, next) {
 
 export async function createOrder(req, res, next) {
   try {
+    if (req.body?.renewOrderId) return await createRenewalOrder(req, res);
     if (!mongoose.isValidObjectId(req.body?.productId)) return res.status(400).json({ error: "A valid product id is required." });
     const quantity = Number(req.body?.quantity ?? 1);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) return res.status(400).json({ error: "Quantity must be a whole number between 1 and 100." });
@@ -408,13 +409,92 @@ async function createSupplierOrder(req, res, { product, variant, quantity, curre
   res.status(201).json({ order: { id: order.id, productName: order.productName, quantity: order.quantity, amount: order.amount, discount: order.discount, currency: order.currency, status: order.status }, message: "Order created. After payment your proxy is prepared automatically and arrives within 3–5 minutes." });
 }
 
+// The earliest supplier end time of an order ("" when the supplier did not give one).
+function earliestEnd(supplierOrders = []) {
+  const times = supplierOrders.map((item) => item.endTime).filter(Boolean).sort((a, b) => (Date.parse(a) || 0) - (Date.parse(b) || 0));
+  return times[0] || "";
+}
+
+// Renewal of a delivered proxy order: a new order for the same plan and period, paid like any other.
+// After payment the supplier extends each of the original's supplier orders (see fulfillRenewal).
+async function createRenewalOrder(req, res) {
+  if (!mongoose.isValidObjectId(req.body.renewOrderId)) return res.status(400).json({ error: "Invalid order to renew." });
+  const currency = typeof req.body?.currency === "string" ? req.body.currency.toUpperCase() : "USD";
+  if (!["USD", "BDT"].includes(currency)) return res.status(400).json({ error: "Currency must be USD or BDT." });
+  const original = await Order.findOne({ _id: req.body.renewOrderId, userId: req.user.id, source: "myproxyapi", status: "paid", renewOf: null }).lean();
+  if (!original?.supplierOrders?.length) return res.status(404).json({ error: "This proxy order cannot be renewed." });
+  if (original.supplierDeliveryPending) return res.status(409).json({ error: "This proxy is still being prepared. Renew it once it has arrived." });
+  // The supplier only extends active orders; an expired one would take the payment and then fail.
+  const endsAt = Date.parse(String(earliestEnd(original.supplierOrders)).replace(" ", "T"));
+  if (Number.isFinite(endsAt) && endsAt <= Date.now()) return res.status(409).json({ error: "This proxy has already expired, so it cannot be renewed here. Please contact support." });
+  if (await Order.exists({ renewOf: original._id, status: "processing" })) return res.status(409).json({ error: "A renewal of this order is already being processed." });
+  if (!supplierConfigured()) return res.status(503).json({ error: supplierUnavailable });
+  const product = await Product.findById(original.productId);
+  const variant = original.variantId ? product?.variants.id(original.variantId) : null;
+  if (!product || !variant?.supplier?.planId) return res.status(409).json({ error: "This plan is no longer sold. Please contact support to renew it." });
+  const unitPrice = currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price);
+  if (!(unitPrice > 0)) return res.status(409).json({ error: "The renewal price for this plan is not set. Please contact admin." });
+  const count = original.supplierOrders.length;
+  const planId = original.supplierPlan?.planId || variant.supplier.planId;
+  const period = original.supplierPlan?.period || variant.supplier.period;
+  const charge = await chargeWithCoupon(req, roundPrice(unitPrice, currency) * count, currency, product._id);
+  let costUsd;
+  try {
+    const price = await getPrice({ planId, period });
+    costUsd = price.priceUsd * count;
+    if (price.priceUsd > Number(variant.priceUsd ?? variant.price)) {
+      console.error(`Supplier renewal cost for ${product.name} / ${variant.name} is now $${price.priceUsd}, above the sell price.`);
+      return res.status(409).json({ error: supplierUnavailable });
+    }
+    const [reserved] = await Order.aggregate([{ $match: { source: "myproxyapi", status: { $in: ["pending", "processing"] } } }, { $group: { _id: null, total: { $sum: "$supplierCostUsd" } } }]);
+    const balance = await availableBalanceUsd();
+    if (balance < costUsd + (reserved?.total || 0)) {
+      console.error(`MyProxyApi balance $${balance} is too low for a $${costUsd} renewal. Top up the reseller deposit.`);
+      return res.status(409).json({ error: supplierUnavailable });
+    }
+  } catch (error) {
+    if (!(error instanceof SupplierError)) throw error;
+    console.error("MyProxyApi check before renewal failed:", error.message);
+    return res.status(503).json({ error: supplierUnavailable });
+  }
+  const order = new Order({
+    userId: req.user.id,
+    userName: req.user.name || "",
+    userEmail: req.user.email || "",
+    productId: product._id,
+    productName: product.name,
+    codeNumber: product.codeNumber,
+    variantId: variant._id,
+    variantName: `Renewal · ${original.variantName || variant.name}`,
+    ...charge,
+    currency,
+    quantity: count,
+    source: "myproxyapi",
+    renewOf: original._id,
+    whitelistIp: original.whitelistIp || "",
+    supplierPlan: { ...original.supplierPlan, planId, period },
+    supplierCostUsd: costUsd,
+  });
+  order.invoiceId = getInvoiceId(order);
+  await order.save();
+  res.status(201).json({ order: { id: order.id, productName: order.productName, quantity: order.quantity, amount: order.amount, discount: order.discount, currency: order.currency, status: order.status }, message: "Renewal created. After payment your proxies are extended automatically; the IPs and login stay the same." });
+}
+
 export async function listMyOrders(req, res, next) {
   try {
     const orders = await Order.find({ userId: req.user.id }).sort({ createdAt: -1 }).lean();
     // Products this customer has already rated, so the "rate your purchase" pop-up is not shown for them again.
     const productIds = [...new Set(orders.filter((order) => order.status === "paid").map((order) => String(order.productId)))];
+    // Current plan prices, so a delivered proxy order can be renewed from the profile.
+    const proxyProductIds = [...new Set(orders.filter((order) => order.source === "myproxyapi" && order.status === "paid" && !order.renewOf).map((order) => String(order.productId)))];
+    const proxyProducts = proxyProductIds.length ? await Product.find({ _id: { $in: proxyProductIds } }, { variants: 1 }).lean() : [];
+    const renewPrice = (order) => {
+      if (order.source !== "myproxyapi" || order.status !== "paid" || order.renewOf) return null;
+      const variant = proxyProducts.find((product) => String(product._id) === String(order.productId))?.variants?.find((item) => String(item._id) === String(order.variantId));
+      return variant ? { USD: Number(variant.priceUsd ?? variant.price) || 0, BDT: Number(variant.priceBdt) || 0 } : null;
+    };
     const reviewed = new Set(productIds.length ? (await Product.find({ _id: { $in: productIds }, "reviews.userId": String(req.user.id) }, { _id: 1 }).lean()).map((product) => String(product._id)) : []);
-    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], isProxyOrder: order.source === "myproxyapi", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
+    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], isProxyOrder: order.source === "myproxyapi", renewOf: order.renewOf || null, renewPrice: renewPrice(order), renewCount: order.supplierOrders?.length || 0, lastRenewedAt: order.lastRenewedAt || null, expiresAt: order.source === "myproxyapi" ? earliestEnd(order.supplierOrders) : "", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
   } catch (error) { next(error); }
 }
 

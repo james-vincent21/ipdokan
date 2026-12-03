@@ -202,6 +202,30 @@ export async function changeCredentials({ orderId, username, password }) {
   return (await request("orders/change-credentials", { method: "PATCH", body: { order_id: String(orderId), username, password } })).data ?? null;
 }
 
+// Extends (renews) an active supplier order by `period` ("1d", "1w", or months "1", "3", "6", "12").
+// The cost comes off the reseller deposit (402 "Insufficient funds." when it is too low).
+// Some documented examples name the order "subscription", so both names are sent.
+export async function extendOrder({ orderId, period }) {
+  const result = await request("products/place-extend", {
+    method: "POST",
+    timeoutMs: 60000,
+    body: { user_id: await supplierUserId(), order_id: String(orderId), subscription: String(orderId), period: String(period) },
+  });
+  return result.data ?? {};
+}
+
+// The order details format is not documented: finds the first expiry-looking date in it.
+export function findEndTime(details) {
+  const keys = ["end_time", "endTime", "expire_time", "expires_at", "expiry", "expire", "expired_at", "end_date"];
+  const walk = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || depth > 6) return "";
+    for (const key of keys) if (typeof node[key] === "string" && node[key].trim()) return node[key].trim();
+    for (const value of Object.values(node)) { const found = walk(value, depth + 1); if (found) return found; }
+    return "";
+  };
+  return walk(details);
+}
+
 // Switches every proxy of one active supplier order between "http" (HTTP/HTTPS) and "socks5".
 export async function changeProtocol({ orderId, protocol }) {
   return (await request("orders/change-protocol", { method: "PATCH", body: { order_id: String(orderId), protocol } })).data ?? null;

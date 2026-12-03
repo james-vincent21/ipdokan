@@ -71,6 +71,17 @@ const orderSchema = new mongoose.Schema({
     details: { type: mongoose.Schema.Types.Mixed, default: null },
     placedAt: { type: Date, default: Date.now },
   }], default: [] },
+  // Renewal orders: the paid order whose supplier orders this one extends (null for normal orders).
+  renewOf: { type: mongoose.Schema.Types.ObjectId, default: null, index: true },
+  // Supplier orders already extended by this renewal, saved one by one so a retry never extends twice.
+  supplierRenewals: { type: [{
+    orderId: { type: String, required: true },
+    endTime: { type: String, default: "" },
+    priceUsd: { type: Number, default: 0 },
+    extendedAt: { type: Date, default: Date.now },
+  }], default: [] },
+  // On the renewed (original) order: when it was last renewed.
+  lastRenewedAt: { type: Date, default: null },
   supplierError: { type: String, default: "" },
   // Set when the last supplier call may have created an order we have no record of.
   supplierUncertain: { type: Boolean, default: false },

@@ -192,6 +192,81 @@ html[data-theme="light"] .profile-code button:hover {
 html[data-theme="light"] .profile-order-hint {
     color: rgb(131 107 53)
 }
+html[data-theme="light"] .proxy-settings {
+    border: 1px solid rgb(0 54 184 / 18%);
+    background: rgb(247 248 252)
+}
+html[data-theme="light"] .proxy-settings::before {
+    background: linear-gradient(90deg, rgb(31 63 214), rgb(42 109 255) 45%, rgb(25 230 176));
+    color: #fff
+}
+html[data-theme="light"] .profile-proxy-settings h2::after,
+html[data-theme="light"] .admin-proxy-settings h2::after {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff
+}
+html[data-theme="light"] .proxy-settings-save {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff
+}
+html[data-theme="light"] .proxy-settings-save:hover {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff
+}
+html[data-theme="light"] .proxy-settings-head strong {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .proxy-settings-badge {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff;
+    box-shadow: 0 4px 14px rgb(25 230 176 / 7.7%)
+}
+html[data-theme="light"] .checkout-renew-qty {
+    color: rgb(5 56 179)
+}
+html[data-theme="light"] .profile-proxy-settings-link {
+    color: rgb(19 226 171)
+}
+html[data-theme="light"] .admin-proxy-search {
+    color: rgb(67 79 101)
+}
+html[data-theme="light"] .admin-proxy-search input {
+    border: 1px solid rgb(15 23 42 / 16.8%);
+    background: rgb(15 23 42 / 3.6%);
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .proxy-settings-row {
+    border-top: 1px dashed rgb(15 23 42 / 10.8%)
+}
+html[data-theme="light"] .proxy-settings-row strong {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .proxy-settings-form label {
+    color: rgb(67 79 101)
+}
+html[data-theme="light"] .proxy-settings-form input {
+    border: 1px solid rgb(15 23 42 / 16.8%);
+    background: rgb(15 23 42 / 3.6%);
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .proxy-settings-form input:focus {
+    outline: 2px solid rgb(19 226 171 / 55%)
+}
+html[data-theme="light"] .proxy-protocol-select > span {
+    color: rgb(67 79 101)
+}
+html[data-theme="light"] .proxy-protocol-select > div {
+    border: 1px solid rgb(15 23 42 / 14.4%);
+    background: rgb(15 23 42 / 3.6%)
+}
+html[data-theme="light"] .proxy-protocol-select button {
+    color: rgb(61 82 123)
+}
+html[data-theme="light"] .proxy-protocol-select button.is-selected {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff;
+    box-shadow: 0 3px 12px rgb(255 255 255 / 0%)
+}
 html[data-theme="light"] .profile-empty-orders {
     border: 1px dashed rgb(15 23 42 / 14.4%)
 }
@@ -2892,6 +2967,8 @@ html[data-theme="light"] .profile-card, html[data-theme="light"] .admin-card { b
 html[data-theme="light"] .trust-feature { color: var(--foreground); }
 /* Letters on the coloured chat avatars in the phone animation stay white. */
 html[data-theme="light"] .tg-avatar { color: #fff; }
+/* Proxy settings: the logo's teal is too pale as text on white, so links use the logo's dark blue. */
+html[data-theme="light"] .profile-proxy-settings-link { color: #1f3fd6; }
 /* The Telegram avatar shows the white-lettered logo: keep its circle dark blue. */
 html[data-theme="light"] .telegram-profile-logo, html[data-theme="light"] .tg-avatar-bot { background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%); }
 /* Glass product cards in light mode: off-white at 30% with a white top edge and a soft blue-grey shadow. */

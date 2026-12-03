@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { PurchaseReviewPopup } from "./purchase-review-popup";
 import { ProxySettingsCard, protocolLabels } from "./proxy-settings";
+import { readCart, writeCart } from "@/lib/cart-store";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 async function patchOrder(order, path, body) {
@@ -23,6 +24,7 @@ export function UserProfile() {
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
   const [copiedCode, setCopiedCode] = useState("");
+  const [now] = useState(() => Date.now());
 
   async function copyCode(code) {
     try {
@@ -84,7 +86,18 @@ export function UserProfile() {
     ["Completed", paidOrders.length],
     ["Codes received", paidOrders.reduce((sum, order) => sum + codesOf(order).length, 0)],
   ];
-  const proxyOrders = orders.filter((order) => order.isProxyOrder && order.status === "paid" && !order.deliveryPending);
+  const proxyOrders = orders.filter((order) => order.isProxyOrder && order.status === "paid" && !order.deliveryPending && !order.renewOf);
+  const isExpired = (order) => { const time = Date.parse(String(order.expiresAt || "").replace(" ", "T")); return Number.isFinite(time) && time <= now; };
+  const renewalInProgress = (order) => orders.some((item) => String(item.renewOf || "") === String(order.id) && item.status === "processing");
+  function renewOrder(order) {
+    const currency = order.currency === "BDT" ? "BDT" : "USD";
+    const line = { productId: String(order.productId), variantId: String(order.variantId || ""), renewOrderId: String(order.id), quantity: order.renewCount || 1 };
+    const cart = readCart().filter((item) => item.renewOrderId !== line.renewOrderId);
+    try {
+      writeCart([...cart, { ...line, name: `Renew: ${order.productName}`, variantName: order.variantName || "", codeNumber: order.invoiceId || "", imageUrl: "", price: order.renewPrice?.[currency] || 0, currency, available: line.quantity }]);
+    } catch { setMessage("Your browser blocked the cart. Allow site storage and try again."); return; }
+    window.location.assign("/checkout");
+  }
   const updateOrder = (id, fields) => setOrders((current) => current.map((item) => item.id === id ? { ...item, ...fields, deliveredCode: fields.deliveredCodes?.[0] || item.deliveredCode } : item));
   const statusLabel = (order) => order.status === "pending" ? "Awaiting payment" : order.status === "processing" ? "Processing" : order.status === "cancelled" ? "Cancelled" : "Paid";
 
@@ -125,6 +138,10 @@ export function UserProfile() {
               codes={codesOf(order)}
               send={(path, body) => patchOrder(order, path, body)}
               onChanged={(fields) => updateOrder(order.id, fields)}
+              expiresAt={order.expiresAt}
+              renew={isExpired(order) ? { label: "Renew", disabled: true, note: "Expired. Contact support to get it back." } : order.renewPrice && (order.renewPrice[order.currency === "BDT" ? "BDT" : "USD"] > 0)
+                ? { label: renewalInProgress(order) ? "Renewing…" : "Renew", disabled: renewalInProgress(order), onClick: () => renewOrder(order), note: `${order.currency === "BDT" ? "৳" : "$"}${Number(order.renewPrice[order.currency === "BDT" ? "BDT" : "USD"] * (order.renewCount || 1)).toFixed(order.currency === "BDT" ? 0 : 2)} + fee · same IPs and login` }
+                : { label: "Renew", disabled: true, note: "Renewal price not set. Contact support." }}
             />)}</div>
           </section>}
 

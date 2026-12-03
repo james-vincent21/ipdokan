@@ -116,6 +116,40 @@ html[data-theme="dark"] .profile-code button {
 html[data-theme="dark"] .profile-code button:hover {
     background: rgb(255 255 255 / 10%)
 }
+html[data-theme="dark"] .proxy-settings {
+    background: rgb(36 38 42)
+}
+html[data-theme="dark"] .proxy-settings::before {
+    background: linear-gradient(90deg, #1f3fd6, #2a6dff 45%, #19e6b0)
+}
+html[data-theme="dark"] .profile-proxy-settings h2::after,
+html[data-theme="dark"] .admin-proxy-settings h2::after {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
+html[data-theme="dark"] .proxy-settings-save {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
+html[data-theme="dark"] .proxy-settings-save:hover {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
+html[data-theme="dark"] .proxy-settings-badge {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
+html[data-theme="dark"] .admin-proxy-search input {
+    background: rgb(255 255 255 / 4%)
+}
+html[data-theme="dark"] .proxy-settings-form input {
+    background: rgb(255 255 255 / 4%)
+}
+html[data-theme="dark"] .proxy-protocol-select > div {
+    background: rgb(255 255 255 / 4%)
+}
+html[data-theme="dark"] .proxy-protocol-select button {
+    background: transparent
+}
+html[data-theme="dark"] .proxy-protocol-select button.is-selected {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
 html[data-theme="dark"] .profile-signout {
     background: transparent
 }

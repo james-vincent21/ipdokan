@@ -229,7 +229,7 @@ export function CheckoutPage() {
     } catch (requestError) { setError(requestError.message); }
   }
 
-  const sameLine = (a, b) => a.productId === b.productId && (a.variantId || "") === (b.variantId || "") && (a.locationId || "") === (b.locationId || "") && (a.protocol || "") === (b.protocol || "");
+  const sameLine = (a, b) => a.productId === b.productId && (a.variantId || "") === (b.variantId || "") && (a.locationId || "") === (b.locationId || "") && (a.protocol || "") === (b.protocol || "") && (a.renewOrderId || "") === (b.renewOrderId || "");
 
   function persistCart(nextCart) {
     setCart(nextCart);
@@ -368,7 +368,7 @@ export function CheckoutPage() {
     const checkoutId = newCheckoutId();
     try {
       for (const item of [...cart]) {
-        const response = await fetch(`${apiUrl}/api/orders`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ productId: item.productId, variantId: item.variantId || undefined, locationId: item.locationId || undefined, protocol: item.protocol || undefined, quantity: item.quantity, currency: currency || item.currency, checkoutId, couponCode: coupon?.code || undefined }) });
+        const response = await fetch(`${apiUrl}/api/orders`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ productId: item.productId, variantId: item.variantId || undefined, locationId: item.locationId || undefined, protocol: item.protocol || undefined, renewOrderId: item.renewOrderId || undefined, quantity: item.quantity, currency: currency || item.currency, checkoutId, couponCode: coupon?.code || undefined }) });
         const result = await response.json();
         if (response.status === 401) throw new Error("Sign in before placing your order.");
         if (!response.ok) throw new Error(result.error || `Could not place the ${item.name} order.`);
@@ -471,11 +471,11 @@ export function CheckoutPage() {
       </section>
       </> : <p className="checkout-select-hint">This product is unavailable or no longer in the catalog.</p> :       <div className="checkout-layout">
         <section className="admin-card checkout-cart-card"><div className="checkout-cart-heading"><h2>Your cart</h2><span>{cart.reduce((sum, item) => sum + item.quantity, 0)} item(s)</span></div>
-          {cart.length ? <><div className="checkout-cart-list">{cart.map((item) => <article className="checkout-cart-item" key={`${item.productId}:${item.variantId || "default"}`}>
+          {cart.length ? <><div className="checkout-cart-list">{cart.map((item) => <article className="checkout-cart-item" key={`${item.productId}:${item.variantId || "default"}:${item.locationId || ""}:${item.protocol || ""}:${item.renewOrderId || ""}`}>
             <div className="checkout-cart-product">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <span className="checkout-placeholder">{item.name?.trim()?.charAt(0).toUpperCase() || "P"}</span>}<div><strong>{item.name}{item.variantName ? ` — ${item.variantName}` : ""}</strong><span>{item.codeNumber}</span><small>{formatPrice(item.price, item.currency)} each · {item.available} in stock when added</small></div></div>
-            <label>Qty<input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={item.available} step="1" value={item.quantity} onChange={(event) => changeQuantity(item, event.target.value)} /></label>
+            {item.renewOrderId ? <span className="checkout-renew-qty">Renewal · {item.quantity} {item.quantity === 1 ? "order" : "orders"}</span> : <label>Qty<input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={item.available} step="1" value={item.quantity} onChange={(event) => changeQuantity(item, event.target.value)} /></label>}
             <strong className="checkout-line-total">{formatPrice(item.price * item.quantity, item.currency)}</strong>
-            <button className="checkout-remove" type="button" onClick={() => persistCart(cart.filter((entry) => !(entry.productId === item.productId && (entry.variantId || "") === (item.variantId || ""))))}>Remove</button>
+            <button className="checkout-remove" type="button" onClick={() => persistCart(cart.filter((entry) => !sameLine(entry, item)))}>Remove</button>
           </article>)}</div>
           <CouponRedeem coupon={coupon} onChange={setCoupon} currency={paymentCurrency} formatPrice={formatPrice} disabled={busy} productIds={[...new Set(cart.map((item) => item.productId))]} />
           <div className="checkout-totals">{Object.entries(totals).map(([currency, charge]) => <div className="checkout-total-group" key={currency}>

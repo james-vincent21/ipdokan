@@ -130,16 +130,25 @@ a { color: inherit; }
 .profile-order-hint { margin: 0; color: #c9b27f; font-size: 12px; }
 .profile-order footer { display: flex; justify-content: flex-end; }
 .proxy-settings { display: grid; gap: 10px; border: 1px solid rgb(120 160 255 / 18%); border-radius: 11px; background: #0b1020; padding: 12px 14px; }
+.proxy-settings { position: relative; overflow: hidden; }
+.proxy-settings::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #1f3fd6, #2a6dff 45%, #19e6b0); }
+.profile-proxy-settings h2, .admin-proxy-settings h2 { position: relative; padding-bottom: 8px; }
+.profile-proxy-settings h2::after, .admin-proxy-settings h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #2a6dff, #19e6b0); }
+.proxy-settings-save { border: 0; background: linear-gradient(90deg, #2a6dff, #19e6b0); color: #fff; }
+.proxy-settings-save:hover { filter: brightness(1.08); background: linear-gradient(90deg, #2a6dff, #19e6b0); }
 .proxy-settings-list { display: grid; gap: 12px; }
 .proxy-settings-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
 .proxy-settings-head > div { display: grid; gap: 3px; min-width: 0; }
 .proxy-settings-head strong { color: #e8edf8; font-size: 14px; overflow-wrap: anywhere; }
 .proxy-settings-head small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-.proxy-settings-badge { flex: 0 0 auto; border: 1px solid rgb(112 150 255 / 35%); border-radius: 999px; background: rgb(72 113 235 / 15%); padding: 3px 10px; color: #c9d8ff; font-size: 11px; font-weight: 800; }
+.proxy-settings-badge { flex: 0 0 auto; border: 0; border-radius: 999px; background: linear-gradient(90deg, #2a6dff, #19e6b0); padding: 4px 11px; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 14px rgb(25 230 176 / 22%); }
+.proxy-settings-renew { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
+.proxy-settings-renew small { color: var(--muted); font-size: 11px; }
+.checkout-renew-qty { align-self: center; color: #9bb7fa; font-size: 11px; font-weight: 700; }
 .proxy-settings-codes { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
 .profile-proxy-settings { scroll-margin-top: 90px; }
 .profile-proxy-settings-intro { margin: -6px 0 14px; color: var(--muted); font-size: 12px; }
-.profile-proxy-settings-link { justify-self: start; color: #9bb7fa; font-size: 12px; font-weight: 700; text-decoration: none; }
+.profile-proxy-settings-link { justify-self: start; color: #19e6b0; font-size: 12px; font-weight: 700; text-decoration: none; }
 .profile-proxy-settings-link:hover { text-decoration: underline; }
 .admin-proxy-settings .admin-help-text { display: block; margin: 0 0 12px; font-size: 12px; }
 .admin-proxy-search { display: grid; gap: 4px; max-width: 420px; margin-bottom: 14px; color: #9aa6bc; font-size: 11px; font-weight: 700; }
@@ -151,14 +160,14 @@ a { color: inherit; }
 .proxy-settings-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; }
 .proxy-settings-form label { display: grid; gap: 4px; color: #9aa6bc; font-size: 11px; font-weight: 700; }
 .proxy-settings-form input { min-height: 34px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 7px; background: rgb(255 255 255 / 4%); padding: 0 10px; color: #e8edf8; font: inherit; font-size: 13px; }
-.proxy-settings-form input:focus { outline: 2px solid rgb(112 150 255 / 55%); outline-offset: 1px; }
+.proxy-settings-form input:focus { outline: 2px solid rgb(25 230 176 / 55%); outline-offset: 1px; }
 .proxy-settings-form div { grid-column: 1 / -1; display: flex; gap: 8px; }
 .proxy-protocol-select { display: grid; gap: 6px; }
 .proxy-protocol-select > span { color: #9aa6bc; font-size: 11px; font-weight: 700; }
 .proxy-protocol-select > small { color: var(--muted); font-size: 11px; }
 .proxy-protocol-select > div { display: inline-flex; width: fit-content; border: 1px solid rgb(255 255 255 / 12%); border-radius: 9px; background: rgb(255 255 255 / 4%); padding: 3px; }
 .proxy-protocol-select button { min-height: 30px; border: 0; border-radius: 7px; background: transparent; padding: 0 12px; color: #c3cde0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.proxy-protocol-select button.is-selected { background: rgb(72 113 235 / 30%); color: #fff; }
+.proxy-protocol-select button.is-selected { background: linear-gradient(90deg, #2a6dff, #19e6b0); color: #fff; box-shadow: 0 3px 12px rgb(42 109 255 / 30%); }
 .proxy-protocol-select button:disabled { cursor: default; opacity: .7; }
 .profile-empty-orders { display: grid; justify-items: center; gap: 6px; border: 1px dashed rgb(255 255 255 / 12%); border-radius: 13px; padding: 34px 18px; text-align: center; }
 .profile-empty-orders strong { color: #e8edf8; font-size: 14px; }

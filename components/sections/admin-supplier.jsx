@@ -186,7 +186,7 @@ export function useSupplierLocations() {
 // "Proxy settings" tab: every delivered supplier order, searchable, with protocol and login controls.
 export function AdminProxySettings({ orders, api, onChanged }) {
   const [query, setQuery] = useState("");
-  const delivered = orders.filter((order) => order.source === "myproxyapi" && order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length);
+  const delivered = orders.filter((order) => order.source === "myproxyapi" && order.status === "paid" && !order.supplierDeliveryPending && order.supplierOrders?.length && !order.renewOf);
   const needle = query.trim().toLowerCase();
   const shown = needle ? delivered.filter((order) => [order.userEmail, order.userName, order.invoiceId, String(order._id), order.productName, order.variantName, ...(order.supplierOrders || []).map((item) => item.orderId), ...(order.deliveredCodes || [])]
     .some((value) => String(value || "").toLowerCase().includes(needle))) : delivered;
@@ -202,6 +202,7 @@ export function AdminProxySettings({ orders, api, onChanged }) {
       codes={order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []}
       send={(path, body) => api(`/admin/orders/${order._id}/${path}`, { method: "PATCH", body: JSON.stringify(body) })}
       onChanged={(fields) => onChanged(order._id, fields)}
+      expiresAt={(order.supplierOrders || []).map((item) => item.endTime).filter(Boolean).sort()[0] || ""}
     />)}</div> : <p className="admin-empty">{delivered.length ? "No proxy orders match this search." : "No delivered proxy orders yet."}</p>}
   </section>;
 }

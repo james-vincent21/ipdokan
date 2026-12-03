@@ -7,7 +7,7 @@ import { config } from "../config/env.js";
 import { wholePrice } from "../utils/service-fee.js";
 import {
   SUPPLIER_CATEGORIES, SUPPLIER_PERIODS, SUPPLIER_PROTOCOLS, SupplierError,
-  PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, changeProtocol, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
+  PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, changeProtocol, extendOrder, findEndTime, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
 } from "../lib/myproxyapi.js";
 
 // Each unit of quantity is one supplier order (a plan already holds its own number of IPs).
@@ -101,6 +101,7 @@ export async function fulfillSupplierOrder(orderId) {
       await release({ supplierError: "A previous supplier request got no answer. Check the MyProxyApi panel for an order before retrying." });
       return;
     }
+    if (order.renewOf) { await fulfillRenewal(order, release); return; }
     const plan = order.supplierPlan || {};
     while (order.supplierOrders.length < (order.quantity || 1)) {
       let data;
@@ -132,6 +133,51 @@ export async function fulfillSupplierOrder(orderId) {
     console.error(`Supplier fulfilment crashed for ${order._id}:`, error);
     await release({ supplierError: "Delivery stopped unexpectedly. Use Retry delivery." }).catch(() => {});
   }
+}
+
+// Renewal order paid: extends every supplier order of the original order by the plan's period.
+// Each extension is saved as soon as it succeeds, so a retry only extends the ones still missing.
+async function fulfillRenewal(order, release) {
+  const original = await Order.findOne({ _id: order.renewOf, source: "myproxyapi", status: "paid" });
+  if (!original?.supplierOrders?.length) {
+    await release({ supplierError: "The order being renewed was not found or has no supplier orders." });
+    return;
+  }
+  const period = order.supplierPlan?.period || original.supplierPlan?.period || "1";
+  const done = new Set((order.supplierRenewals || []).map((item) => item.orderId));
+  for (const item of original.supplierOrders) {
+    if (done.has(item.orderId)) continue;
+    let data;
+    try { data = await extendOrder({ orderId: item.orderId, period }); }
+    catch (error) {
+      const message = error instanceof SupplierError ? error.message : "Unexpected error while renewing with the supplier.";
+      console.error(`MyProxyApi extend failed for ${item.orderId} (renewal ${order._id}):`, error.message);
+      await release({ supplierError: `Renewal of ${item.orderId} failed: ${message}`, supplierUncertain: Boolean(error.uncertain) });
+      return;
+    }
+    const entry = { orderId: item.orderId, endTime: String(data?.end_time || ""), priceUsd: Number(data?.price_total) || 0, extendedAt: new Date() };
+    await Order.updateOne({ _id: order._id }, { $push: { supplierRenewals: entry } });
+    done.add(item.orderId);
+  }
+  // New expiry dates: from the extend answer when it has one, otherwise read back from the order details.
+  const renewals = (await Order.findById(order._id, { supplierRenewals: 1 }).lean())?.supplierRenewals || [];
+  const supplierOrders = [];
+  for (const item of original.supplierOrders.map((entry) => entry.toObject())) {
+    let endTime = renewals.find((entry) => entry.orderId === item.orderId)?.endTime || "";
+    if (!endTime) {
+      try { endTime = findEndTime(await orderDetails(item.orderId)); }
+      catch (error) { console.error(`MyProxyApi details for ${item.orderId} after renewal failed:`, error.message); }
+    }
+    supplierOrders.push(endTime ? { ...item, endTime } : item);
+  }
+  await Order.updateOne({ _id: original._id }, { $set: { supplierOrders, lastRenewedAt: new Date() } });
+  const codes = original.deliveredCodes?.length ? original.deliveredCodes : original.deliveredCode ? [original.deliveredCode] : [];
+  await Order.updateOne({ _id: order._id }, { $set: {
+    status: "paid", paidAt: order.paidAt || new Date(), deliveredCodes: codes, deliveredCode: codes[0] || "",
+    supplierOrders: supplierOrders.map((item) => ({ ...item, details: null })), supplierDeliveryPending: false,
+    supplierError: "", supplierUncertain: false, supplierLockUntil: null, supplierCheckedAt: new Date(),
+  } });
+  if (order.status !== "paid") notifyOrderPaid(order._id);
 }
 
 // The supplier usually needs a short while to set up the IPs after an order is placed. Right after
@@ -204,7 +250,7 @@ async function changeOrderCredentials(req, res, filter) {
     return res.status(400).json({ error: "Username and password must each be 5–20 characters, letters and numbers only." });
   }
   if (!supplierConfigured()) return res.status(503).json({ error: "Proxy settings are not available right now. Please contact support." });
-  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, credentialsChangedAt: 1 }).lean();
+  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", renewOf: null, ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, credentialsChangedAt: 1 }).lean();
   if (!found) return res.status(404).json({ error: "Proxy order not found." });
   if (found.status !== "paid" || !found.supplierOrders?.length) return res.status(409).json({ error: "The login can be changed once the proxy has been delivered." });
   if (found.supplierDeliveryPending) return res.status(409).json({ error: "Your proxy is still being prepared. Try again once it has arrived." });
@@ -263,7 +309,7 @@ async function changeOrderProtocol(req, res, filter) {
   const protocol = SUPPLIER_PROTOCOLS.includes(req.body?.protocol) ? req.body.protocol : "";
   if (!protocol) return res.status(400).json({ error: "Choose HTTP/HTTPS or SOCKS5." });
   if (!supplierConfigured()) return res.status(503).json({ error: "Proxy settings are not available right now. Please contact support." });
-  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, protocolChangedAt: 1, supplierPlan: 1 }).lean();
+  const found = await Order.findOne({ _id: req.params.id, source: "myproxyapi", renewOf: null, ...filter }, { status: 1, supplierOrders: 1, supplierDeliveryPending: 1, protocolChangedAt: 1, supplierPlan: 1 }).lean();
   if (!found) return res.status(404).json({ error: "Proxy order not found." });
   if (found.status !== "paid" || !found.supplierOrders?.length) return res.status(409).json({ error: "The protocol can be changed once the proxy has been delivered." });
   if (found.supplierDeliveryPending) return res.status(409).json({ error: "Your proxy is still being prepared. Try again once it has arrived." });

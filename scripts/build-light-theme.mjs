@@ -153,6 +153,8 @@ ${SCOPE} .profile-card, ${SCOPE} .admin-card { background: #fff; box-shadow: 0 1
 ${SCOPE} .trust-feature { color: var(--foreground); }
 /* Letters on the coloured chat avatars in the phone animation stay white. */
 ${SCOPE} .tg-avatar { color: #fff; }
+/* Proxy settings: the logo's teal is too pale as text on white, so links use the logo's dark blue. */
+${SCOPE} .profile-proxy-settings-link { color: #1f3fd6; }
 /* The Telegram avatar shows the white-lettered logo: keep its circle dark blue. */
 ${SCOPE} .telegram-profile-logo, ${SCOPE} .tg-avatar-bot { background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%); }
 /* Glass product cards in light mode: off-white at 30% with a white top edge and a soft blue-grey shadow. */
