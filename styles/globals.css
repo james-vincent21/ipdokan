@@ -136,6 +136,37 @@ a { color: inherit; }
 .profile-proxy-settings h2::after, .admin-proxy-settings h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #2a6dff, #19e6b0); }
 .proxy-settings-save { border: 0; background: linear-gradient(90deg, #2a6dff, #19e6b0); color: #fff; }
 .proxy-settings-save:hover { filter: brightness(1.08); background: linear-gradient(90deg, #2a6dff, #19e6b0); }
+.pay-option-logo.is-binance { display: grid; place-items: center; border-radius: 10px; background: #181a20; color: #f0b90b; }
+.pay-option-logo.is-binance svg { width: 60%; height: 60%; }
+.binance-pay-page { display: grid; justify-items: center; padding: 130px 18px 70px; }
+.binance-pay-card { display: grid; gap: 18px; width: min(100%, 640px); border: 1px solid rgb(240 185 11 / 25%); border-radius: 18px; background: linear-gradient(180deg, #161d2f, #121827); padding: 26px; box-shadow: 0 20px 50px rgb(0 0 0 / 45%); }
+.binance-pay-head { display: flex; align-items: center; gap: 14px; }
+.binance-pay-head h1 { margin: 2px 0 0; color: #f7f8fc; font-size: clamp(24px, 4vw, 32px); letter-spacing: -.03em; }
+.binance-pay-logo { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: #181a20; color: #f0b90b; box-shadow: 0 0 0 1px rgb(240 185 11 / 30%); }
+.binance-pay-logo svg { width: 30px; height: 30px; }
+.binance-pay-steps { display: grid; gap: 7px; margin: 0; padding-left: 20px; color: #c9d1e0; font-size: 13px; line-height: 1.55; }
+.binance-pay-steps b { color: #f7f8fc; }
+.binance-pay-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.binance-pay-qr { width: 190px; height: 190px; border-radius: 12px; background: #fff; padding: 8px; object-fit: contain; }
+.binance-pay-details { display: grid; flex: 1 1 240px; gap: 10px; margin: 0; }
+.binance-pay-details div { display: grid; gap: 3px; }
+.binance-pay-details dt { color: #9aa6bc; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.binance-pay-details dd { display: flex; align-items: center; gap: 8px; margin: 0; color: #e8edf8; font-size: 14px; }
+.binance-pay-details code { color: #f0b90b; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.binance-pay-details button { min-height: 28px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 7px; background: rgb(255 255 255 / 5%); padding: 0 10px; color: #dfe6f5; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.binance-pay-form { display: grid; gap: 10px; }
+.binance-pay-form label { display: grid; gap: 5px; color: #9aa6bc; font-size: 12px; font-weight: 700; }
+.binance-pay-form input { min-height: 42px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 9px; background: rgb(255 255 255 / 4%); padding: 0 12px; color: #f7f8fc; font: inherit; font-size: 15px; letter-spacing: .02em; }
+.binance-pay-form input:focus { outline: 2px solid rgb(240 185 11 / 60%); outline-offset: 1px; }
+.binance-pay-note { margin: 0; color: #9be7c4; font-size: 13px; }
+.binance-pay-note.is-error { color: #ffb4a8; }
+.binance-pay-done { display: grid; gap: 4px; border-left: 3px solid #19e6b0; padding-left: 12px; color: #c9d1e0; }
+.binance-pay-done strong { color: #f7f8fc; font-size: 16px; }
+.binance-pay-done p { margin: 0; font-size: 13px; }
+.binance-pay-orders { display: grid; gap: 6px; margin: 0; border-top: 1px dashed rgb(255 255 255 / 10%); padding: 12px 0 0; list-style: none; color: #c9d1e0; font-size: 12px; }
+.binance-pay-orders li { display: flex; justify-content: space-between; gap: 12px; }
+.binance-pay-orders b { color: #f7f8fc; }
+.binance-pay-help { margin: 0; color: var(--muted); font-size: 11px; }
 .proxy-settings-list { display: grid; gap: 12px; }
 .proxy-settings-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
 .proxy-settings-head > div { display: grid; gap: 3px; min-width: 0; }
@@ -477,6 +508,13 @@ a { color: inherit; }
 .admin-user-history article span, .admin-user-history article time { color: #9ca8bc; font-size: 10px; }
 .admin-confirm { min-height: 30px; border: 1px solid rgb(77 195 137 / 30%); border-radius: 7px; background: rgb(77 195 137 / 10%); padding: 0 9px; color: #9de0bd; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .admin-order-actions { display: flex; align-items: center; gap: 6px; }
+.admin-hold-order { min-height: 30px; border: 1px solid rgb(245 185 66 / 35%); border-radius: 7px; background: rgb(245 185 66 / 9%); padding: 0 8px; color: #f3d48a; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-hold-reason { display: block; max-width: 260px; margin-top: 4px; color: #f3d48a; font-size: 10px; overflow-wrap: anywhere; }
+.order-status.is-held { border-color: rgb(245 185 66 / 45%); background: rgb(245 185 66 / 14%); color: #f5c85a; }
+.admin-held-orders { border: 1px solid rgb(245 185 66 / 35%); }
+.admin-held-orders .admin-help-text { display: block; margin: 0 0 12px; font-size: 12px; }
+.admin-held-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; margin-bottom: 16px; border: 1px solid rgb(245 185 66 / 40%); border-radius: 12px; background: rgb(245 185 66 / 10%); padding: 12px 16px; color: #f3d48a; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-held-banner strong { color: #f5c85a; font-size: 14px; }
 .admin-cancel-order { min-height: 30px; border: 1px solid rgb(241 97 97 / 24%); border-radius: 7px; background: rgb(241 97 97 / 7%); padding: 0 8px; color: #ffb3b3; font: inherit; font-size: 10px; cursor: pointer; }
 .admin-products-layout { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.4fr); align-items: start; gap: 16px; }
 .admin-form { display: grid; gap: 12px; }

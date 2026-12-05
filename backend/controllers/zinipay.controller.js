@@ -5,6 +5,7 @@ import { config } from "../config/env.js";
 import { fulfillPaidOrder, PENDING_ORDER_EXPIRY_MS } from "./store.controller.js";
 import { WalletTransaction } from "../models/wallet.model.js";
 import { WalletError, completeTopup, failTopup } from "../lib/wallet.js";
+import { holdOrders } from "../lib/order-hold.js";
 
 class ZinipayError extends Error {}
 
@@ -106,11 +107,13 @@ async function settleZinipayPayment(valId, extraInvoiceId = "") {
   // The verified invoice must belong to this checkout and cover its full amount.
   if (String(result.val_id || "") !== valId) {
     console.error(`ZiniPay verify mismatch: expected val_id=${valId}, got ${result.val_id}`);
+    await holdOrders({ zinipayValId: valId }, `ZiniPay: payment belongs to another invoice (${result.val_id})`);
     return "MISMATCH";
   }
   const expected = roundMoney(orders.reduce((sum, order) => sum + order.amount, 0));
   if (!(Number(result.amount) + 0.009 >= expected)) {
     console.error(`ZiniPay amount mismatch for val_id=${valId}: paid ${result.amount}, expected ${expected}`);
+    await holdOrders({ zinipayValId: valId }, `ZiniPay: paid ${result.amount} BDT, order needs ${expected} BDT`);
     return "MISMATCH";
   }
 

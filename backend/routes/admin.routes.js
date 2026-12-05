@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { requireAdmin, requirePermission as can } from "../middleware/admin.middleware.js";
-import { addAdminEmail, addCodes, addProduct, adminOrders, adminOverview, adminProducts, adminReviews, adminUsers, cancelOrder, confirmOrderPayment, deleteOrder, deleteProduct, deleteProductReview, editProduct, listAdminEmails, productActivity, removeAdminEmail, replyToProductReview, setProductStock, updateAdminPermissions } from "../controllers/store.controller.js";
+import { addAdminEmail, addCodes, addProduct, adminOrders, adminOverview, adminProducts, adminReviews, adminUsers, cancelOrder, confirmOrderPayment, deleteOrder, deleteProduct, deleteProductReview, editProduct, holdOrder, listAdminEmails, productActivity, removeAdminEmail, replyToProductReview, setProductStock, updateAdminPermissions } from "../controllers/store.controller.js";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, imageTooLarge, uploadBlogImage, uploadProductImage } from "../controllers/upload.controller.js";
 import { adminGetSiteStatus, setDevMode } from "../controllers/site-status.controller.js";
 import { banUser, creditUserWallet, debitUserWallet, deleteUser, lookupUser, recentTopups, searchUsers, unbanUser } from "../controllers/admin-users.controller.js";
@@ -56,6 +56,7 @@ router.get("/product-activity", can("product_history"), productActivity);
 // The overview's stats, chart and recent orders are built from the order list.
 router.get("/orders", can("orders", "overview"), adminOrders);
 router.post("/orders/:id/confirm-payment", can("orders"), confirmOrderPayment);
+router.post("/orders/:id/hold", can("orders"), holdOrder);
 router.post("/orders/:id/cancel", can("orders"), cancelOrder);
 router.delete("/orders/:id", can("orders"), deleteOrder);
 router.post("/orders/:id/supplier-retry", can("orders"), retrySupplierDelivery);

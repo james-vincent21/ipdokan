@@ -6,6 +6,7 @@ import { PENDING_ORDER_EXPIRY_MS, fulfillPaidOrder, releaseReservedStock } from 
 import { WalletTransaction } from "../models/wallet.model.js";
 import { WalletError, completeTopup, failTopup } from "../lib/wallet.js";
 import { notifyAdmins } from "../lib/realtime.js";
+import { holdOrders } from "../lib/order-hold.js";
 
 // Docs: https://doc.cryptomus.com/merchant-api
 const CRYPTOMUS_API = "https://api.cryptomus.com";
@@ -138,7 +139,10 @@ async function settleCryptomusPayment(cryptomusOrderId) {
   const invoice = await cryptomusRequest("/v1/payment/info", { order_id: cryptomusOrderId });
   const status = String(invoice.payment_status || invoice.status || "").toLowerCase();
   if (FAILED_STATUSES.has(status)) {
-    await failCryptomusOrders(orders, cryptomusOrderId, `Cryptomus: ${status.replace(/_/g, " ")}`);
+    // "cancel" is an invoice that ran out without payment. The others may mean money moved (paid short,
+    // failed, refunded, locked), so an admin reviews them instead of the order being cancelled.
+    if (status === "cancel") await failCryptomusOrders(orders, cryptomusOrderId, `Cryptomus: ${status.replace(/_/g, " ")}`);
+    else await holdOrders({ cryptomusOrderId }, `Cryptomus: ${status.replace(/_/g, " ")} (paid ${invoice.payment_amount ?? invoice.amount ?? "?"} ${invoice.payer_currency || invoice.currency || ""})`);
     return "failed";
   }
   if (!SUCCESS_STATUSES.has(status)) return status || "check";
@@ -147,7 +151,7 @@ async function settleCryptomusPayment(cryptomusOrderId) {
   const expected = roundMoney(orders.reduce((sum, order) => sum + order.amount, 0));
   if (String(invoice.order_id) !== cryptomusOrderId || String(invoice.currency).toUpperCase() !== "USD" || !(Number(invoice.amount) + 0.009 >= expected)) {
     console.error(`Cryptomus mismatch for order_id=${cryptomusOrderId}: got order_id=${invoice.order_id} amount=${invoice.amount} ${invoice.currency}, expected ${expected} USD`);
-    await failCryptomusOrders(orders, cryptomusOrderId, `Cryptomus: amount or currency did not match (got ${invoice.amount} ${invoice.currency}, expected ${expected} USD)`);
+    await holdOrders({ cryptomusOrderId }, `Cryptomus: amount or currency did not match (got ${invoice.amount} ${invoice.currency}, expected ${expected} USD)`);
     return "mismatch";
   }
 

@@ -11,6 +11,8 @@ import { SUPPLIER_MAX_QUANTITY, fulfillSupplierOrder, lowestSetPrice, supplierVa
 import { roundPrice, wholePrice, withServiceFee } from "../utils/service-fee.js";
 import { sortVariantsBySize } from "../utils/variant-order.js";
 import { notifyOrderPaid } from "../lib/order-notifications.js";
+import { holdOrders } from "../lib/order-hold.js";
+import { notifyUser } from "../lib/realtime.js";
 import { CouponError, normalizeCouponCode, orderDiscount, validCheckoutId } from "./coupon.controller.js";
 
 function parseCodeList(input) {
@@ -494,7 +496,7 @@ export async function listMyOrders(req, res, next) {
       return variant ? { USD: Number(variant.priceUsd ?? variant.price) || 0, BDT: Number(variant.priceBdt) || 0 } : null;
     };
     const reviewed = new Set(productIds.length ? (await Product.find({ _id: { $in: productIds }, "reviews.userId": String(req.user.id) }, { _id: 1 }).lean()).map((product) => String(product._id)) : []);
-    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], isProxyOrder: order.source === "myproxyapi", renewOf: order.renewOf || null, renewPrice: renewPrice(order), renewCount: order.supplierOrders?.length || 0, lastRenewedAt: order.lastRenewedAt || null, expiresAt: order.source === "myproxyapi" ? earliestEnd(order.supplierOrders) : "", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
+    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], onHold: Boolean(order.onHold && order.status === "pending"), isProxyOrder: order.source === "myproxyapi", renewOf: order.renewOf || null, renewPrice: renewPrice(order), renewCount: order.supplierOrders?.length || 0, lastRenewedAt: order.lastRenewedAt || null, expiresAt: order.source === "myproxyapi" ? earliestEnd(order.supplierOrders) : "", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
   } catch (error) { next(error); }
 }
 
@@ -535,6 +537,7 @@ export async function fulfillPaidOrder(orderId, { method, reference, paymentInte
     { _id: orderId, status: "pending" },
     { $set: {
       status: "processing",
+      onHold: false,
       paymentMethod: method,
       paymentReference: reference,
       ...(method === "stripe" ? { stripeCheckoutSessionId: reference, paymentIntentId } : {}),
@@ -596,7 +599,7 @@ export async function stripeWebhook(req, res, next) {
 
 export function paymentMode(_req, res) {
   // Hosted gateways the customer can choose between at checkout.
-  const methods = [config.zinipayApiKey && "zinipay", config.cryptomusEnabled && "cryptomus"].filter(Boolean);
+  const methods = [config.zinipayApiKey && "zinipay", config.binanceEnabled && "binance", config.cryptomusEnabled && "cryptomus"].filter(Boolean);
   const mode = methods[0] || (config.stripeSecretKey ? "stripe" : config.demoPaymentEnabled ? "demo" : "disabled");
   // The wallet is offered next to the hosted gateways once accounts are enabled; it is topped up through them.
   const allMethods = methods.length ? methods : [mode];
@@ -812,6 +815,8 @@ async function unpaidOrderBlock(filter, label) {
   const orders = await Order.find({ ...filter, status: { $in: ["pending", "processing"] } });
   if (!orders.length) return "";
   if (orders.some((order) => order.status === "processing")) return `${label} has orders being paid or delivered right now. Wait for them to finish, then try again.`;
+  const held = orders.filter((order) => order.status === "pending" && order.onHold).length;
+  if (held) return `${label} has ${held} order(s) on hold. Confirm or decline them in Orders first.`;
   const releaseAt = Math.max(...orders.map((order) => Math.max(
     new Date(order.createdAt).getTime() + PENDING_ORDER_EXPIRY_MS,
     order.paymentStartedAt ? new Date(order.paymentStartedAt).getTime() + PENDING_ORDER_EXPIRY_MS : 0,
@@ -927,7 +932,7 @@ export async function confirmOrderPayment(req, res, next) {
       await fulfillPaidOrder(req.params.id, { method: "", reference: `admin_${String(req.user.email || "").toLowerCase()}` });
       return res.json({ order: await Order.findById(req.params.id).lean() });
     }
-    const order = await Order.findOneAndUpdate({ _id: req.params.id, status: "pending" }, { $set: { status: "processing" } }, { new: true });
+    const order = await Order.findOneAndUpdate({ _id: req.params.id, status: "pending" }, { $set: { status: "processing", onHold: false } }, { new: true });
     if (!order) return res.status(409).json({ error: "Order is not pending payment." });
     productId = order.productId;
     const product = await Product.findById(order.productId);
@@ -949,6 +954,7 @@ export async function confirmOrderPayment(req, res, next) {
     else await Product.updateOne({ _id: order.productId }, { $set: { "codes.$[code].status": "sold" } }, { arrayFilters: [{ "code.orderId": order._id, "code.status": "reserved" }] });
     const updated = await Order.findOneAndUpdate({ _id: order._id, status: "processing" }, { $set: { status: "paid", deliveredCode: claimedCodes[0], deliveredCodes: claimedCodes, paidAt: new Date() } }, { new: true });
     if (!updated) throw new Error("Order could not be completed.");
+    await ProductActivity.create({ productId: String(order.productId), productName: order.productName, action: "edited", adminEmail: String(req.user.email || "").toLowerCase(), details: `Order #${String(order._id).slice(-7)} payment confirmed by admin${order.holdReason ? ` (was on hold: ${order.holdReason})` : ""}; ${claimedCodes.length} code(s) delivered` }).catch(() => {});
     notifyOrderPaid(updated._id);
     res.json({ order: updated });
   } catch (error) {
@@ -999,11 +1005,33 @@ export async function deleteOrder(req, res, next) {
 export async function cancelOrder(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid order id." });
-    const order = await Order.findOneAndUpdate({ _id: req.params.id, status: "pending" }, { $set: { status: "cancelled" } }, { new: true });
-    if (!order) return res.status(409).json({ error: "Only pending orders can be cancelled." });
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 300) : "";
+    const order = await Order.findOneAndUpdate({ _id: req.params.id, status: "pending" }, { $set: {
+      status: "cancelled", onHold: false, ...(reason ? { paymentFailure: `Declined by admin: ${reason}` } : {}),
+    } }, { new: true });
+    if (!order) return res.status(409).json({ error: "Only pending or on-hold orders can be declined." });
     await releaseReservedStock(order);
-    await ProductActivity.create({ productId: String(order.productId), productName: order.productName, action: "order_cancelled", adminEmail: String(req.user.email || "").toLowerCase(), details: `Order #${String(order._id).slice(-7)} cancelled; ${order.variantName ? `${order.variantName}, ` : ""}${order.quantity || 1} unit(s) returned to stock` });
+    await ProductActivity.create({ productId: String(order.productId), productName: order.productName, action: "order_cancelled", adminEmail: String(req.user.email || "").toLowerCase(), details: `Order #${String(order._id).slice(-7)} ${reason ? `declined (${reason})` : "cancelled"}${order.holdReason ? ` · was on hold: ${order.holdReason}` : ""}; ${order.variantName ? `${order.variantName}, ` : ""}${order.quantity || 1} unit(s) returned to stock` });
+    notifyUser(order.userId, { type: "order-declined", title: "Order declined", message: `${order.productName}: your order was declined${reason ? ` (${reason})` : ""}. Contact support if you already paid.`, link: "/profile" }).catch?.(() => {});
     res.json({ order });
+  } catch (error) { next(error); }
+}
+
+// Admin: POST /api/admin/orders/:id/hold { reason } puts a pending order on hold; { release: true } takes it
+// off hold again (it then expires like any unpaid order if nobody confirms it).
+export async function holdOrder(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid order id." });
+    const admin = String(req.user.email || "").toLowerCase();
+    if (req.body?.release === true) {
+      const order = await Order.findOneAndUpdate({ _id: req.params.id, status: "pending", onHold: true }, { $set: { onHold: false, holdReason: "", heldAt: null, heldBy: "", paymentStartedAt: new Date() } }, { new: true });
+      if (!order) return res.status(409).json({ error: "This order is not on hold." });
+      return res.json({ order });
+    }
+    const reason = typeof req.body?.reason === "string" && req.body.reason.trim() ? req.body.reason.trim() : "Held by admin";
+    const held = await holdOrders({ _id: req.params.id }, reason, { by: admin, notify: false });
+    if (!held) return res.status(409).json({ error: "Only unpaid (pending) orders can be put on hold." });
+    res.json({ order: await Order.findById(req.params.id).lean() });
   } catch (error) { next(error); }
 }
 
@@ -1012,7 +1040,7 @@ export const PENDING_ORDER_EXPIRY_MS = 30 * 60 * 1000;
 export async function expirePendingOrders() {
   const cutoff = new Date(Date.now() - PENDING_ORDER_EXPIRY_MS);
   // An order whose customer was just sent to a payment page gets another 30 minutes to finish paying.
-  const expiredOrders = await Order.find({ status: "pending", createdAt: { $lt: cutoff }, $and: [
+  const expiredOrders = await Order.find({ status: "pending", onHold: { $ne: true }, createdAt: { $lt: cutoff }, $and: [
     { $or: [{ paymentStartedAt: null }, { paymentStartedAt: { $lt: cutoff } }] },
     { $or: [{ paymentHoldUntil: null }, { paymentHoldUntil: { $lt: new Date() } }] },
   ] });

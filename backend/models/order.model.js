@@ -25,7 +25,7 @@ const orderSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, min: 1, default: 1 },
   stripeCheckoutSessionId: { type: String, default: "", index: true },
   paymentIntentId: { type: String, default: "" },
-  paymentMethod: { type: String, enum: ["", "stripe", "demo", "zinipay", "cryptomus", "wallet"], default: "" },
+  paymentMethod: { type: String, enum: ["", "stripe", "demo", "zinipay", "cryptomus", "wallet", "binance"], default: "" },
   // Set when the order is claimed for a wallet payment, so it cannot be paid from the wallet twice.
   walletTransactionId: { type: String, default: "", index: true },
   paymentReference: { type: String, default: "" },
@@ -39,12 +39,23 @@ const orderSchema = new mongoose.Schema({
   cryptomusUuid: { type: String, default: "" },
   cryptomusTxid: { type: String, default: "" },
   cryptomusPayerCurrency: { type: String, default: "" },
+  // Binance Pay: one reference is shared by every order paid in the same checkout; the Binance Pay
+  // order (transaction) id the customer entered is saved once it is verified.
+  binancePayRef: { type: String, default: "", index: true },
+  binanceTransactionId: { type: String, default: "" },
+  binancePayCurrency: { type: String, default: "" },
   // Set when the customer is sent to a payment page, so the order is not expired while they pay.
   paymentStartedAt: { type: Date, default: null },
   // Crypto payments need longer (blockchain confirmations); the order is kept until this time.
   paymentHoldUntil: { type: Date, default: null },
   status: { type: String, enum: ["pending", "processing", "paid", "cancelled"], default: "pending", index: true },
-  // Set when the gateway reported a failed or wrong payment; the order is then cancelled, never paid.
+  // On hold: a pending order an admin must confirm (deliver) or decline (cancel + restock), for example a
+  // payment that failed or came in short. Held orders are never expired automatically (lib/order-hold.js).
+  onHold: { type: Boolean, default: false, index: true },
+  holdReason: { type: String, default: "" },
+  heldAt: { type: Date, default: null },
+  heldBy: { type: String, default: "" },
+  // Set when the gateway reported a failed or wrong payment, or an admin declined the order.
   paymentFailure: { type: String, default: "" },
   deliveredCode: { type: String, default: "" },
   deliveredCodes: { type: [String], default: [], index: true },

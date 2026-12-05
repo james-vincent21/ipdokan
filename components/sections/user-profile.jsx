@@ -99,7 +99,7 @@ export function UserProfile() {
     window.location.assign("/checkout");
   }
   const updateOrder = (id, fields) => setOrders((current) => current.map((item) => item.id === id ? { ...item, ...fields, deliveredCode: fields.deliveredCodes?.[0] || item.deliveredCode } : item));
-  const statusLabel = (order) => order.status === "pending" ? "Awaiting payment" : order.status === "processing" ? "Processing" : order.status === "cancelled" ? "Cancelled" : "Paid";
+  const statusLabel = (order) => order.onHold ? "On hold — under review" : order.status === "pending" ? "Awaiting payment" : order.status === "processing" ? "Processing" : order.status === "cancelled" ? "Cancelled" : "Paid";
 
   return (
     <main className="profile-page">
@@ -166,7 +166,8 @@ export function UserProfile() {
                   <span className="profile-codes-label">{order.isProxyOrder ? (codes.length === 1 ? "Your proxy" : `Your ${codes.length} proxies`) : codes.length === 1 ? "Your code" : `Your ${codes.length} codes`}</span>
                   {codes.map((code) => <div className="profile-code" key={code}><code>{code}</code><button type="button" onClick={() => copyCode(code)} aria-label={`Copy code ${code}`}>{copiedCode === code ? "Copied" : "Copy"}</button></div>)}
                 </div>}
-                {order.status === "pending" && <p className="profile-order-hint">{order.isProxyOrder ? "After payment is confirmed, your proxy is prepared automatically and arrives within 3–5 minutes." : "Your codes will appear here as soon as payment is confirmed."}</p>}
+                {order.onHold && <p className="profile-order-hint profile-order-wait">Your payment is being reviewed by our team. Your order will be delivered or you will be contacted shortly.</p>}
+                {order.status === "pending" && !order.onHold && <p className="profile-order-hint">{order.isProxyOrder ? "After payment is confirmed, your proxy is prepared automatically and arrives within 3–5 minutes." : "Your codes will appear here as soon as payment is confirmed."}</p>}
                 {order.isProxyOrder && order.status === "processing" && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && order.deliveryPending && <p className="profile-order-hint profile-order-wait">Payment received. Your proxy is being prepared. Please be patient, it will arrive within 3–5 minutes. This page updates by itself.</p>}
                 {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <p className="profile-order-hint">Protocol: {protocolLabels[order.proxyProtocol] || "HTTP/HTTPS"}. Format: IP:port:username:password. The IP address you ordered from is also whitelisted, so it can connect without a password.</p>}

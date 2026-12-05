@@ -15,6 +15,7 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 // Hosted payment gateways; each one charges in a single currency.
 const paymentMethodInfo = {
   zinipay: { label: "Pay with ZiniPay", detail: "bKash, Nagad, Rocket, Upay & more", currency: "BDT" },
+  binance: { label: "Pay with Binance Pay", detail: "Send USDT from the Binance app", currency: "USD" },
   cryptomus: { label: "Pay with Cryptomus", detail: "USDT, BTC, ETH & other crypto", currency: "USD" },
   // Paid instantly from the customer's USD wallet balance.
   wallet: { label: "Pay from wallet", detail: "Use your IP DOKAN balance", currency: "USD" },
@@ -22,6 +23,7 @@ const paymentMethodInfo = {
 
 function PaymentLogo({ method }) {
   if (method === "wallet") return <span className="pay-option-logo is-wallet" aria-hidden="true"><Icon name="wallet" /></span>;
+  if (method === "binance") return <span className="pay-option-logo is-binance" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8 14.6 4.5 9.5 9.5 7 7zM16.6 6.5l2.6 2.6-7.2 7.1-2.5-2.5zM4.8 9.2 7.4 11.7 4.8 14.3 2.2 11.7zM19.2 11.7l2.6 2.6-2.6 2.6-2.6-2.6zM12 17.3l2.6 2.6L12 22.5 9.4 19.9z" /></svg></span>;
   if (method === "zinipay") return <img className="pay-option-logo is-wallets" src="/zinipay-1.webp" alt="bKash, Nagad, Rocket, Upay and other wallets" />;
   return <span className="pay-option-logo is-crypto" aria-hidden="true"><i className="coin-usdt">₮</i><i className="coin-btc">₿</i><i className="coin-eth">Ξ</i></span>;
 }

@@ -213,6 +213,77 @@ html[data-theme="light"] .proxy-settings-save:hover {
     background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
     color: #fff
 }
+html[data-theme="light"] .pay-option-logo.is-binance {
+    background: rgb(252 252 252);
+    color: rgb(240 183 5)
+}
+html[data-theme="light"] .binance-pay-card {
+    border: 1px solid rgb(240 183 5 / 25%);
+    background: linear-gradient(180deg, rgb(255 255 255), rgb(251 252 253));
+    box-shadow: 0 20px 50px rgb(0 0 0 / 15.8%)
+}
+html[data-theme="light"] .binance-pay-head h1 {
+    color: rgb(14 19 37)
+}
+html[data-theme="light"] .binance-pay-logo {
+    background: rgb(252 252 252);
+    color: rgb(240 183 5);
+    box-shadow: 0 0 0 1px rgb(240 185 11 / 10.5%)
+}
+html[data-theme="light"] .binance-pay-steps {
+    color: rgb(31 39 54)
+}
+html[data-theme="light"] .binance-pay-steps b {
+    color: rgb(14 19 37)
+}
+html[data-theme="light"] .binance-pay-qr {
+    background: rgb(255 255 255)
+}
+html[data-theme="light"] .binance-pay-details dt {
+    color: rgb(67 79 101)
+}
+html[data-theme="light"] .binance-pay-details dd {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .binance-pay-details code {
+    color: rgb(240 183 5)
+}
+html[data-theme="light"] .binance-pay-details button {
+    border: 1px solid rgb(15 23 42 / 16.8%);
+    background: rgb(15 23 42 / 4.5%);
+    color: rgb(41 73 142)
+}
+html[data-theme="light"] .binance-pay-form label {
+    color: rgb(67 79 101)
+}
+html[data-theme="light"] .binance-pay-form input {
+    border: 1px solid rgb(15 23 42 / 19.2%);
+    background: rgb(15 23 42 / 3.6%);
+    color: rgb(14 19 37)
+}
+html[data-theme="light"] .binance-pay-form input:focus {
+    outline: 2px solid rgb(240 183 5 / 60%)
+}
+html[data-theme="light"] .binance-pay-note {
+    color: rgb(33 151 96)
+}
+html[data-theme="light"] .binance-pay-note.is-error {
+    color: rgb(184 25 0)
+}
+html[data-theme="light"] .binance-pay-done {
+    border-left: 3px solid rgb(19 226 171);
+    color: rgb(31 39 54)
+}
+html[data-theme="light"] .binance-pay-done strong {
+    color: rgb(14 19 37)
+}
+html[data-theme="light"] .binance-pay-orders {
+    border-top: 1px dashed rgb(15 23 42 / 12%);
+    color: rgb(31 39 54)
+}
+html[data-theme="light"] .binance-pay-orders b {
+    color: rgb(14 19 37)
+}
 html[data-theme="light"] .proxy-settings-head strong {
     color: rgb(12 20 39)
 }
@@ -820,6 +891,30 @@ html[data-theme="light"] .admin-confirm {
     border: 1px solid rgb(57 181 120 / 30%);
     background: rgb(77 195 137 / 10%);
     color: rgb(42 142 90)
+}
+html[data-theme="light"] .admin-hold-order {
+    border: 1px solid rgb(193 130 6 / 35%);
+    background: rgb(245 185 66 / 9%);
+    color: rgb(170 124 13)
+}
+html[data-theme="light"] .admin-hold-reason {
+    color: rgb(170 124 13)
+}
+html[data-theme="light"] .order-status.is-held {
+    border-color: rgb(193 130 6 / 45%);
+    background: rgb(245 185 66 / 14%);
+    color: rgb(177 128 6)
+}
+html[data-theme="light"] .admin-held-orders {
+    border: 1px solid rgb(193 130 6 / 35%)
+}
+html[data-theme="light"] .admin-held-banner {
+    border: 1px solid rgb(193 130 6 / 40%);
+    background: rgb(245 185 66 / 10%);
+    color: rgb(170 124 13)
+}
+html[data-theme="light"] .admin-held-banner strong {
+    color: rgb(177 128 6)
 }
 html[data-theme="light"] .admin-cancel-order {
     border: 1px solid rgb(172 11 11 / 24%);

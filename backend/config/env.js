@@ -20,6 +20,12 @@ const zinipayBaseUrl = (process.env.ZINIPAY_BASE_URL || "https://api.zinipay.com
 const cryptomusMerchantId = process.env.CRYPTOMUS_MERCHANT_ID || "";
 const cryptomusPaymentKey = process.env.CRYPTOMUS_PAYMENT_KEY || "";
 const cryptomusEnabled = Boolean(cryptomusMerchantId && cryptomusPaymentKey);
+// Binance Pay (personal Pay ID): the customer sends USDT to BINANCE_PAY_ID and enters the Binance Pay
+// order id; a read-only Binance API key checks it in the account's Pay history.
+const binanceApiKey = process.env.BINANCE_API_KEY || "";
+const binanceApiSecret = process.env.BINANCE_API_SECRET || "";
+const binancePayId = process.env.BINANCE_PAY_ID || "";
+const binanceEnabled = Boolean(binanceApiKey && binanceApiSecret && binancePayId);
 const cloudinaryCloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
 const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY || "";
 const cloudinaryApiSecret = process.env.CLOUDINARY_API_SECRET || "";
@@ -80,6 +86,14 @@ export const config = {
   cryptomusMerchantId,
   cryptomusPaymentKey,
   cryptomusEnabled,
+  binanceApiKey,
+  binanceApiSecret,
+  binancePayId,
+  binancePayName: process.env.BINANCE_PAY_NAME || "",
+  // Public URL or site path of the Binance Pay "Receive" QR image (e.g. /images/binance-pay-qr.png).
+  binancePayQr: process.env.BINANCE_PAY_QR || "",
+  binanceApiBase: (process.env.BINANCE_API_BASE || "https://api.binance.com").replace(/\/+$/, ""),
+  binanceEnabled,
   // Cloudinary: product images uploaded from the admin panel.
   cloudinaryCloudName,
   cloudinaryApiKey,

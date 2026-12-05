@@ -4,7 +4,7 @@ import { Order } from "../models/order.model.js";
 import { notifyAdmins, notifyUser } from "./realtime.js";
 
 const money = (amount, currency) => `${currency === "BDT" ? "৳" : "$"}${Number(amount || 0).toFixed(2)}`;
-const METHOD_LABEL = { cryptomus: "Cryptomus", zinipay: "ZiniPay", wallet: "Wallet", stripe: "Card (Stripe)", demo: "Demo", admin: "Admin" };
+const METHOD_LABEL = { binance: "Binance Pay", cryptomus: "Cryptomus", zinipay: "ZiniPay", wallet: "Wallet", stripe: "Card (Stripe)", demo: "Demo", admin: "Admin" };
 
 // "via Cryptomus (USDT)", "via ZiniPay", or "" when the method is not known.
 function via(method, payerCurrency) {

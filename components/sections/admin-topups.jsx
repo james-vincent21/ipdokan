@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useErrorToast } from "@/lib/toast";
 
-export const PAYMENT_METHOD_LABEL = { cryptomus: "Cryptomus", zinipay: "ZiniPay", wallet: "Wallet", stripe: "Card (Stripe)", demo: "Demo", admin: "Admin" };
+export const PAYMENT_METHOD_LABEL = { binance: "Binance Pay", cryptomus: "Cryptomus", zinipay: "ZiniPay", wallet: "Wallet", stripe: "Card (Stripe)", demo: "Demo", admin: "Admin" };
 const money = (amount, currency) => `${currency === "BDT" ? "৳" : "$"}${Number(amount || 0).toFixed(2)}`;
 const STATUS = { pending: "Waiting for payment", completed: "Completed", failed: "Failed" };
 const KIND = { topup: "Recharge", credit: "Credit by admin", debit: "Taken back by admin" };

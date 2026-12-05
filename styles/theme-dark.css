@@ -132,6 +132,24 @@ html[data-theme="dark"] .proxy-settings-save {
 html[data-theme="dark"] .proxy-settings-save:hover {
     background: linear-gradient(90deg, #2a6dff, #19e6b0)
 }
+html[data-theme="dark"] .pay-option-logo.is-binance {
+    background: rgb(41 42 47)
+}
+html[data-theme="dark"] .binance-pay-card {
+    background: linear-gradient(180deg, rgb(45 47 52), rgb(41 43 47))
+}
+html[data-theme="dark"] .binance-pay-logo {
+    background: rgb(41 42 47)
+}
+html[data-theme="dark"] .binance-pay-qr {
+    background: #fff
+}
+html[data-theme="dark"] .binance-pay-details button {
+    background: rgb(255 255 255 / 5%)
+}
+html[data-theme="dark"] .binance-pay-form input {
+    background: rgb(255 255 255 / 4%)
+}
 html[data-theme="dark"] .proxy-settings-badge {
     background: linear-gradient(90deg, #2a6dff, #19e6b0)
 }
@@ -387,6 +405,15 @@ html[data-theme="dark"] .admin-currency-toggle button.is-active {
 }
 html[data-theme="dark"] .admin-confirm {
     background: rgb(77 195 137 / 10%)
+}
+html[data-theme="dark"] .admin-hold-order {
+    background: rgb(245 185 66 / 9%)
+}
+html[data-theme="dark"] .order-status.is-held {
+    background: rgb(245 185 66 / 14%)
+}
+html[data-theme="dark"] .admin-held-banner {
+    background: rgb(245 185 66 / 10%)
 }
 html[data-theme="dark"] .admin-cancel-order {
     background: rgb(241 97 97 / 7%)
