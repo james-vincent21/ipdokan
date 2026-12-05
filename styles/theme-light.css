@@ -892,6 +892,69 @@ html[data-theme="light"] .admin-confirm {
     background: rgb(77 195 137 / 10%);
     color: rgb(42 142 90)
 }
+html[data-theme="light"] .admin-order-table tr.is-held td {
+    background: rgb(245 185 66 / 5%)
+}
+html[data-theme="light"] .admin-order-id strong {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .admin-order-name {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .admin-order-amount strong {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .admin-order-muted {
+    color: rgb(111 123 148)
+}
+html[data-theme="light"] .admin-code-line {
+    border: 1px solid rgb(15 23 42 / 9.6%);
+    background: rgb(15 23 42 / 2.7%)
+}
+html[data-theme="light"] .admin-code-line button {
+    background: rgb(15 23 42 / 6.3%);
+    color: rgb(61 82 123)
+}
+html[data-theme="light"] .admin-codes summary {
+    color: rgb(59 82 125)
+}
+html[data-theme="light"] .admin-codes summary span {
+    color: rgb(0 55 184)
+}
+html[data-theme="light"] .admin-order-btn {
+    border: 1px solid rgb(0 49 184 / 30%);
+    background: rgb(72 113 235 / 10%);
+    color: rgb(0 51 184)
+}
+html[data-theme="light"] .admin-order-btn:hover {
+    background: rgb(72 113 235 / 18%)
+}
+html[data-theme="light"] .admin-order-btn.is-danger {
+    border-color: rgb(191 12 12 / 35%);
+    background: rgb(239 68 68 / 6%);
+    color: rgb(179 4 4)
+}
+html[data-theme="light"] .admin-order-btn.is-danger:hover {
+    background: rgb(239 68 68 / 10%)
+}
+html[data-theme="light"] .admin-pagination-info {
+    color: rgb(83 96 118)
+}
+html[data-theme="light"] .admin-pagination-info b {
+    color: rgb(12 20 39)
+}
+html[data-theme="light"] .admin-pagination-pages button {
+    border: 1px solid rgb(15 23 42 / 12%);
+    background: rgb(15 23 42 / 2.7%);
+    color: rgb(61 82 123)
+}
+html[data-theme="light"] .admin-pagination-pages button:hover:not(:disabled) {
+    border-color: rgb(0 49 184 / 40%)
+}
+html[data-theme="light"] .admin-pagination-pages button.is-current {
+    background: linear-gradient(90deg, rgb(42 109 255), rgb(25 230 176));
+    color: #fff
+}
 html[data-theme="light"] .admin-hold-order {
     border: 1px solid rgb(193 130 6 / 35%);
     background: rgb(245 185 66 / 9%);
@@ -2451,6 +2514,10 @@ html[data-theme="light"] .admin-pay-method.is-cryptomus {
 html[data-theme="light"] .admin-pay-method.is-zinipay {
     background: rgb(236 72 153 / 16%);
     color: rgb(176 8 99)
+}
+html[data-theme="light"] .admin-pay-method.is-binance {
+    background: rgb(240 185 11 / 18%);
+    color: rgb(240 183 5)
 }
 html[data-theme="light"] .admin-pay-method.is-wallet {
     background: rgb(57 120 239 / 18%);

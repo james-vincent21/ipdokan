@@ -406,6 +406,33 @@ html[data-theme="dark"] .admin-currency-toggle button.is-active {
 html[data-theme="dark"] .admin-confirm {
     background: rgb(77 195 137 / 10%)
 }
+html[data-theme="dark"] .admin-order-table tr.is-held td {
+    background: rgb(245 185 66 / 5%)
+}
+html[data-theme="dark"] .admin-code-line {
+    background: rgb(255 255 255 / 3%)
+}
+html[data-theme="dark"] .admin-code-line button {
+    background: rgb(255 255 255 / 7%)
+}
+html[data-theme="dark"] .admin-order-btn {
+    background: rgb(72 113 235 / 10%)
+}
+html[data-theme="dark"] .admin-order-btn:hover {
+    background: rgb(72 113 235 / 18%)
+}
+html[data-theme="dark"] .admin-order-btn.is-danger {
+    background: rgb(239 68 68 / 6%)
+}
+html[data-theme="dark"] .admin-order-btn.is-danger:hover {
+    background: rgb(239 68 68 / 10%)
+}
+html[data-theme="dark"] .admin-pagination-pages button {
+    background: rgb(255 255 255 / 3%)
+}
+html[data-theme="dark"] .admin-pagination-pages button.is-current {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
 html[data-theme="dark"] .admin-hold-order {
     background: rgb(245 185 66 / 9%)
 }
@@ -1033,6 +1060,9 @@ html[data-theme="dark"] .admin-pay-method.is-cryptomus {
 }
 html[data-theme="dark"] .admin-pay-method.is-zinipay {
     background: rgb(236 72 153 / 16%)
+}
+html[data-theme="dark"] .admin-pay-method.is-binance {
+    background: rgb(240 185 11 / 18%)
 }
 html[data-theme="dark"] .admin-pay-method.is-wallet {
     background: rgb(57 120 239 / 18%)

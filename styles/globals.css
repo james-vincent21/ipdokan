@@ -508,6 +508,50 @@ a { color: inherit; }
 .admin-user-history article span, .admin-user-history article time { color: #9ca8bc; font-size: 10px; }
 .admin-confirm { min-height: 30px; border: 1px solid rgb(77 195 137 / 30%); border-radius: 7px; background: rgb(77 195 137 / 10%); padding: 0 9px; color: #9de0bd; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .admin-order-actions { display: flex; align-items: center; gap: 6px; }
+/* Orders table (admin): compact columns, codes folded with copy buttons, pagination below. */
+.admin-orders { display: grid; gap: 14px; }
+.admin-order-table { table-layout: fixed; min-width: 1080px; white-space: normal; }
+.admin-order-table th:nth-child(1) { width: 12%; }
+.admin-order-table th:nth-child(2) { width: 16%; }
+.admin-order-table th:nth-child(3) { width: 18%; }
+.admin-order-table th:nth-child(4) { width: 11%; }
+.admin-order-table th:nth-child(5) { width: 14%; }
+.admin-order-table th:nth-child(6) { width: 17%; }
+.admin-order-table th:nth-child(7) { width: 12%; }
+.admin-order-table td { padding: 14px 12px; vertical-align: top; }
+.admin-order-table td small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-order-table tr.is-held td { background: rgb(245 185 66 / 5%); }
+.admin-order-id strong { color: #e8edf8; font-size: 12px; letter-spacing: .03em; }
+.admin-order-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: #e8edf8; font-weight: 600; overflow-wrap: anywhere; }
+.admin-order-amount strong { color: #e8edf8; font-size: 13px; }
+.admin-order-status .order-status { margin-bottom: 2px; }
+.admin-order-status small { white-space: normal !important; overflow: visible !important; display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.admin-order-muted { color: #6b7790; }
+.admin-codes { display: grid; gap: 4px; min-width: 0; }
+.admin-code-line { display: flex; align-items: center; gap: 6px; min-width: 0; border: 1px solid rgb(255 255 255 / 8%); border-radius: 7px; background: rgb(255 255 255 / 3%); padding: 3px 4px 3px 8px; }
+.admin-code-line code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.admin-code-line button { flex: 0 0 auto; border: 0; border-radius: 5px; background: rgb(255 255 255 / 7%); padding: 3px 7px; color: #c3cde0; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-codes details { display: grid; gap: 4px; }
+.admin-codes summary { color: #8fa3c8; font-size: 10.5px; cursor: pointer; }
+.admin-codes summary span { color: #7aa2ff; text-decoration: underline; }
+.admin-codes details[open] { gap: 4px; }
+.admin-codes details .admin-code-line { margin-top: 4px; }
+.admin-order-delivery .admin-supplier-order { max-width: none; }
+.admin-order-delivery .admin-supplier-order small { white-space: normal; overflow-wrap: anywhere; }
+.admin-order-actions-cell .admin-order-actions { flex-direction: column; align-items: stretch; gap: 6px; }
+.admin-order-actions-cell .admin-order-actions button { width: 100%; min-height: 30px; margin: 0; font-size: 11px; }
+.admin-order-btn { border: 1px solid rgb(112 150 255 / 30%); border-radius: 7px; background: rgb(72 113 235 / 10%); padding: 0 9px; color: #c9d8ff; font: inherit; font-weight: 700; cursor: pointer; }
+.admin-order-btn:hover { background: rgb(72 113 235 / 18%); }
+.admin-order-btn.is-danger { border-color: rgb(239 68 68 / 35%); background: rgb(239 68 68 / 6%); color: #f87171; }
+.admin-order-btn.is-danger:hover { background: rgb(239 68 68 / 10%); }
+.admin-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.admin-pagination-info { color: #8996ac; font-size: 12px; }
+.admin-pagination-info b { color: #e8edf8; }
+.admin-pagination-pages { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-pagination-pages button { min-width: 34px; height: 34px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 8px; background: rgb(255 255 255 / 3%); padding: 0 8px; color: #c3cde0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-pagination-pages button:hover:not(:disabled) { border-color: rgb(112 150 255 / 40%); }
+.admin-pagination-pages button.is-current { border-color: transparent; background: linear-gradient(90deg, #2a6dff, #19e6b0); color: #fff; }
+.admin-pagination-pages button:disabled { opacity: .35; cursor: default; }
 .admin-hold-order { min-height: 30px; border: 1px solid rgb(245 185 66 / 35%); border-radius: 7px; background: rgb(245 185 66 / 9%); padding: 0 8px; color: #f3d48a; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .admin-hold-reason { display: block; max-width: 260px; margin-top: 4px; color: #f3d48a; font-size: 10px; overflow-wrap: anywhere; }
 .order-status.is-held { border-color: rgb(245 185 66 / 45%); background: rgb(245 185 66 / 14%); color: #f5c85a; }
@@ -1690,6 +1734,7 @@ html[data-theme="light"] .admin-delete-order { color: #dc2626; }
 .admin-pay-method { display: block; width: fit-content; margin-top: 4px; border-radius: 999px; background: rgb(148 163 184 / 14%); padding: 2px 8px; color: #c1cada; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
 .admin-pay-method.is-cryptomus { background: rgb(168 85 247 / 18%); color: #d8b4fe; }
 .admin-pay-method.is-zinipay { background: rgb(236 72 153 / 16%); color: #f9a8d4; }
+.admin-pay-method.is-binance { background: rgb(240 185 11 / 18%); color: #f0b90b; }
 .admin-pay-method.is-wallet { background: rgb(57 120 239 / 18%); color: #93b8ff; }
 .admin-pay-method.is-admin { background: rgb(245 158 11 / 16%); color: #fcd34d; }
 .admin-txid { display: block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Menlo, monospace; }
