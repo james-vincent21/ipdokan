@@ -83,4 +83,9 @@ if command -v ufw >/dev/null && ufw status | grep -q active; then
 fi
 
 sleep 3
-curl -fsS http://127.0.0.1:4000/api/health && echo && echo "Deployed: $PUBLIC_URL"
+# The API needs a few seconds to start after pm2 restarts it; retry for up to 60s before failing.
+for i in $(seq 1 30); do
+  curl -fsS http://127.0.0.1:4000/api/health && echo && echo "Deployed: $PUBLIC_URL" && exit 0
+  sleep 2
+done
+echo "ERROR: API health check failed after 60s"; exit 1

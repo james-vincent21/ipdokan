@@ -110,6 +110,8 @@ ${inDark([".proxy-plan-price small", ".proxy-plan-per-ip", ".proxy-type-card sma
 ${inDark([".proxy-plan-card ul", ".popular-product-name", ".service-card-footer", ".store-product-info h2", ".store-product-price"])} { color: #f7f8fb; }
 /* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
 ${inDark([".hero .benefit-card", ".hero .benefit-card:hover"])} { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+/* Landing-page cards: icons in the same pale-blue box as the proxy-type cards. */
+${SCOPE} .service-icon, ${SCOPE} .benefit-icon, ${SCOPE} .overview-service-icon, ${SCOPE} .trust-feature-icon { border: 0; background: rgb(86 135 255 / 14%); color: #82a5ff; box-shadow: none; }
 `;
 
 const extras = CARD_TEXT + `

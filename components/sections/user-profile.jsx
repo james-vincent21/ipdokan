@@ -17,6 +17,14 @@ async function patchOrder(order, path, body) {
   return result;
 }
 
+// GB = data plans (codes for 1 GB, 10 GB…); IP = proxies sold per IP (MyProxyApi orders, "5 IP" plans).
+const IP_NAME = /\b\d*\s*IPs?\b/i;
+const orderKind = (order) => (order.isProxyOrder || IP_NAME.test(order.variantName || "") || IP_NAME.test(order.productName || "") ? "ip" : "gb");
+const VIEWS = {
+  gb: { label: "GB proxies", hint: "Data plans: buy GB, see your codes and invoices.", buy: "Buy GB", href: "/catalog" },
+  ip: { label: "IP proxies", hint: "Proxies per IP: buy, renew, switch HTTPS / SOCKS5 and change the login.", buy: "Buy IP proxy", href: "/proxies" },
+};
+
 export function UserProfile() {
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -25,6 +33,7 @@ export function UserProfile() {
   const [message, setMessage] = useState("");
   const [copiedCode, setCopiedCode] = useState("");
   const [now] = useState(() => Date.now());
+  const [chosenView, setChosenView] = useState(null);
 
   async function copyCode(code) {
     try {
@@ -86,7 +95,12 @@ export function UserProfile() {
     ["Completed", paidOrders.length],
     ["Codes received", paidOrders.reduce((sum, order) => sum + codesOf(order).length, 0)],
   ];
-  const proxyOrders = orders.filter((order) => order.isProxyOrder && order.status === "paid" && !order.deliveryPending && !order.renewOf);
+  const ipCount = orders.filter((order) => orderKind(order) === "ip").length;
+  const gbCount = orders.length - ipCount;
+  // Until the customer picks one, open the kind of their latest order (IP when they have none).
+  const view = chosenView || (orders.length ? orderKind(orders[0]) : "ip");
+  const viewOrders = orders.filter((order) => orderKind(order) === view);
+  const proxyOrders = view !== "ip" ? [] : orders.filter((order) => order.isProxyOrder && order.status === "paid" && !order.deliveryPending && !order.renewOf);
   const isExpired = (order) => { const time = Date.parse(String(order.expiresAt || "").replace(" ", "T")); return Number.isFinite(time) && time <= now; };
   const renewalInProgress = (order) => orders.some((item) => String(item.renewOf || "") === String(order.id) && item.status === "processing");
   function renewOrder(order) {
@@ -127,6 +141,19 @@ export function UserProfile() {
 
           {message && <p className="profile-notice" role="status">{message}</p>}
 
+          <section className="profile-card profile-kind-switch" aria-label="Proxy type">
+            <div className="profile-kind-tabs" role="tablist">{Object.entries(VIEWS).map(([key, item]) => <button key={key} type="button" role="tab" aria-selected={view === key} className={view === key ? "is-active" : ""} onClick={() => setChosenView(key)}>{key.toUpperCase()}<small>{key === "gb" ? gbCount : ipCount}</small></button>)}</div>
+            <div className="profile-kind-info">
+              <strong>{VIEWS[view].label}</strong><p>{VIEWS[view].hint}</p>
+              <div className="profile-kind-actions">
+                <a className="auth-submit profile-kind-buy" href={VIEWS[view].href}>{VIEWS[view].buy}</a>
+                {view === "ip" && proxyOrders.length > 0 && <a className="profile-kind-link" href="#proxy-settings">Renew · HTTPS / SOCKS5 · Login ↓</a>}
+              </div>
+            </div>
+          </section>
+
+          {view === "ip" && proxyOrders.length === 0 && <section className="profile-card profile-proxy-settings"><header className="profile-section-head"><h2>Proxy settings</h2></header><p className="profile-proxy-settings-intro">Once you buy an IP proxy, you can renew it, switch between HTTP/HTTPS and SOCKS5 and change its username and password here.</p></section>}
+
           {proxyOrders.length > 0 && <section id="proxy-settings" className="profile-card profile-proxy-settings" aria-labelledby="profile-proxy-settings-title">
             <header className="profile-section-head"><h2 id="profile-proxy-settings-title">Proxy settings</h2><span>{proxyOrders.length} proxy order{proxyOrders.length === 1 ? "" : "s"}</span></header>
             <p className="profile-proxy-settings-intro">Switch between HTTP/HTTPS and SOCKS5, or set a new username and password for your proxies.</p>
@@ -146,8 +173,8 @@ export function UserProfile() {
           </section>}
 
           <section className="profile-card profile-orders" aria-labelledby="profile-orders-title">
-            <header className="profile-section-head"><h2 id="profile-orders-title">Purchase history</h2>{orders.length > 0 && <span>{orders.length} order{orders.length === 1 ? "" : "s"}</span>}</header>
-            {orders.length ? <div className="profile-order-list">{orders.map((order) => {
+            <header className="profile-section-head"><h2 id="profile-orders-title">{view.toUpperCase()} purchase history</h2>{viewOrders.length > 0 && <span>{viewOrders.length} order{viewOrders.length === 1 ? "" : "s"}</span>}</header>
+            {viewOrders.length ? <div className="profile-order-list">{viewOrders.map((order) => {
               const codes = codesOf(order);
               return <article className={`profile-order is-${order.status}`} key={order.id}>
                 <header className="profile-order-head">
@@ -174,7 +201,7 @@ export function UserProfile() {
                 {order.isProxyOrder && order.status === "paid" && !order.deliveryPending && <a className="profile-proxy-settings-link" href="#proxy-settings">Change protocol or username/password in Proxy settings ↑</a>}
                 {order.status === "paid" && <footer><button type="button" className="invoice-download" onClick={() => { if (!downloadInvoicePdf(order, user)) setMessage("Allow pop-ups to download your invoice as a PDF."); }}>Download invoice PDF</button></footer>}
               </article>;
-            })}</div> : <div className="profile-empty-orders"><strong>No purchases yet</strong><p>Products you buy will show up here with their codes and invoices.</p><Link className="profile-home-link" href="/catalog">Browse products</Link></div>}
+            })}</div> : <div className="profile-empty-orders"><strong>No {view.toUpperCase()} purchases yet</strong><p>{view === "ip" ? "IP proxies you buy show up here with their login, renewal and protocol settings." : "GB plans you buy show up here with their codes and invoices."}</p><Link className="profile-home-link" href={VIEWS[view].href}>{VIEWS[view].buy}</Link></div>}
           </section>
         </>}
       </div>

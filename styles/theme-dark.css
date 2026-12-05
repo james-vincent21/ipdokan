@@ -1318,6 +1318,21 @@ html[data-theme="dark"] .hero-earth-label .ui-icon {
 html[data-theme="dark"] .hero-earth-satellite {
     background: rgb(12 16 26 / 70%)
 }
+html[data-theme="dark"] .profile-kind-tabs {
+    background: rgb(42 109 255 / 12%)
+}
+html[data-theme="dark"] .profile-kind-tabs button {
+    background: transparent
+}
+html[data-theme="dark"] .profile-kind-tabs button small {
+    background: rgb(127 140 170 / 18%)
+}
+html[data-theme="dark"] .profile-kind-tabs button.is-active {
+    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+}
+html[data-theme="dark"] .profile-kind-tabs button.is-active small {
+    background: rgb(255 255 255 / 25%)
+}
 
 html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-product-card, html[data-theme="dark"] .proxy-plan-card, html[data-theme="dark"] .proxy-type-card:not(.is-selected), html[data-theme="dark"] .benefit-card, html[data-theme="dark"] .service-card, html[data-theme="dark"] .overview-service-card, html[data-theme="dark"] .trust-feature { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
 html[data-theme="dark"] .proxy-plan-price, html[data-theme="dark"] .proxy-plan-card ul li::before, html[data-theme="dark"] .catalog-home-cta { color: #d3e0ff; }
@@ -1325,6 +1340,8 @@ html[data-theme="dark"] .proxy-plan-price small, html[data-theme="dark"] .proxy-
 html[data-theme="dark"] .proxy-plan-card ul, html[data-theme="dark"] .popular-product-name, html[data-theme="dark"] .service-card-footer, html[data-theme="dark"] .store-product-info h2, html[data-theme="dark"] .store-product-price { color: #f7f8fb; }
 /* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
 html[data-theme="dark"] .hero .benefit-card, html[data-theme="dark"] .hero .benefit-card:hover { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+/* Landing-page cards: icons in the same pale-blue box as the proxy-type cards. */
+html[data-theme="dark"] .service-icon, html[data-theme="dark"] .benefit-icon, html[data-theme="dark"] .overview-service-icon, html[data-theme="dark"] .trust-feature-icon { border: 0; background: rgb(86 135 255 / 14%); color: #82a5ff; box-shadow: none; }
 
 html[data-theme="dark"] {
   --background: #1f2125;

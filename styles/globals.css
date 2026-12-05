@@ -2148,3 +2148,18 @@ html[data-theme="light"] .footer-protected-badge { border-color: #dce2ec; backgr
 .hero-earth-satellite { position: absolute; top: 0; left: 0; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 9px; background: rgb(12 16 26 / 70%); color: #dce8ff; box-shadow: 0 4px 14px rgb(0 0 0 / 35%); will-change: transform, opacity; transition: opacity .3s ease; }
 .hero-earth-satellite svg { width: 17px; height: 17px; }
 @media (max-width: 760px) { .hero { padding-bottom: 170px; } .hero .network-scene { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); } .globe-wrap { --earth-size: 150vw; --earth-cap: 300px; top: auto; bottom: calc(var(--earth-cap) - var(--earth-size) * .9); left: 50%; transform: translateX(-50%); } .hero-earth-label { padding: 4px 9px 4px 5px; font-size: 10px; } .hero-earth-label .ui-icon { width: 18px; height: 18px; } }
+
+/* Profile: GB / IP switch at the top. */
+.profile-kind-switch { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.profile-kind-tabs { display: inline-flex; padding: 5px; border-radius: 14px; background: rgb(42 109 255 / 12%); border: 1px solid rgb(110 165 255 / 30%); }
+.profile-kind-tabs button { display: inline-flex; align-items: center; gap: 8px; min-width: 92px; justify-content: center; border: 0; border-radius: 10px; background: transparent; padding: 11px 20px; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s; }
+.profile-kind-tabs button small { border-radius: 99px; background: rgb(127 140 170 / 18%); padding: 1px 8px; font-size: 11px; font-weight: 600; }
+.profile-kind-tabs button.is-active { background: linear-gradient(90deg, #2a6dff, #19e6b0); color: #fff; box-shadow: 0 6px 18px rgb(42 109 255 / 30%); }
+.profile-kind-tabs button.is-active small { background: rgb(255 255 255 / 25%); }
+.profile-kind-info { flex: 1; min-width: 220px; }
+.profile-kind-info strong { font-size: 15px; }
+.profile-kind-info p { margin: 3px 0 10px; color: var(--muted); font-size: 13px; }
+.profile-kind-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.profile-kind-buy { display: inline-flex; width: auto; padding: 9px 18px; text-decoration: none; }
+.profile-kind-link { color: #6fa0ff; font-size: 13px; font-weight: 600; text-decoration: none; }
+.profile-kind-link:hover { text-decoration: underline; }

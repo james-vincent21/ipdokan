@@ -155,6 +155,8 @@ ${SCOPE} .trust-feature { color: var(--foreground); }
 ${SCOPE} .tg-avatar { color: #fff; }
 /* Proxy settings: the logo's teal is too pale as text on white, so links use the logo's dark blue. */
 ${SCOPE} .profile-proxy-settings-link { color: #1f3fd6; }
+${SCOPE} .profile-kind-link { color: #1f3fd6; }
+${SCOPE} .profile-kind-tabs button.is-active, ${SCOPE} .profile-kind-tabs button.is-active small { color: #fff; }
 /* The Telegram avatar shows the white-lettered logo: keep its circle dark blue. */
 ${SCOPE} .telegram-profile-logo, ${SCOPE} .tg-avatar-bot { background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%); }
 /* Glass product cards in light mode: off-white at 30% with a white top edge and a soft blue-grey shadow. */
@@ -166,6 +168,8 @@ ${SCOPE} .hero-earth-label, ${SCOPE} .hero-earth-satellite { border-color: rgb(2
 ${SCOPE} .hero-earth-label .ui-icon { background: rgb(255 255 255 / 12%); }
 /* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
 ${SCOPE} .hero .benefit-card, ${SCOPE} .hero .benefit-card:hover { background: rgb(255 255 255 / 86%); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+/* Landing-page cards: icons in the same pale-blue box as the proxy-type cards. */
+${SCOPE} .service-icon, ${SCOPE} .benefit-icon, ${SCOPE} .overview-service-icon, ${SCOPE} .trust-feature-icon { border: 0; background: rgb(86 135 255 / 14%); color: rgb(0 51 184); box-shadow: none; }
 `;
 
 const source = postcss.parse(readFileSync(SOURCE, "utf8"));
