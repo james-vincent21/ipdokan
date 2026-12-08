@@ -8,11 +8,13 @@ import { getSiteStatus } from "../controllers/site-status.controller.js";
 import { confirmTopup, createTopup, getWallet, getWalletBalance, payWithWallet } from "../controllers/wallet.controller.js";
 import { checkCoupon } from "../controllers/coupon.controller.js";
 import { recordActivity } from "../controllers/activity.controller.js";
+import { ipLookup } from "../controllers/ip-lookup.controller.js";
 import { listNotifications, markNotificationsRead, setNotificationRead } from "../lib/realtime.js";
 import { addProductReview, completeDemoPayment, createOrder, createStripeCheckout, listMyOrders, listProductReviews, listProducts, paymentMode, toggleProductReviewLike } from "../controllers/store.controller.js";
 
 const router = Router();
 router.get("/site-status", getSiteStatus);
+router.get("/ip-lookup", ipLookup);
 router.get("/products", listProducts);
 router.get("/proxies", listProxyStore);
 router.get("/payments/mode", paymentMode);

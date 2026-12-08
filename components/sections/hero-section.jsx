@@ -1,4 +1,5 @@
-import { HeroGlobe } from "./hero-globe";
+import { HeroIpLookup } from "./hero-ip-lookup";
+import { HeroNetworkCity } from "./hero-network-city";
 
 const benefits = [
   {
@@ -38,10 +39,8 @@ export function HeroSection() {
       <div className="network-scene" aria-hidden="true">
         <div className="network-orb orb-one" />
         <div className="network-orb orb-two" />
-        <div className="globe-wrap">
-          <HeroGlobe />
-        </div>
       </div>
+      <HeroNetworkCity />
       <div className="hero-glow" aria-hidden="true" />
       <div className="container hero-content">
         <h1 id="hero-title">Find the right IP.<br /><span>Get more done.</span></h1>
@@ -66,6 +65,8 @@ export function HeroSection() {
           <span className="trust-divider" />
           <span className="trust-highlight">Simple. Reliable. Ready.</span>
         </div>
+
+        <HeroIpLookup />
 
         <div className="benefit-grid">
           {benefits.map((benefit) => (

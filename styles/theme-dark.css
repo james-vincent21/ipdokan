@@ -1309,14 +1309,26 @@ html[data-theme="dark"] .products-loader-label {
     -webkit-background-clip: text;
     background-clip: text
 }
-html[data-theme="dark"] .hero-earth-label {
-    background: rgb(12 16 26 / 72%)
+html[data-theme="dark"] .hero-lookup {
+    background: linear-gradient(180deg, rgb(46 48 53 / 92%), rgb(37 39 43 / 94%))
 }
-html[data-theme="dark"] .hero-earth-label .ui-icon {
-    background: rgb(255 255 255 / 10%)
+html[data-theme="dark"] .hero-lookup-icon {
+    background: rgb(57 119 255 / 16%)
 }
-html[data-theme="dark"] .hero-earth-satellite {
-    background: rgb(12 16 26 / 70%)
+html[data-theme="dark"] .hero-lookup-form input {
+    background: rgb(8 12 22 / 70%)
+}
+html[data-theme="dark"] .hero-lookup-ip {
+    background: rgb(57 119 255 / 10%)
+}
+html[data-theme="dark"] .hero-lookup-copy {
+    background: rgb(13 20 35 / 70%)
+}
+html[data-theme="dark"] .hero-lookup-grid > div {
+    background: rgb(255 255 255 / 3%)
+}
+html[data-theme="dark"] .hero-lookup-error {
+    background: rgb(255 107 107 / 10%)
 }
 html[data-theme="dark"] .profile-kind-tabs {
     background: rgb(42 109 255 / 12%)

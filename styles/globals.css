@@ -2128,26 +2128,77 @@ html[data-theme="light"] .footer-protected-badge { border-color: #dce2ec; backgr
 @keyframes products-loader-dot { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .products-loader-box, .products-loader-shadow, .products-loader-label, .products-loader-dots i { animation: none; } .products-loader-label { color: #a4adbf; } }
 
-/* Hero: photo Earth (components/sections/hero-globe.jsx). On wide screens it stands upright on the right of
-   the hero: the planet (80% of the square canvas) is vertically centred and its left edge sits at
-   --earth-left, so the lit western half shows and the rest runs off the right edge. The text moves left.
-   Narrow screens keep the Earth rising from the bottom like a horizon (media query below). */
+/* Hero: IP lookup (components/sections/hero-ip-lookup.jsx). On wide screens the hero text sits on the left
+   and the lookup card on the right; narrower screens show the card under the text, above the benefits. */
 .hero { padding-bottom: 72px; }
-.hero .network-scene { left: 0; width: 100%; max-width: none; transform: none; opacity: 1; -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%); }
-.globe-wrap { --earth-size: clamp(700px, 62vw, 980px); --earth-left: 62%; top: 50%; bottom: auto; left: calc(var(--earth-left) - var(--earth-size) * .1); width: var(--earth-size); transform: translateY(-50%); opacity: 1; }
+.hero-lookup { width: 100%; max-width: 560px; margin: 34px auto 0; border: 1px solid rgb(160 187 244 / 20%); border-radius: 20px; background: linear-gradient(180deg, rgb(22 30 50 / 92%), rgb(14 19 32 / 94%)); padding: 22px; text-align: left; box-shadow: 0 24px 60px rgb(0 0 0 / 38%), 0 0 0 1px rgb(255 255 255 / 3%) inset; backdrop-filter: blur(12px); }
+.hero-lookup-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.hero-lookup-icon { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: rgb(57 119 255 / 16%); color: #8fb1ff; }
+.hero-lookup-icon svg { width: 22px; height: 22px; }
+.hero-lookup-head h2 { margin: 0; color: #f7f8fc; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.hero-lookup-head p { margin: 2px 0 0; color: #a4adbf; font-size: 12px; }
+.hero-lookup-form { position: relative; display: flex; gap: 8px; }
+.hero-lookup-search { position: absolute; top: 50%; left: 14px; width: 17px; height: 17px; transform: translateY(-50%); color: #8390a9; pointer-events: none; }
+.hero-lookup-form input { flex: 1; min-width: 0; min-height: 46px; border: 1px solid rgb(160 187 244 / 22%); border-radius: 10px; background: rgb(8 12 22 / 70%); padding: 0 14px 0 40px; color: #f7f8fc; font: inherit; font-size: 14px; outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.hero-lookup-form input::placeholder { color: #6f7b93; }
+.hero-lookup-form input:focus { border-color: #3977ff; box-shadow: 0 0 0 3px rgb(57 119 255 / 22%); }
+.hero-lookup-form .button { flex: none; color: #fff; cursor: pointer; }
+.hero-lookup-form .button:disabled { opacity: .7; cursor: progress; }
+.hero-lookup-hint { margin: 8px 2px 0; color: #8390a9; font-size: 12px; }
+.hero-lookup-body { min-height: 120px; margin-top: 16px; }
+.hero-lookup-ip { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid rgb(57 119 255 / 26%); border-radius: 14px; background: rgb(57 119 255 / 10%); padding: 14px 16px; }
+.hero-lookup-ip > div { display: grid; gap: 3px; min-width: 0; }
+.hero-lookup-ip span { color: #9cabc9; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.hero-lookup-ip strong { overflow: hidden; color: #f7f8fc; font-size: 22px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.hero-lookup-ip small { color: #c3cce0; font-size: 13px; }
+.hero-lookup-copy { flex: none; border: 1px solid rgb(160 187 244 / 26%); border-radius: 8px; background: rgb(13 20 35 / 70%); padding: 7px 12px; color: #e0e7f5; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.hero-lookup-copy:hover { border-color: #3977ff; }
+.hero-lookup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.hero-lookup-grid > div { min-width: 0; border: 1px solid rgb(255 255 255 / 7%); border-radius: 10px; background: rgb(255 255 255 / 3%); padding: 9px 12px; }
+.hero-lookup-grid dt { color: #8390a9; font-size: 11px; font-weight: 600; }
+.hero-lookup-grid dd { overflow: hidden; margin: 3px 0 0; color: #eef2fa; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.hero-lookup-empty, .hero-lookup-error { margin: 0; border-radius: 12px; padding: 16px; font-size: 13px; line-height: 1.6; }
+.hero-lookup-empty { border: 1px dashed rgb(160 187 244 / 20%); color: #a4adbf; }
+.hero-lookup-error { border: 1px solid rgb(255 107 107 / 32%); background: rgb(255 107 107 / 10%); color: #ffb4b4; }
 @media (min-width: 1100px) {
-  .hero-content { text-align: left; }
-  .hero-content > h1, .hero-content > .hero-description, .hero-content > .hero-tags, .hero-content > .hero-actions, .hero-content > .trust-row { max-width: 560px; margin-left: 0; margin-right: 0; justify-content: flex-start; }
+  .hero-content { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-items: start; text-align: left; }
+  .hero-content > h1, .hero-content > .hero-description, .hero-content > .hero-tags, .hero-content > .hero-actions, .hero-content > .trust-row { grid-column: 1; max-width: 560px; margin-left: 0; margin-right: 0; justify-content: flex-start; }
+  .hero-content > .hero-lookup { grid-column: 2; grid-row: 1 / 6; align-self: center; justify-self: end; max-width: 520px; margin: 0; }
+  .hero-content > .benefit-grid { grid-column: 1 / -1; }
 }
-@media (min-width: 761px) and (max-width: 1099px) { .globe-wrap { --earth-left: 74%; } }
-.hero-earth { position: relative; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
-.hero-earth.is-ready { opacity: 1; }
-.hero-earth canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.hero-earth-label { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 999px; background: rgb(12 16 26 / 72%); padding: 6px 12px 6px 7px; color: #eef2fa; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 20px rgb(0 0 0 / 35%); backdrop-filter: blur(8px); will-change: transform, opacity; }
-.hero-earth-label .ui-icon { width: 22px; height: 22px; border-radius: 50%; background: rgb(255 255 255 / 10%); padding: 4px; }
-.hero-earth-satellite { position: absolute; top: 0; left: 0; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 9px; background: rgb(12 16 26 / 70%); color: #dce8ff; box-shadow: 0 4px 14px rgb(0 0 0 / 35%); will-change: transform, opacity; transition: opacity .3s ease; }
-.hero-earth-satellite svg { width: 17px; height: 17px; }
-@media (max-width: 760px) { .hero { padding-bottom: 170px; } .hero .network-scene { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); } .globe-wrap { --earth-size: 150vw; --earth-cap: 300px; top: auto; bottom: calc(var(--earth-cap) - var(--earth-size) * .9); left: 50%; transform: translateX(-50%); } .hero-earth-label { padding: 4px 9px 4px 5px; font-size: 10px; } .hero-earth-label .ui-icon { width: 18px; height: 18px; } }
+/* Hero background city (components/sections/hero-network-city.jsx): houses, a cell tower and server racks
+   along the bottom of the hero, linked by moving data. It fades out towards the top so the text stays clear. */
+.hero-city { position: absolute; z-index: -1; bottom: 0; left: 50%; width: max(100%, 1100px); transform: translateX(-50%); opacity: .62; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%); mask-image: linear-gradient(to bottom, transparent, #000 38%); }
+.hero-city svg { display: block; width: 100%; height: auto; }
+.hero-city-body { fill: rgb(17 26 46 / 94%); stroke: rgb(120 160 255 / 42%); stroke-width: 1.4; }
+.hero-city-roof, .hero-city-frame { fill: none; stroke: rgb(140 178 255 / 58%); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-city-frame-fill { fill: rgb(57 119 255 / 30%); stroke: rgb(140 178 255 / 50%); stroke-width: 1.2; }
+.hero-city-door { fill: rgb(57 119 255 / 18%); stroke: rgb(120 160 255 / 35%); }
+.hero-city-window { fill: rgb(120 160 255 / 14%); }
+.hero-city-window.is-lit { fill: #ffd27a; fill-opacity: .7; animation: hero-city-window 7s ease-in-out infinite; }
+.hero-city-wifi { fill: #67e9ff; stroke: #67e9ff; stroke-width: 1.8; stroke-linecap: round; opacity: .75; }
+.hero-city-wifi path { fill: none; }
+.hero-city-beacon { fill: #ff6b6b; animation: hero-city-blink 1.6s ease-in-out infinite; }
+.hero-city-signal path { fill: none; stroke: #67e9ff; stroke-width: 2; stroke-linecap: round; }
+.hero-city-signal g { opacity: 0; animation: hero-city-signal 2.4s ease-out infinite; }
+.hero-city-unit { fill: rgb(30 61 121 / 55%); stroke: rgb(125 173 255 / 38%); stroke-width: 1; }
+.hero-city-vent { stroke: rgb(140 178 255 / 30%); stroke-width: 1.4; stroke-linecap: round; }
+.hero-city-led { fill: #5cf2a6; animation: hero-city-blink 1.1s steps(2, jump-none) infinite; }
+.hero-city-led.is-cyan { fill: #67e9ff; animation-duration: 1.7s; }
+.hero-city-led.is-amber { fill: #ffc65c; animation-duration: 2.3s; }
+.hero-city-links path { fill: none; stroke: #5d9eff; stroke-width: 1.6; stroke-opacity: .55; stroke-dasharray: 6 9; animation: route-flow 9s linear infinite; }
+.hero-city-packets circle { fill: #b7e7ff; filter: drop-shadow(0 0 5px #67e9ff); }
+.hero-city-ground { stroke: rgb(120 160 255 / 45%); stroke-width: 1.5; }
+@keyframes hero-city-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes hero-city-window { 0%, 100% { fill-opacity: .7; } 50% { fill-opacity: .45; } }
+@keyframes hero-city-signal { 0% { opacity: 0; } 30% { opacity: .8; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-city-packets { display: none; } .hero-city * { animation: none !important; } .hero-city-signal g { opacity: .5; } }
+/* Room under the benefit cards so the city shows below them on every screen size. */
+.hero { padding-bottom: clamp(170px, 15vw, 240px); }
+@media (max-width: 1099px) { .hero-city { width: max(100%, 860px); } }
+@media (max-width: 760px) { .hero { padding-bottom: 230px; } .hero-city { width: 170vw; min-width: 620px; opacity: .8; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); } .hero-city-packets circle { r: 4.5; } .hero-city-links path { stroke-width: 2.4; } }
+@media (max-width: 760px) { .hero-lookup { margin-top: 26px; border-radius: 16px; padding: 16px; } .hero-lookup-form .button { padding: 0 14px; } .hero-lookup-ip strong { font-size: 18px; } }
+@media (max-width: 380px) { .hero-lookup-grid { grid-template-columns: 1fr; } }
 
 /* Profile: GB / IP switch at the top. */
 .profile-kind-switch { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
