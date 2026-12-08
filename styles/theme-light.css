@@ -3126,6 +3126,35 @@ html[data-theme="light"] .hero-lookup-form input:focus {
 html[data-theme="light"] .hero-lookup-form .button {
     color: rgb(26 26 26)
 }
+html[data-theme="light"] .hero-lookup-products li a {
+    border: 1px solid rgb(15 23 42 / 8.4%);
+    background: rgb(15 23 42 / 2.7%);
+    color: rgb(12 21 39)
+}
+html[data-theme="light"] .hero-lookup-products li a:hover,
+html[data-theme="light"] .hero-lookup-products li a:focus-visible {
+    border-color: rgb(0 62 198 / 55%);
+    background: rgb(57 119 255 / 10%)
+}
+html[data-theme="light"] .hero-lookup-thumb {
+    background: rgb(57 119 255 / 16%);
+    color: rgb(0 56 184)
+}
+html[data-theme="light"] .hero-lookup-product-text small {
+    color: rgb(86 99 124)
+}
+html[data-theme="light"] .hero-lookup-price {
+    color: rgb(64 73 91)
+}
+html[data-theme="light"] .hero-lookup-price b {
+    color: rgb(0 56 184)
+}
+html[data-theme="light"] .hero-lookup-count {
+    color: rgb(86 99 124)
+}
+html[data-theme="light"] .hero-lookup-more {
+    color: rgb(0 56 184)
+}
 html[data-theme="light"] .hero-lookup-hint {
     color: rgb(86 99 124)
 }

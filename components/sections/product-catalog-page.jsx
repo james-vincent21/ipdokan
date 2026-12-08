@@ -41,8 +41,10 @@ export function ProductCatalogPage() {
   useEffect(() => {
     const requestedCategory = new URLSearchParams(window.location.search).get("category");
     const requestedBrand = new URLSearchParams(window.location.search).get("brand");
+    const requestedQuery = new URLSearchParams(window.location.search).get("q");
     if (requestedCategory) setCategory(requestedCategory);
     if (requestedBrand) setBrand(requestedBrand);
+    if (requestedQuery) setQuery(requestedQuery.slice(0, 80));
     fetch(`${apiUrl}/api/products`, { cache: "no-store" }).then(async (response) => {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load products.");

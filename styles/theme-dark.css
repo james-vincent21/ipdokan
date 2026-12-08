@@ -1318,6 +1318,16 @@ html[data-theme="dark"] .hero-lookup-icon {
 html[data-theme="dark"] .hero-lookup-form input {
     background: rgb(8 12 22 / 70%)
 }
+html[data-theme="dark"] .hero-lookup-products li a {
+    background: rgb(255 255 255 / 3%)
+}
+html[data-theme="dark"] .hero-lookup-products li a:hover,
+html[data-theme="dark"] .hero-lookup-products li a:focus-visible {
+    background: rgb(57 119 255 / 10%)
+}
+html[data-theme="dark"] .hero-lookup-thumb {
+    background: rgb(57 119 255 / 16%)
+}
 html[data-theme="dark"] .hero-lookup-ip {
     background: rgb(57 119 255 / 10%)
 }
