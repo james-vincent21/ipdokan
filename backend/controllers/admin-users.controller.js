@@ -12,6 +12,7 @@ import { Wallet, WalletTransaction } from "../models/wallet.model.js";
 import { Cart, Notification } from "../models/notification.model.js";
 import { disconnectUser } from "../lib/realtime.js";
 import { WalletError, creditWallet, debitWallet, topupCreditCents } from "../lib/wallet.js";
+import { Order } from "../models/order.model.js";
 
 const users = () => mongoose.connection.collection("user");
 const toObjectId = (id) => (mongoose.Types.ObjectId.isValid(id) ? new mongoose.Types.ObjectId(String(id)) : null);
@@ -160,5 +161,77 @@ export async function recentTopups(_req, res, next) {
       userName: byId.get(item.userId)?.name || "", userEmail: byId.get(item.userId)?.email || "",
       createdAt: item.createdAt, completedAt: item.completedAt,
     })) });
+  } catch (error) { next(error); }
+}
+
+// Same invoice id as store.controller.js shows for orders made before invoice ids were saved.
+function invoiceIdOf(order) {
+  if (order.invoiceId) return order.invoiceId;
+  const date = new Date(order.createdAt || Date.now());
+  return `IPD-${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, "0")}${String(date.getUTCDate()).padStart(2, "0")}-${String(order._id).toUpperCase()}`;
+}
+
+// One customer's profile for the admin: account details, wallet, every order, and a purchase summary.
+//   A "purchase" is one paid checkout (items bought together share a checkoutId), so a customer who
+//   checked out twice is a repeat customer even if both times were the same product.
+//   totalBdt adds USD orders at the wallet rate (WALLET_BDT_PER_USD) so the admin sees one taka figure.
+export async function userProfile(req, res, next) {
+  try {
+    const _id = toObjectId(String(req.params.id || "").trim());
+    const user = _id ? await users().findOne({ _id }, { projection: { name: 1, email: 1, image: 1, phone: 1, emailVerified: 1, banned: 1, banReason: 1, createdAt: 1 } }) : null;
+    if (!user) return res.status(404).json({ error: "No user has this id." });
+    const userId = String(user._id);
+    const [orders, wallet, adminEntry] = await Promise.all([
+      Order.find({ userId }).sort({ createdAt: -1 }).lean(),
+      Wallet.findOne({ userId }, { balanceCents: 1 }).lean(),
+      AdminEmail.findOne({ email: String(user.email || "").toLowerCase() }, { _id: 1 }).lean(),
+    ]);
+    const rate = config.wallet.bdtPerUsd;
+    const paid = orders.filter((order) => order.status === "paid");
+    const totals = {};
+    for (const order of paid) totals[order.currency] = (totals[order.currency] || 0) + (order.amount || 0);
+    const totalBdt = paid.reduce((sum, order) => sum + (order.currency === "USD" ? (order.amount || 0) * rate : (order.amount || 0)), 0);
+    const checkouts = new Set(paid.map((order) => order.checkoutId || String(order._id)));
+    const byProduct = new Map();
+    for (const order of paid) {
+      const key = String(order.productId);
+      const item = byProduct.get(key) || { productId: key, productName: order.productName, times: 0, quantity: 0, totalBdt: 0, lastAt: null };
+      item.times += 1;
+      item.quantity += order.quantity || 1;
+      item.totalBdt += order.currency === "USD" ? (order.amount || 0) * rate : (order.amount || 0);
+      const at = order.paidAt || order.createdAt;
+      if (!item.lastAt || new Date(at) > new Date(item.lastAt)) item.lastAt = at;
+      byProduct.set(key, item);
+    }
+    const paidDates = paid.map((order) => new Date(order.paidAt || order.createdAt)).sort((a, b) => a - b);
+    const count = (status) => orders.filter((order) => order.status === status).length;
+    res.json({
+      user: {
+        id: userId, name: user.name || "", email: user.email || "", image: user.image || "", phone: user.phone || "",
+        emailVerified: Boolean(user.emailVerified), banned: Boolean(user.banned), banReason: user.banReason || "", createdAt: user.createdAt || null,
+        isAdmin: Boolean(adminEntry) || config.adminEmails.includes(String(user.email || "").toLowerCase()),
+        walletBalanceUsd: (wallet?.balanceCents || 0) / 100,
+      },
+      summary: {
+        purchases: checkouts.size,
+        paidOrders: paid.length,
+        repeatCustomer: checkouts.size >= 2,
+        totals,
+        totalBdt: Math.round(totalBdt * 100) / 100,
+        bdtPerUsd: rate,
+        firstPurchaseAt: paidDates[0] || null,
+        lastPurchaseAt: paidDates[paidDates.length - 1] || null,
+        pending: count("pending") + count("processing"),
+        cancelled: count("cancelled"),
+        onHold: orders.filter((order) => order.onHold).length,
+        products: [...byProduct.values()].sort((a, b) => b.times - a.times || b.totalBdt - a.totalBdt).map((item) => ({ ...item, totalBdt: Math.round(item.totalBdt * 100) / 100 })),
+      },
+      orders: orders.map((order) => ({
+        id: String(order._id), invoiceId: invoiceIdOf(order), productName: order.productName, variantName: order.variantName || "",
+        quantity: order.quantity || 1, amount: order.amount, currency: order.currency, status: order.status, onHold: Boolean(order.onHold),
+        paymentMethod: order.paymentMethod || "", couponCode: order.couponCode || "", discount: order.discount || 0,
+        createdAt: order.createdAt, paidAt: order.paidAt || null, renewal: Boolean(order.renewOf),
+      })),
+    });
   } catch (error) { next(error); }
 }

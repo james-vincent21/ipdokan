@@ -4,7 +4,7 @@ import { requireAdmin, requirePermission as can } from "../middleware/admin.midd
 import { addAdminEmail, addCodes, addProduct, adminOrders, adminOverview, adminProducts, adminReviews, adminUsers, cancelOrder, confirmOrderPayment, deleteOrder, deleteProduct, deleteProductReview, editProduct, holdOrder, listAdminEmails, productActivity, removeAdminEmail, replyToProductReview, setProductStock, updateAdminPermissions } from "../controllers/store.controller.js";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, imageTooLarge, uploadBlogImage, uploadProductImage } from "../controllers/upload.controller.js";
 import { adminGetSiteStatus, setDevMode } from "../controllers/site-status.controller.js";
-import { banUser, creditUserWallet, debitUserWallet, deleteUser, lookupUser, recentTopups, searchUsers, unbanUser } from "../controllers/admin-users.controller.js";
+import { banUser, creditUserWallet, debitUserWallet, deleteUser, lookupUser, recentTopups, searchUsers, unbanUser, userProfile } from "../controllers/admin-users.controller.js";
 import { adminActivity } from "../controllers/activity.controller.js";
 import { couponOrders, createCoupon, deleteCoupon, listCoupons, updateCoupon } from "../controllers/coupon.controller.js";
 import { adminChangeProxyCredentials, adminChangeProxyProtocol, importSupplierProducts, retrySupplierDelivery, setSupplierDelivery, supplierPlans, supplierPrice, supplierStatus } from "../controllers/supplier.controller.js";
@@ -38,6 +38,7 @@ router.get("/users", can("users"), adminUsers);
 // Customer search is used by wallet credit (Users) and by coupons limited to chosen customers.
 router.get("/users/search", can("users", "coupons"), searchUsers);
 router.get("/users/:id/lookup", can("users"), lookupUser);
+router.get("/users/:id/profile", can("users"), userProfile);
 router.post("/users/:id/wallet-credit", can("users"), creditUserWallet);
 router.post("/users/:id/wallet-debit", can("users"), debitUserWallet);
 router.post("/users/:id/ban", can("users"), banUser);

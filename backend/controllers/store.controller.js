@@ -1067,14 +1067,17 @@ export async function adminUsers(_req, res, next) {
     const byUser = new Map();
     for (const order of orders) {
       const id = String(order.userId);
-      const record = byUser.get(id) || { purchases: [], paidTotals: {} };
+      const record = byUser.get(id) || { purchases: [], paidTotals: {}, checkouts: new Set() };
       record.purchases.push({ id: String(order._id), invoiceId: getInvoiceId(order), productName: order.productName, variantName: order.variantName || "", quantity: order.quantity || 1, amount: order.amount, currency: order.currency, status: order.status, createdAt: order.createdAt, paidAt: order.paidAt || null });
-      if (order.status === "paid") record.paidTotals[order.currency] = (record.paidTotals[order.currency] || 0) + order.amount;
+      if (order.status === "paid") {
+        record.paidTotals[order.currency] = (record.paidTotals[order.currency] || 0) + order.amount;
+        record.checkouts.add(order.checkoutId || String(order._id)); // items bought together count as one purchase
+      }
       byUser.set(id, record);
     }
     res.json({ users: users.map((user) => {
-      const record = byUser.get(String(user._id)) || { purchases: [], paidTotals: {} };
-      return { id: user._id, name: user.name, email: user.email, image: user.image, phone: user.phone || "", emailVerified: Boolean(user.emailVerified), createdAt: user.createdAt, banned: Boolean(user.banned), banReason: user.banReason || "", bannedAt: user.bannedAt || null, isAdmin: adminSet.has(String(user.email || "").toLowerCase()), orderCount: record.purchases.length, paidTotals: record.paidTotals, purchases: record.purchases };
+      const record = byUser.get(String(user._id)) || { purchases: [], paidTotals: {}, checkouts: new Set() };
+      return { id: user._id, name: user.name, email: user.email, image: user.image, phone: user.phone || "", emailVerified: Boolean(user.emailVerified), createdAt: user.createdAt, banned: Boolean(user.banned), banReason: user.banReason || "", bannedAt: user.bannedAt || null, isAdmin: adminSet.has(String(user.email || "").toLowerCase()), orderCount: record.purchases.length, paidPurchases: record.checkouts.size, repeatCustomer: record.checkouts.size >= 2, paidTotals: record.paidTotals, purchases: record.purchases };
     }) });
   } catch (error) { next(error); }
 }
