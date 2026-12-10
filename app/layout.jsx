@@ -18,7 +18,13 @@ export const metadata = {
   applicationName: SITE_NAME,
   openGraph: { type: "website", siteName: SITE_NAME, title: "IP DOKAN | Proxy & Server Solutions", description: SITE_DESCRIPTION, images: [{ url: "/icon.png", width: 512, height: 512, alt: SITE_NAME }] },
   twitter: { card: "summary", title: "IP DOKAN | Proxy & Server Solutions", description: SITE_DESCRIPTION, images: ["/icon.png"] },
+  // Google Search Console ownership check.
+  verification: { google: "qe5hHxTKkAHOP_RoW4H_xK-hVJqIrh3Hq8tppfvYPFU" },
 };
+
+// Google Tag Manager container (it loads GA4).
+const GTM_ID = "GTM-N962ML9P";
+const GTM_SCRIPT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`;
 
 // Tells Google the site's name and logo (shown next to the site in search results).
 const STRUCTURED_DATA = [
@@ -30,6 +36,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="bn" data-theme={DEFAULT_THEME} suppressHydrationWarning>
       <head>
+        {/* Google Tag Manager. */}
+        <script dangerouslySetInnerHTML={{ __html: GTM_SCRIPT }} />
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
         {/* Applies the visitor's saved theme before the first paint, so the page never flashes the wrong theme. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* The logo is the first thing on the loading screen and in the header: fetch it first. */}
@@ -38,7 +47,9 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_HEAD_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c") }} />
       </head>
-      <body><SitePreloader /><DevModeBanner />{children}<CardTilt /><Toaster /><ActivityTracker /></body>
+      <body>
+        <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} /></noscript>
+        <SitePreloader /><DevModeBanner />{children}<CardTilt /><Toaster /><ActivityTracker /></body>
     </html>
   );
 }
