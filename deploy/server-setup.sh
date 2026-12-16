@@ -11,6 +11,10 @@ mkdir -p "$MAINTENANCE_DIR"
 cp "$APP_DIR/deploy/maintenance.html" "$MAINTENANCE_DIR/index.html"
 trap 'rm -f "$MAINTENANCE_DIR/on"; echo "Maintenance page off"' EXIT
 
+# Credit notice for visitors from webdesignerbd.cloud (served by nginx, see deploy/nginx.conf).
+mkdir -p /var/www/ipdokan-notice
+cp "$APP_DIR/deploy/credit-notice.html" /var/www/ipdokan-notice/index.html
+
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
   apt-get update
   apt-get install -y curl ca-certificates
