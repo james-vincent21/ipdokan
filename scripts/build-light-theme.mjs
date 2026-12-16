@@ -156,8 +156,6 @@ ${SCOPE} .hero .hero-tags a { border-color: rgb(74 150 255 / 38%); background: r
 ${SCOPE} .hero .benefit-card, ${SCOPE} .hero .benefit-card:hover { border-color: rgb(77 137 230 / 32%); background: rgb(4 19 48 / 86%); }
 ${SCOPE} .hero .benefit-card h2 { color: #f4f8ff; }
 ${SCOPE} .hero .benefit-card p { color: #c2d2ec; }
-/* The logo has white lettering: show it dark, keep its blue. */
-${SCOPE} .brand-logo, ${SCOPE} .footer-logo img, ${SCOPE} .pl-logo { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
 /* Icon inside the selected (blue) proxy type card stays white. */
 ${SCOPE} .proxy-type-card.is-selected .proxy-type-icon { color: #fff; }
 /* Cards are white with a soft shadow instead of the glow they have on dark. */

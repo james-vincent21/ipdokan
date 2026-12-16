@@ -14,6 +14,7 @@ import { AuthCard } from "@/components/sections/auth-card";
 import { cartCount, onCartChange, readCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
 import "@/styles/site-nav.css";
+import BrandLogo from "@/components/ui/brand-logo";
 
 // The signed-in user's photo (from their Google account), or their first letter when there is none
 // or it fails to load. Google photos are loaded without a referrer, which Google requires.
@@ -339,7 +340,7 @@ export function SiteHeader() {
       <div className="sn-bar">
         <svg className="sn-progress" aria-hidden="true" focusable="false"><rect ref={progressRef} pathLength="100" /></svg>
         <Link className="sn-brand" href="/" aria-label="IP DOKAN home">
-          <img className="sn-logo" src="/ip-dokan-logo.svg" alt="IP DOKAN" />
+          <BrandLogo className="sn-logo" />
         </Link>
         <span className="sn-divider sn-divider-brand" aria-hidden="true" />
         <nav id="primary-navigation" ref={navRef} onClickCapture={rememberNavStart} className={`sn-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">

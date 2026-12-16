@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { categoryHref } from "@/lib/proxy-links";
 import { SOCIAL_LINKS } from "@/lib/site";
+import BrandLogo from "@/components/ui/brand-logo";
 
 // Same destinations as the header nav (proxy categories open the proxy store).
 const categories = ["Discount Proxy Panel", "Monthly ISP Proxy", "Dedicated Servers", "Private Proxy", "Residential Static Proxy", "VPS"].map((label) => [label, categoryHref(label)]);
@@ -20,7 +21,7 @@ export function SiteFooter() {
     <footer className="site-footer" id="footer">
       <div className="footer-main">
         <div className="footer-brand-column">
-          <Link className="footer-logo" href="/" aria-label="IP Dokan home"><img src="/ip-dokan-logo.svg" alt="IP DOKAN" /></Link>
+          <Link className="footer-logo" href="/" aria-label="IP Dokan home"><BrandLogo /></Link>
           <p>Trusted by thousands, delivering premium IP and proxy solutions with speed, security, and reliability.</p>
           <h2>Follow Us</h2>
           <div className="footer-social-links">

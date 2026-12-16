@@ -23,6 +23,7 @@ import { AdminTopups, PAYMENT_METHOD_LABEL } from "./admin-topups";
 import { OrderFilterBar, buildRevenueChart, defaultOrderFilter, filterOrders, isFilterActive, summarizeOrders, variantOptions } from "./admin-order-filter";
 import { useErrorToast } from "@/lib/toast";
 import { Pagination, paginate } from "./admin-pagination";
+import BrandLogo from "@/components/ui/brand-logo";
 
 const CHANNEL_LABEL = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket", upay: "Upay" };
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -416,7 +417,7 @@ export function AdminDashboard() {
 
   return <main className={`admin-page admin-app${sidebarOpen ? " is-menu-open" : ""}`}>
     <aside className="ap-sidebar" id="admin-sidebar" aria-label="Admin navigation">
-      <Link className="ap-brand" href="/" title="Back to the site"><img src="/ip-dokan-logo.svg" alt="IP DOKAN" /><small>Control room</small></Link>
+      <Link className="ap-brand" href="/" title="Back to the site"><BrandLogo /><small>Control room</small></Link>
       <nav className="ap-nav" aria-label="Admin sections">
         {visibleTabs.map((item) => <button key={item} type="button" className={tab === item ? "is-active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => openTab(item)}><Icon name={TAB_ICON[item]} /><span>{item}</span></button>)}
       </nav>

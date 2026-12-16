@@ -2353,3 +2353,6 @@ html[data-theme="light"] .footer-protected-badge { border-color: #dce2ec; backgr
 .profile-kind-buy { display: inline-flex; width: auto; padding: 9px 18px; text-decoration: none; }
 .profile-kind-link { color: #6fa0ff; font-size: 13px; font-weight: 600; text-decoration: none; }
 .profile-kind-link:hover { text-decoration: underline; }
+
+/* Brand logo: <BrandLogo> renders both colourways; show the one for the theme. */
+html[data-theme="dark"] .logo-on-light, html:not([data-theme="dark"]) .logo-on-dark { display: none !important; }

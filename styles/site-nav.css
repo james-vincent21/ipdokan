@@ -79,7 +79,6 @@
 :root .sn.site-header .sn-brand { position: relative; display: block; width: 196px; height: 50px; flex: 0 0 196px; }
 :root .sn.site-header .sn-logo { position: absolute; top: 50%; left: -6px; display: block; width: 208px; height: auto; max-width: none; transform: translateY(-50%); transform-origin: left center; transition: transform .25s cubic-bezier(.34, 1.4, .5, 1); }
 :root .sn.site-header .sn-brand:hover .sn-logo, :root .sn.site-header .sn-brand:focus-visible .sn-logo { transform: translateY(-50%) scale(1.06); }
-:root[data-theme="light"] .sn.site-header .sn-logo { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
 
 :root .sn.site-header .sn-divider { width: 1px; height: 34px; flex: 0 0 1px; background: var(--sn-line); }
 

@@ -5,6 +5,7 @@
 // content is there; images further down keep loading behind it). PRELOADER_HEAD_SCRIPT
 // adds "pl-skip" when it was already shown in this session, so it never flashes.
 import Script from "next/script";
+import BrandLogo from "@/components/ui/brand-logo";
 
 const SEEN_KEY = "ipdokan-preloaded";
 const MIN_MS = 1500;
@@ -28,7 +29,7 @@ export function SitePreloader() {
   return <>
     <div id="site-preloader" aria-hidden="true">
       <div className="pl-inner">
-        <span className="pl-logo-wrap"><img className="pl-logo" src="/ip-dokan-logo.svg" alt="" /></span>
+        <span className="pl-logo-wrap"><BrandLogo className="pl-logo" alt="" /></span>
         <svg className="pl-scene" viewBox="0 0 640 210" role="presentation">
           {/* Links with moving data packets. The packets use CSS animation (keyframes follow points on
               these curves) because SVG's own animations only start after the page has loaded.

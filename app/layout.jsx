@@ -39,6 +39,7 @@ export default function RootLayout({ children }) {
       <head>
         {/* The logo is the first thing on the loading screen and in the header: fetch it first. */}
         <link rel="preload" as="image" href="/ip-dokan-logo.svg" fetchPriority="high" />
+        <link rel="preload" as="image" href="/ip-dokan-logo-dark.svg" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c") }} />
       </head>
       <body>

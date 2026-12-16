@@ -3520,8 +3520,6 @@ html[data-theme="light"] .hero .hero-tags a { border-color: rgb(74 150 255 / 38%
 html[data-theme="light"] .hero .benefit-card, html[data-theme="light"] .hero .benefit-card:hover { border-color: rgb(77 137 230 / 32%); background: rgb(4 19 48 / 86%); }
 html[data-theme="light"] .hero .benefit-card h2 { color: #f4f8ff; }
 html[data-theme="light"] .hero .benefit-card p { color: #c2d2ec; }
-/* The logo has white lettering: show it dark, keep its blue. */
-html[data-theme="light"] .brand-logo, html[data-theme="light"] .footer-logo img, html[data-theme="light"] .pl-logo { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
 /* Icon inside the selected (blue) proxy type card stays white. */
 html[data-theme="light"] .proxy-type-card.is-selected .proxy-type-icon { color: #fff; }
 /* Cards are white with a soft shadow instead of the glow they have on dark. */
