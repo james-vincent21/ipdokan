@@ -11,6 +11,16 @@ const blogSchema = new mongoose.Schema({
   published: { type: Boolean, default: true },
   publishedAt: { type: Date, default: null },
   authorEmail: { type: String, default: "", lowercase: true, trim: true },
+  // Search-engine fields (Admin → Blogs → SEO). Empty: the title / summary are used.
+  seoTitle: { type: String, default: "", trim: true, maxlength: 120 },
+  metaDescription: { type: String, default: "", trim: true, maxlength: 320 },
+  focusKeyword: { type: String, default: "", trim: true, maxlength: 120 },
+  canonical: { type: String, default: "", trim: true, maxlength: 300 },
+  coverAlt: { type: String, default: "", trim: true, maxlength: 200 },
+  authorName: { type: String, default: "", trim: true, maxlength: 80 },
+  // "Ready to buy?" box under the post: a page on this site, e.g. /isp-proxy.
+  relatedPath: { type: String, default: "", trim: true, maxlength: 300 },
+  relatedLabel: { type: String, default: "", trim: true, maxlength: 120 },
   updatedBy: { type: String, default: "", lowercase: true, trim: true },
 }, { timestamps: true });
 

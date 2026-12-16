@@ -5,7 +5,8 @@ import { useErrorToast } from "@/lib/toast";
 import { BlogContent } from "./blog-content";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-const emptyPost = { title: "", slug: "", excerpt: "", coverImage: "", content: "", published: true };
+const SEO_KEYS = ["seoTitle", "metaDescription", "focusKeyword", "canonical", "coverAlt", "authorName", "relatedPath", "relatedLabel"];
+const emptyPost = { title: "", slug: "", excerpt: "", coverImage: "", content: "", published: true, ...Object.fromEntries(SEO_KEYS.map((key) => [key, ""])) };
 
 // Admin: write blog posts with a cover image and images between paragraphs.
 export function AdminBlogs({ api }) {
@@ -94,7 +95,7 @@ export function AdminBlogs({ api }) {
 
   function edit(post) {
     setEditingId(post.id); setNotice(""); setPreview(false);
-    setForm({ title: post.title, slug: post.slug, excerpt: post.excerpt || "", coverImage: post.coverImage || "", content: post.content, published: post.published });
+    setForm({ title: post.title, slug: post.slug, excerpt: post.excerpt || "", coverImage: post.coverImage || "", content: post.content, published: post.published, ...Object.fromEntries(SEO_KEYS.map((key) => [key, post[key] || ""])) });
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -146,6 +147,17 @@ export function AdminBlogs({ api }) {
             ? <div className="admin-blog-preview">{form.title && <h1 className="blog-post-title">{form.title}</h1>}<BlogContent content={form.content} />{!form.content.trim() && <p className="admin-empty">Nothing written yet.</p>}</div>
             : <textarea ref={contentRef} required rows={18} maxLength={100000} value={form.content} onChange={set("content")} placeholder={"Write the first paragraph here.\n\nLeave an empty line, then write the next paragraph.\n\n## A heading\n\nMore text…"} />}
         </div>
+        <details className="admin-blog-seo" open={Boolean(form.seoTitle || form.metaDescription || form.focusKeyword)}>
+          <summary>SEO for this post <span className="admin-help-text">Title and description on Google, author, image alt and the “Ready to buy?” link. Empty fields use the post title and summary.</span></summary>
+          <label>Focus keyword<input maxLength={120} value={form.focusKeyword} onChange={set("focusKeyword")} placeholder="proxy setup guide" /></label>
+          <label>SEO title <span className="admin-help-text">{(form.seoTitle || `${form.title} | IP DOKAN Blog`).length} characters (aim for 50–60). Empty: “{form.title || "Post title"} | IP DOKAN Blog”.</span><input maxLength={120} value={form.seoTitle} onChange={set("seoTitle")} /></label>
+          <label>Meta description <span className="admin-help-text">{form.metaDescription.length} characters (aim for 120–155). Empty: the short summary.</span><textarea rows={2} maxLength={320} value={form.metaDescription} onChange={set("metaDescription")} /></label>
+          <label>Author name <span className="admin-help-text">Shown under the title (“By …”) and in the Article schema.</span><input maxLength={80} value={form.authorName} onChange={set("authorName")} /></label>
+          <label>Cover image alt text<input maxLength={200} value={form.coverAlt} onChange={set("coverAlt")} placeholder={form.title} /></label>
+          <label>Related page link <span className="admin-help-text">“Ready to buy?” box under the post, e.g. /isp-proxy or /product/9proxy-ip.</span><input maxLength={300} value={form.relatedPath} onChange={set("relatedPath")} placeholder="/isp-proxy" /></label>
+          <label>Related page label<input maxLength={120} value={form.relatedLabel} onChange={set("relatedLabel")} placeholder="ISP proxy plans" /></label>
+          <label>Canonical URL <span className="admin-help-text">Leave empty unless another page should rank instead.</span><input maxLength={300} value={form.canonical} onChange={set("canonical")} placeholder="/blog/your-link" /></label>
+        </details>
         <label className="admin-checkbox"><input type="checkbox" checked={form.published} onChange={set("published")} />Published (visible on the blog)</label>
         <div className="admin-form-actions"><button className="auth-submit" type="submit" disabled={busy || Boolean(uploading)}>{busy ? "Saving…" : editingId ? "Save post" : form.published ? "Publish post" : "Save draft"}</button>{editingId && <button type="button" className="admin-secondary" onClick={() => { setEditingId(""); setForm(emptyPost); setPreview(false); }}>Cancel</button>}</div>
       </form>

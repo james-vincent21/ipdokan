@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categoryHref } from "@/lib/proxy-links";
+import { SOCIAL_LINKS } from "@/lib/site";
 
 // Same destinations as the header nav (proxy categories open the proxy store).
 const categories = ["Discount Proxy Panel", "Monthly ISP Proxy", "Dedicated Servers", "Private Proxy", "Residential Static Proxy", "VPS"].map((label) => [label, categoryHref(label)]);
@@ -8,31 +9,30 @@ const usefulLinks = [
   ["Home", "/"],
   ["Shop", "/catalog"],
   ["Blog", "/blog"],
-  ["About Us", "/#about"],
-  ["Contact Us", "/#support"],
-  ["Support", "/#support"],
+  ["About Us", "/about"],
+  ["Contact Us", "/contact"],
 ];
 
-const legalLinks = ["Return and Refund Policy", "Privacy Policy", "Terms and Conditions", "Terms of Service", "About Us"];
+const legalLinks = [["Return and Refund Policy", "/refund-policy"], ["Privacy Policy", "/privacy-policy"], ["Terms and Conditions", "/terms"], ["About Us", "/about"]];
 
 export function SiteFooter() {
   return (
     <footer className="site-footer" id="footer">
       <div className="footer-main">
         <div className="footer-brand-column">
-          <Link className="footer-logo" href="/" aria-label="IP Dokan home"><img src="/ip-dokan-logo.svg" alt="IP Dokan" /></Link>
+          <Link className="footer-logo" href="/" aria-label="IP Dokan home"><img src="/ip-dokan-logo.svg" alt="IP DOKAN" /></Link>
           <p>Trusted by thousands, delivering premium IP and proxy solutions with speed, security, and reliability.</p>
           <h2>Follow Us</h2>
           <div className="footer-social-links">
             <a className="footer-social-telegram" href="https://t.me/IpDokan" target="_blank" rel="noreferrer" aria-label="Follow IP Dokan on Telegram">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 4.2 18.4 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.3L5.8 13.5.9 12c-1.1-.3-1.1-1 .2-1.5L20.2 3c.9-.3 1.7.2 1.4 1.2Z" /></svg>
             </a>
-            <a className="footer-social-facebook" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="IP Dokan on Facebook">
+            {SOCIAL_LINKS.facebook && <a className="footer-social-facebook" href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" aria-label="IP Dokan on Facebook">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8h3.2Z" /></svg>
-            </a>
-            <a className="footer-social-instagram" href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="IP Dokan on Instagram">
+            </a>}
+            {SOCIAL_LINKS.instagram && <a className="footer-social-instagram" href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" aria-label="IP Dokan on Instagram">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/><circle cx="17.7" cy="6.8" r="1.1" fill="currentColor"/></svg>
-            </a>
+            </a>}
           </div>
         </div>
         <nav className="footer-column" aria-label="Product categories">
@@ -46,7 +46,7 @@ export function SiteFooter() {
         </nav>
         <nav className="footer-column" aria-label="Policies">
           <h2>Terms and<br />Conditions</h2>
-          {legalLinks.map((label) => <a href="#footer" key={label}>{label}</a>)}
+          {legalLinks.map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}
         </nav>
         <div className="footer-column footer-contact">
           <h2>Contact Us</h2>

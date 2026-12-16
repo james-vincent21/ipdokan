@@ -1,0 +1,71 @@
+/* Admin → SEO (components/sections/admin-seo.jsx). Uses the admin panel colours (styles/admin-panel.css). */
+:root .admin-app .seo-admin { display: grid; gap: 18px; }
+:root .admin-app .seo-admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+:root .admin-app .seo-admin-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--ap-line); border-radius: 14px; background: var(--ap-soft); }
+:root .admin-app .seo-admin-tabs button { border: 0; border-radius: 10px; background: transparent; padding: 9px 14px; color: var(--ap-muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+:root .admin-app .seo-admin-tabs button small { margin-left: 4px; opacity: .7; }
+:root .admin-app .seo-admin-tabs button.is-active { background: var(--ap-card); color: var(--ap-text); box-shadow: var(--ap-shadow); }
+:root .admin-app .seo-admin-search { width: min(100%, 320px); border: 1px solid var(--ap-line); border-radius: 12px; background: var(--ap-card); padding: 10px 13px; color: var(--ap-text); font: inherit; font-size: 13px; }
+:root .admin-app .seo-admin-table td { vertical-align: middle; }
+:root .admin-app .seo-admin-table td strong { margin-right: 6px; color: var(--ap-text); }
+:root .admin-app .seo-admin-table .user-status { margin-right: 4px; }
+:root .admin-app .seo-admin-table tr.is-selected td { background: color-mix(in srgb, var(--ap-blue) 8%, transparent); }
+:root .admin-app .seo-admin-path { display: block; margin-top: 3px; color: var(--ap-muted); font-size: 12px; }
+:root .admin-app .seo-admin-missing { color: var(--ap-muted); }
+:root .admin-app .seo-admin-count, :root .admin-app .seo-admin-score { display: inline-block; min-width: 34px; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; text-align: center; }
+:root .admin-app .seo-admin-count.is-good, :root .admin-app .seo-admin-score.is-good { background: rgb(34 197 94 / 14%); color: #16a34a; }
+:root .admin-app .seo-admin-count.is-warn, :root .admin-app .seo-admin-score.is-warn { background: rgb(245 158 11 / 16%); color: #d97706; }
+:root .admin-app .seo-admin-count.is-bad, :root .admin-app .seo-admin-score.is-bad { background: rgb(239 68 68 / 14%); color: #dc2626; }
+:root .admin-app .seo-admin-foot { margin-top: 12px; }
+
+:root .admin-app .seo-admin-editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+:root .admin-app .seo-admin-editor-head h2 { margin: 2px 0 4px; }
+:root .admin-app .seo-admin-editor-head a { color: var(--ap-blue); font-size: 13px; word-break: break-all; }
+:root .admin-app .seo-admin-kicker { color: var(--ap-muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+:root .admin-app .seo-admin-editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+:root .admin-app .seo-admin-form { display: grid; gap: 16px; }
+:root .admin-app .seo-admin-form fieldset { display: grid; gap: 14px; margin: 0; border: 1px solid var(--ap-line); border-radius: 16px; padding: 16px 18px 18px; }
+:root .admin-app .seo-admin-form legend { padding: 0 6px; color: var(--ap-text); font-size: 14px; font-weight: 800; }
+:root .admin-app .seo-admin-form label { display: grid; gap: 6px; color: var(--ap-text); font-size: 13px; font-weight: 700; }
+:root .admin-app .seo-admin-form .admin-help-text { color: var(--ap-muted); font-size: 12px; font-weight: 500; line-height: 1.45; }
+:root .admin-app .seo-admin-form input:not([type="checkbox"]), :root .admin-app .seo-admin-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--ap-line); border-radius: 11px; background: var(--ap-card); padding: 10px 12px; color: var(--ap-text); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.5; }
+:root .admin-app .seo-admin-form input:focus, :root .admin-app .seo-admin-form textarea:focus { border-color: var(--ap-blue); outline: 2px solid color-mix(in srgb, var(--ap-blue) 25%, transparent); outline-offset: 0; }
+:root .admin-app .seo-admin-form textarea { resize: vertical; }
+:root .admin-app .seo-admin-content, :root .admin-app .seo-admin-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: 13px !important; }
+:root .admin-app .seo-admin-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+:root .admin-app .seo-admin-inline { display: flex; align-items: center; gap: 8px; }
+:root .admin-app .seo-admin-prefix { color: var(--ap-muted); font-size: 13px; white-space: nowrap; }
+:root .admin-app .seo-admin-check { display: flex !important; align-items: center; gap: 8px; font-weight: 600 !important; }
+:root .admin-app .seo-admin-faq { display: grid; gap: 8px; border-left: 3px solid var(--ap-blue); padding-left: 12px; }
+:root .admin-app .seo-admin-faq-actions { display: flex; gap: 6px; }
+:root .admin-app .seo-admin-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px solid var(--ap-line); background: var(--ap-card); padding: 12px 0 4px; }
+
+:root .admin-app .seo-admin-side { position: sticky; top: 86px; display: grid; gap: 14px; }
+:root .admin-app .seo-admin-preview { border: 1px solid var(--ap-line); border-radius: 16px; background: #fff; padding: 16px; font-family: arial, sans-serif; }
+:root .admin-app .seo-admin-preview small { display: block; overflow: hidden; color: #4d5156; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+:root .admin-app .seo-admin-preview strong { display: -webkit-box; overflow: hidden; margin: 4px 0; color: #1a0dab; font-size: 19px; font-weight: 400; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+:root .admin-app .seo-admin-preview p { display: -webkit-box; overflow: hidden; margin: 0; color: #4d5156; font-size: 13.5px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+:root .admin-app .seo-admin-checks { border: 1px solid var(--ap-line); border-radius: 16px; padding: 14px 16px; }
+:root .admin-app .seo-admin-checks h3 { margin: 0 0 8px; font-size: 14px; }
+:root .admin-app .seo-admin-checks ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+:root .admin-app .seo-admin-checks li { display: flex; gap: 8px; color: var(--ap-text); }
+:root .admin-app .seo-admin-checks li span { display: grid; flex: none; width: 18px; height: 18px; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 900; }
+:root .admin-app .seo-admin-checks li.is-good span { background: rgb(34 197 94 / 16%); color: #16a34a; }
+:root .admin-app .seo-admin-checks li.is-warn span { background: rgb(245 158 11 / 18%); color: #d97706; }
+
+@media (max-width: 1100px) {
+  :root .admin-app .seo-admin-editor-grid { grid-template-columns: 1fr; }
+  :root .admin-app .seo-admin-side { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  :root .admin-app .seo-admin-form fieldset { padding: 12px; }
+  :root .admin-app .seo-admin-inline { flex-wrap: wrap; }
+  :root .admin-app .seo-admin-search { width: 100%; }
+}
+
+/* Admin → Blogs: SEO fields of a post. */
+.admin-blog-seo { display: grid; gap: 12px; border: 1px solid var(--ap-line, rgb(255 255 255 / 12%)); border-radius: 14px; padding: 12px 14px; }
+.admin-blog-seo[open] { padding-bottom: 16px; }
+.admin-blog-seo summary { cursor: pointer; font-weight: 700; }
+.admin-blog-seo summary .admin-help-text { display: block; margin-top: 4px; font-weight: 500; }
+.admin-blog-seo label { margin-top: 10px; }

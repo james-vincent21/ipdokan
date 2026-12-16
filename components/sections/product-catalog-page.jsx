@@ -28,13 +28,17 @@ function formatCatalogPrice(amount, currency) {
   catch { return `${currency} ${Number(amount).toFixed(2)}`; }
 }
 
-export function ProductCatalogPage() {
+const toCatalogProduct = (product) => ({ ...product, displayPrice: product.variants?.length ? null : `${product.currency} ${product.price}`, mark: product.codeNumber, style: "vless", categories: [product.category] });
+
+// initialProducts: the list rendered on the server (so the HTML has every product and link).
+// heading: { h1, intro } for the unfiltered page; children: the page text shown instead of the built-in FAQ.
+export function ProductCatalogPage({ initialProducts = null, heading = null, children = null }) {
   const [category, setCategory] = useState("All");
   const [brand, setBrand] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("Popular");
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => (initialProducts || []).map(toCatalogProduct));
+  const [loading, setLoading] = useState(!initialProducts);
   const [loadError, setLoadError] = useState("");
   useErrorToast(loadError);
   const [currency] = useCurrencyPreference();
@@ -45,13 +49,14 @@ export function ProductCatalogPage() {
     if (requestedCategory) setCategory(requestedCategory);
     if (requestedBrand) setBrand(requestedBrand);
     if (requestedQuery) setQuery(requestedQuery.slice(0, 80));
+    if (initialProducts) return;
     fetch(`${apiUrl}/api/products`, { cache: "no-store" }).then(async (response) => {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load products.");
-      setProducts((result.products || []).map((product) => ({ ...product, displayPrice: product.variants?.length ? null : `${product.currency} ${product.price}`, mark: product.codeNumber, style: "vless", categories: [product.category] })));
+      setProducts((result.products || []).map(toCatalogProduct));
       setLoadError("");
     }).catch(() => setLoadError("Could not load products. Please check your connection and try again.")).finally(() => setLoading(false));
-  }, []);
+  }, [initialProducts]);
   const categoryOptions = useMemo(() => ["All", ...new Set([...(category !== "All" ? [category] : []), ...products.map((product) => product.category || product.categories?.[0]).filter(Boolean)])], [category, products]);
   const shownProducts = useMemo(() => {
     const normalizedBrand = brand.trim().toLowerCase();
@@ -72,7 +77,7 @@ export function ProductCatalogPage() {
 
   return (
     <main className="catalog-page">
-      <header className="catalog-page-heading"><h1>{brand || (category !== "All" ? category : "Catalog")}</h1><p>{brand ? `All products from ${brand}` : category !== "All" ? `Products in ${category}` : "All available products in one place"}</p></header>
+      <header className="catalog-page-heading"><h1>{brand || (category !== "All" ? category : heading?.h1 || "All Proxy Plans")}</h1><p>{brand ? `All products from ${brand}` : category !== "All" ? `Products in ${category}` : heading?.intro || "All available products in one place"}</p></header>
       <section className="catalog-browser" aria-label="Browse products">
         <div className="catalog-toolbar">
           <div className="catalog-tabs" role="group" aria-label="Filter by category">
@@ -129,10 +134,10 @@ export function ProductCatalogPage() {
           {!loading && !loadError && !shownProducts.length && <p className="catalog-empty">No products are available in this category yet.</p>}
         </div>
       </section>
-      <section className="catalog-faq" aria-labelledby="catalog-faq-title">
+      {children || <section className="catalog-faq" aria-labelledby="catalog-faq-title">
         <p className="catalog-faq-kicker">PRODUCT HELP</p><h2 id="catalog-faq-title">Frequently asked questions</h2><p className="catalog-faq-intro">A few things to know when choosing a product.</p>
         <div className="catalog-faq-list">{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
-      </section>
+      </section>}
     </main>
   );
 }

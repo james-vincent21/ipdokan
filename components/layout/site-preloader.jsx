@@ -4,6 +4,8 @@
 // drives the percentage and adds "pl-done" to <html> once the page is ready (DOMContentLoaded: the
 // content is there; images further down keep loading behind it). PRELOADER_HEAD_SCRIPT
 // adds "pl-skip" when it was already shown in this session, so it never flashes.
+import Script from "next/script";
+
 const SEEN_KEY = "ipdokan-preloaded";
 const MIN_MS = 1500;
 const MAX_MS = 5000;
@@ -69,6 +71,6 @@ export function SitePreloader() {
         </div>
       </div>
     </div>
-    <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
+    <Script id="site-preloader-controller" strategy="afterInteractive">{PRELOADER_SCRIPT}</Script>
   </>;
 }

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { PAYMENT_METHOD_LABEL } from "./admin-topups";
+import { Pagination, paginate } from "./admin-pagination";
+
+const ORDERS_PER_PAGE = 10;
 
 // Admin: a customer's profile, opened by clicking a user in the Users list.
 // Shows the account, wallet balance, whether they are a repeat customer, how much they have spent
@@ -18,6 +21,7 @@ export function AdminUserProfile({ api, userId, onClose, onActivity, onCredit })
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let live = true;
@@ -37,6 +41,7 @@ export function AdminUserProfile({ api, userId, onClose, onActivity, onCredit })
   const user = data?.user;
   const summary = data?.summary;
   const orders = (data?.orders || []).filter((order) => filter === "all" || (filter === "paid" ? order.status === "paid" : order.status !== "paid"));
+  const ordersShown = paginate(orders, page, ORDERS_PER_PAGE);
   const customerType = !summary ? null : summary.repeatCustomer
     ? { label: `Repeat customer · ${summary.purchases} purchases`, className: "is-repeat" }
     : summary.purchases === 1 ? { label: "First-time customer · 1 purchase", className: "is-first" } : { label: "No purchases yet", className: "is-none" };
@@ -96,19 +101,19 @@ export function AdminUserProfile({ api, userId, onClose, onActivity, onCredit })
             <div className="admin-profile-section-head">
               <h3>Orders <small>({data.orders.length})</small></h3>
               <div className="admin-profile-filter" role="tablist" aria-label="Filter orders">
-                {[["all", "All"], ["paid", "Paid"], ["other", "Not paid"]].map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? "is-active" : ""} onClick={() => setFilter(key)}>{label}</button>)}
+                {[["all", "All"], ["paid", "Paid"], ["other", "Not paid"]].map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? "is-active" : ""} onClick={() => { setFilter(key); setPage(1); }}>{label}</button>)}
               </div>
             </div>
             {orders.length ? <div className="admin-table-scroll"><table className="admin-table admin-profile-orders">
               <thead><tr><th>Product</th><th>Amount</th><th>Status</th><th>Payment</th><th>Date</th></tr></thead>
-              <tbody>{orders.map((order) => <tr key={order.id}>
+              <tbody>{ordersShown.rows.map((order) => <tr key={order.id}>
                 <td><strong>{order.productName}{order.variantName ? ` — ${order.variantName}` : ""}</strong> × {order.quantity}{order.renewal ? <span className="admin-profile-renewal">Renewal</span> : null}<small>{order.invoiceId}</small></td>
                 <td>{money(order.amount, order.currency)}{order.couponCode ? <small>Coupon {order.couponCode} (−{money(order.discount, order.currency)})</small> : null}</td>
                 <td><span className={`admin-profile-status is-${order.status}`}>{STATUS_LABEL[order.status] || order.status}</span>{order.onHold ? <small>On hold</small> : null}</td>
                 <td>{PAYMENT_METHOD_LABEL[order.paymentMethod] || order.paymentMethod || "—"}</td>
                 <td>{dateTime(order.paidAt || order.createdAt)}<small>{order.paidAt ? "Paid" : "Ordered"}</small></td>
               </tr>)}</tbody>
-            </table></div> : <p className="admin-profile-empty">{data.orders.length ? "No orders in this filter." : "This customer has not ordered anything yet."}</p>}
+            </table><Pagination page={ordersShown.current} pages={ordersShown.pages} total={orders.length} perPage={ORDERS_PER_PAGE} label="Customer orders pages" onPage={setPage} /></div> : <p className="admin-profile-empty">{data.orders.length ? "No orders in this filter." : "This customer has not ordered anything yet."}</p>}
           </section>
 
           <footer className="admin-profile-actions">

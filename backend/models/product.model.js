@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { seoSchema } from "./seo-fields.js";
 
 const codeSchema = new mongoose.Schema({
   value: { type: String, required: true, trim: true },
@@ -65,6 +66,12 @@ const productSchema = new mongoose.Schema({
   codes: { type: [codeSchema], default: [] },
   variants: { type: [variantSchema], default: [] },
   reviews: { type: [reviewSchema], default: [] },
+  // Public page address: /product/<slug>. Empty: the page is at /product/<id>.
+  slug: { type: String, default: undefined, lowercase: true, trim: true, maxlength: 80 },
+  // Search-engine fields written in Admin → SEO; an empty field uses the default text (lib/seo-content.mjs).
+  seo: { type: seoSchema, default: () => ({}) },
 }, { timestamps: true });
+
+productSchema.index({ slug: 1 }, { unique: true, sparse: true });
 
 export const Product = mongoose.models.Product || mongoose.model("Product", productSchema);

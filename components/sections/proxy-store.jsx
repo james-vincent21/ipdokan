@@ -8,6 +8,7 @@ import { DEFAULT_SERVICE_FEE_PERCENT, withServiceFee } from "@/lib/service-fee";
 import { Icon } from "@/components/ui/icons";
 import { readCart, writeCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
+import { productHref } from "@/lib/proxy-links";
 
 // Proxy store: type → plan → country → area → provider → buy.
 // Data comes from /api/proxies (selling prices only; a price of 0 means "contact admin").
@@ -39,7 +40,10 @@ const planTitle = (plan, type) => `${plan.ips} × ${type.label} ${plan.ips === 1
 // Supplier protocol values: "http" covers both HTTP and HTTPS.
 const protocolLabels = { http: "HTTP/HTTPS", socks5: "SOCKS5" };
 
-export function ProxyStore() {
+// This store is embedded inside the page's <main>; keep its root element stable for hydration.
+export function ProxyStore({ initialType = "", onlyTypes = null }) {
+  const Wrapper = "section";
+  const onlyKey = onlyTypes ? onlyTypes.join(",") : "";
   const [types, setTypes] = useState([]);
   const [maxQuantity, setMaxQuantity] = useState(10);
   const [loading, setLoading] = useState(true);
@@ -64,11 +68,12 @@ export function ProxyStore() {
   const router = useRouter();
 
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("type") || "";
+    const requested = initialType;
+    const wanted = onlyKey ? onlyKey.split(",") : null;
     fetch(`${apiUrl}/api/proxies`, { cache: "no-store" }).then(async (response) => {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load proxies.");
-      const list = result.types || [];
+      const list = (result.types || []).filter((type) => !wanted || wanted.includes(type.slug));
       setTypes(list);
       setMaxQuantity(result.maxQuantity || 10);
       if (Number.isFinite(result.serviceFeePercent)) setServiceFeePercent(result.serviceFeePercent);
@@ -80,7 +85,7 @@ export function ProxyStore() {
     fetch(`${apiUrl}/api/products`, { cache: "no-store" }).then((response) => response.json())
       .then((result) => setOtherProducts((result.products || []).filter((product) => !product.instantDelivery)))
       .catch(() => setOtherProducts([]));
-  }, []);
+  }, [initialType, onlyKey]);
 
   const type = types.find((item) => item.slug === typeSlug) || null;
   // "Available providers" chips filter the locations to one provider (ISP).
@@ -98,9 +103,6 @@ export function ProxyStore() {
 
   function chooseType(slug) {
     setTypeSlug(slug); setIspFilter(""); setPlanId(""); setCountryCode(""); setCityKey(""); setLocationId(""); setQuantity(1); setShowAllPlans(false); setNotice("");
-    const url = new URL(window.location.href);
-    url.searchParams.set("type", slug);
-    window.history.replaceState(null, "", url);
     // Take the customer down to the plans of the type they picked (phones included).
     window.setTimeout(() => plansRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
@@ -170,24 +172,20 @@ export function ProxyStore() {
     setNotice(`${planTitle(plan, type)} (${locationLabel}) added to your cart.`);
   }
 
-  if (loading) return <main className="proxy-store"><ProductsLoader /></main>;
-  if (loadError) return <main className="proxy-store"><p className="proxy-store-state" role="alert">{loadError}</p></main>;
-  if (!type) return <main className="proxy-store"><p className="proxy-store-state">No proxies are available right now. Please check back soon.</p></main>;
+  const storeClass = "proxy-store is-embedded";
+  if (loading) return <Wrapper className={storeClass}><ProductsLoader /></Wrapper>;
+  if (loadError) return <Wrapper className={storeClass}><p className="proxy-store-state" role="alert">{loadError}</p></Wrapper>;
+  if (!type) return <Wrapper className={storeClass}><p className="proxy-store-state">No proxies are available right now. Please check back soon.</p></Wrapper>;
 
-  return <main className="proxy-store">
-    <header className="proxy-store-heading">
-      <span className="auth-kicker">IP DOKAN PROXIES</span>
-      <h1>Choose your proxy type</h1>
-      <p>Pick a type, choose a plan, then select the location and provider you want. Proxies are set up automatically after payment and arrive within 3–5 minutes.</p>
-    </header>
+  return <Wrapper className={storeClass} aria-label="Order">
 
-    <div className="proxy-type-grid" role="tablist" aria-label="Proxy type">
+    {types.length > 1 && <div className="proxy-type-grid" role="tablist" aria-label="Proxy type">
       {types.map((item) => <button key={item.slug} type="button" role="tab" aria-selected={item.slug === typeSlug} className={`proxy-type-card${item.slug === typeSlug ? " is-selected" : ""}`} onClick={() => chooseType(item.slug)}>
         <span className="proxy-type-icon">{typeIcons[item.slug]}</span>
         <strong>{item.label}</strong>
         <small>{typeTaglines[item.slug]}</small>
       </button>)}
-    </div>
+    </div>}
 
     <section ref={plansRef} className="proxy-plan-layout" aria-label={`${type.label} plans`}>
       <aside className="proxy-type-details">
@@ -285,11 +283,11 @@ export function ProxyStore() {
       <h2 id="proxy-related-title">More in {type.category}</h2>
       <div className="proxy-related-grid">{relatedProducts.map((product) => {
         const prices = (product.variants?.length ? product.variants.map((variant) => currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)) : [currency === "BDT" ? product.priceBdt : (product.priceUsd ?? product.price)]).map(Number).filter((value) => value > 0);
-        return <a className="proxy-related-card" href={`/product/${encodeURIComponent(product.id)}`} key={product.id}>
+        return <a className="proxy-related-card" href={productHref(product)} key={product.id}>
           <span className="proxy-related-thumb">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : product.name.charAt(0).toUpperCase()}</span>
           <span><strong>{product.name}</strong><small>{prices.length ? `From ${formatPrice(Math.min(...prices), currency)}` : "View details"} · {product.available ? `${product.available} in stock` : "Out of stock"}</small></span>
         </a>;
       })}</div>
     </section>}
-  </main>;
+  </Wrapper>;
 }

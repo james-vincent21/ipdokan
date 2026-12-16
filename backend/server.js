@@ -1,5 +1,19 @@
 import { config } from "./config/env.js";
 import { connectDatabase } from "./config/database.js";
+import { connect } from "node:net";
+
+// True when something answers on the Redis host and port (a quick TCP check, no auth).
+function redisAnswers(url, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    let target;
+    try { target = new URL(url); } catch { return resolve(false); }
+    const socket = connect({ host: target.hostname, port: Number(target.port) || 6379 });
+    const done = (answered) => { socket.destroy(); resolve(answered); };
+    socket.setTimeout(timeoutMs, () => done(false));
+    socket.once("connect", () => done(true));
+    socket.once("error", () => done(false));
+  });
+}
 
 async function startServer() {
   if (config.authEnabled) {
@@ -9,6 +23,13 @@ async function startServer() {
     await dropNotificationExpiry();
   } else {
     console.log("Authentication is disabled. Configure credentials and set AUTH_ENABLED=true to enable it.");
+  }
+
+  // Redis is optional in local development: when REDIS_URL is set but nothing is running there (Docker
+  // stopped), carry on without it instead of failing. Production still requires it.
+  if (config.redisUrl && process.env.NODE_ENV !== "production" && !(await redisAnswers(config.redisUrl))) {
+    console.warn("Redis is not running at REDIS_URL; continuing without it (local development only).");
+    config.redisUrl = "";
   }
 
   const { redisEnabled, waitForRedis } = await import("./lib/redis.js");

@@ -1,0 +1,47 @@
+/* Call-to-action buttons in the IP DOKAN logo's orange, in both colour themes.
+   Loaded after the theme files (app/layout.jsx); the :root[data-theme] prefix makes these rules beat the
+   theme files and the component stylesheets (site-nav.css, hero.css, auth-card.css) whatever their load order.
+   The logo orange #E8690B gives white text only 3.3:1, so buttons use a deeper shade of it centred on
+   #C85200 (4.5:1). Selected tabs and toggles stay blue: they show state, they are not actions. */
+:root {
+  --cta: #c85200;
+  --cta-grad: linear-gradient(180deg, #d65c05, #b84a00);
+  --cta-grad-hover: linear-gradient(180deg, #c85200, #a34100);
+  --cta-shadow: rgb(200 82 0 / 30%);
+}
+
+:root[data-theme] .button-primary,
+:root[data-theme] .sign-in,
+:root[data-theme] .auth-submit,
+:root[data-theme] .popular-product-buy,
+:root[data-theme] .seo-table-buy,
+:root[data-theme] .hx .hx-button-primary,
+:root[data-theme] .auth-card .auth-card-submit,
+:root[data-theme] .auth-card .auth-otp .auth-submit,
+:root[data-theme] .sn.site-header .sn-signin {
+  border-color: transparent;
+  background: var(--cta-grad);
+  color: #fff;
+  box-shadow: 0 10px 26px var(--cta-shadow), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+
+:root[data-theme] .button-primary:hover:not(:disabled),
+:root[data-theme] .sign-in:hover,
+:root[data-theme] .auth-submit:hover:not(:disabled),
+:root[data-theme] .popular-product-card:hover .popular-product-buy,
+:root[data-theme] .seo-table-buy:hover,
+:root[data-theme] .hx .hx-button-primary:hover,
+:root[data-theme] .auth-card .auth-card-submit:hover:not(:disabled),
+:root[data-theme] .auth-card .auth-otp .auth-submit:hover:not(:disabled),
+:root[data-theme] .sn.site-header .sn-signin:hover {
+  background: var(--cta-grad-hover);
+  box-shadow: 0 14px 32px rgb(200 82 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+
+:root[data-theme] .button-primary:focus-visible,
+:root[data-theme] .auth-submit:focus-visible,
+:root[data-theme] .hx .hx-button-primary:focus-visible,
+:root[data-theme] .sn.site-header .sn-signin:focus-visible {
+  outline: 3px solid rgb(232 105 11 / 45%);
+  outline-offset: 3px;
+}

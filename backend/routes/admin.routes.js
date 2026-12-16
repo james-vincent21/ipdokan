@@ -9,6 +9,7 @@ import { adminActivity } from "../controllers/activity.controller.js";
 import { couponOrders, createCoupon, deleteCoupon, listCoupons, updateCoupon } from "../controllers/coupon.controller.js";
 import { adminChangeProxyCredentials, adminChangeProxyProtocol, importSupplierProducts, retrySupplierDelivery, setSupplierDelivery, supplierPlans, supplierPrice, supplierStatus } from "../controllers/supplier.controller.js";
 import { adminListBlogs, createBlog, deleteBlog, updateBlog } from "../controllers/blog.controller.js";
+import { adminSaveProductSeo, adminSavePageSeo, adminSeoOverview } from "../controllers/seo.controller.js";
 import { ADMIN_PERMISSIONS } from "../lib/admin-permissions.js";
 
 const router = Router();
@@ -72,4 +73,7 @@ router.get("/blogs", can("blogs"), adminListBlogs);
 router.post("/blogs", can("blogs"), createBlog);
 router.patch("/blogs/:id", can("blogs"), updateBlog);
 router.delete("/blogs/:id", can("blogs"), deleteBlog);
+router.get("/seo", can("seo"), adminSeoOverview);
+router.put("/seo/pages/:key", can("seo"), adminSavePageSeo);
+router.put("/seo/products/:id", can("seo"), adminSaveProductSeo);
 export default router;

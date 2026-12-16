@@ -10,6 +10,7 @@ export const ADMIN_PERMISSIONS = [
   { key: "reviews", label: "Reviews", note: "Reply to and delete product comments" },
   { key: "product_history", label: "Product history", note: "Log of product changes" },
   { key: "blogs", label: "Blogs", note: "Write, edit and publish blog posts" },
+  { key: "seo", label: "SEO", note: "Titles, meta descriptions, keywords, canonical, schema and page text" },
   { key: "admins", label: "Admins", note: "Add admins and choose what they can see" },
 ];
 

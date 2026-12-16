@@ -19,6 +19,11 @@ async function uniqueSlug(wanted, title, exceptId) {
   return `${base}-${Date.now().toString(36)}`;
 }
 
+const SEO_LIMITS = { seoTitle: 120, metaDescription: 320, focusKeyword: 120, canonical: 300, coverAlt: 200, authorName: 80, relatedPath: 300, relatedLabel: 120 };
+const SEO_LABELS = { seoTitle: "The SEO title", metaDescription: "The meta description", focusKeyword: "The focus keyword", canonical: "The canonical URL", coverAlt: "The image alt text", authorName: "The author name", relatedPath: "The related page", relatedLabel: "The related page label" };
+const SEO_KEYS = Object.keys(SEO_LIMITS);
+const pickSeo = (post) => Object.fromEntries(SEO_KEYS.map((key) => [key, post[key] || ""]));
+
 const validImageUrl = (url) => !url || /^https:\/\/[^\s"'<>]+$/i.test(url);
 
 function readBody(body) {
@@ -32,7 +37,14 @@ function readBody(body) {
   if (content.length > MAX_CONTENT) return { error: `The post text must be ${MAX_CONTENT.toLocaleString("en")} characters or fewer.` };
   if (excerpt.length > 400) return { error: "The short summary must be 400 characters or fewer." };
   if (!validImageUrl(coverImage)) return { error: "The cover image must be an https:// link." };
-  return { title, content, excerpt, coverImage, published: body?.published !== false, slug: typeof body?.slug === "string" ? body.slug : "" };
+  const seo = {};
+  for (const [key, max] of Object.entries(SEO_LIMITS)) {
+    seo[key] = typeof body?.[key] === "string" ? body[key].trim() : "";
+    if (seo[key].length > max) return { error: `${SEO_LABELS[key]} must be ${max} characters or fewer.` };
+  }
+  if (seo.canonical && !/^(https:\/\/|\/)/.test(seo.canonical)) return { error: "The canonical URL must start with https:// or /." };
+  if (seo.relatedPath && !/^\/[^\s"'<>]*$/.test(seo.relatedPath)) return { error: "The related page must be a path on this site, for example /isp-proxy." };
+  return { title, content, excerpt, coverImage, published: body?.published !== false, slug: typeof body?.slug === "string" ? body.slug : "", ...seo };
 }
 
 // The summary shown on cards: the excerpt, or the start of the first text paragraph.
@@ -45,17 +57,21 @@ function summaryOf(post) {
 const readingMinutes = (content) => Math.max(1, Math.round(String(content || "").split(/\s+/).filter(Boolean).length / 200));
 
 function publicCard(post) {
-  return { id: String(post._id), slug: post.slug, title: post.title, excerpt: summaryOf(post), coverImage: post.coverImage, publishedAt: post.publishedAt || post.createdAt, readingMinutes: readingMinutes(post.content) };
+  return { id: String(post._id), slug: post.slug, title: post.title, excerpt: summaryOf(post), coverImage: post.coverImage, coverAlt: post.coverAlt || "", publishedAt: post.publishedAt || post.createdAt, readingMinutes: readingMinutes(post.content) };
 }
 
-const adminView = (post) => ({ id: String(post._id), slug: post.slug, title: post.title, excerpt: post.excerpt, coverImage: post.coverImage, content: post.content, published: post.published, publishedAt: post.publishedAt, authorEmail: post.authorEmail, updatedBy: post.updatedBy, createdAt: post.createdAt, updatedAt: post.updatedAt });
+const adminView = (post) => ({ id: String(post._id), slug: post.slug, title: post.title, excerpt: post.excerpt, coverImage: post.coverImage, content: post.content, published: post.published, publishedAt: post.publishedAt, authorEmail: post.authorEmail, updatedBy: post.updatedBy, createdAt: post.createdAt, updatedAt: post.updatedAt, ...pickSeo(post) });
 
 // Public: published posts, newest first.
 export async function listBlogs(req, res, next) {
   try {
     const limit = Math.min(60, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
-    const posts = await Blog.find({ published: true }, { title: 1, slug: 1, excerpt: 1, coverImage: 1, content: 1, publishedAt: 1, createdAt: 1 }).sort({ publishedAt: -1, createdAt: -1 }).limit(limit).lean();
-    res.json({ posts: posts.map(publicCard) });
+    const page = Math.min(1000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+    const [posts, total] = await Promise.all([
+      Blog.find({ published: true }, { title: 1, slug: 1, excerpt: 1, coverImage: 1, coverAlt: 1, content: 1, publishedAt: 1, createdAt: 1 }).sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Blog.countDocuments({ published: true }),
+    ]);
+    res.json({ posts: posts.map(publicCard), page, pages: Math.max(1, Math.ceil(total / limit)), total });
   } catch (error) { next(error); }
 }
 
@@ -65,7 +81,7 @@ export async function getBlog(req, res, next) {
     const post = await Blog.findOne({ slug: String(req.params.slug || "").toLowerCase(), published: true }).lean();
     if (!post) return res.status(404).json({ error: "Post not found." });
     const more = await Blog.find({ published: true, _id: { $ne: post._id } }, { title: 1, slug: 1, excerpt: 1, coverImage: 1, content: 1, publishedAt: 1, createdAt: 1 }).sort({ publishedAt: -1 }).limit(3).lean();
-    res.json({ post: { ...publicCard(post), content: post.content, updatedAt: post.updatedAt }, more: more.map(publicCard) });
+    res.json({ post: { ...publicCard(post), content: post.content, updatedAt: post.updatedAt, ...pickSeo(post) }, more: more.map(publicCard) });
   } catch (error) { next(error); }
 }
 
@@ -94,7 +110,7 @@ export async function updateBlog(req, res, next) {
     const fields = readBody(req.body);
     if (fields.error) return res.status(400).json({ error: fields.error });
     const slug = fields.slug && slugify(fields.slug) !== post.slug ? await uniqueSlug(fields.slug, fields.title, post._id) : post.slug;
-    Object.assign(post, { title: fields.title, content: fields.content, excerpt: fields.excerpt, coverImage: fields.coverImage, published: fields.published, slug, updatedBy: req.admin.email });
+    Object.assign(post, { title: fields.title, content: fields.content, excerpt: fields.excerpt, coverImage: fields.coverImage, published: fields.published, slug, updatedBy: req.admin.email, ...pickSeo(fields) });
     if (fields.published && !post.publishedAt) post.publishedAt = new Date();
     await post.save();
     res.json({ post: adminView(post) });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { adminDashboardCache, clearAdminDashboardCache, setAdminDashboardCache } from "@/lib/admin-dashboard-cache";
 import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { AdminProxySettings, SupplierImport, SupplierOrderActions, SupplierPlanBrowser, SupplierVariantEditor, emptySupplierVariant, useSupplierLocations } from "./admin-supplier";
@@ -10,18 +11,26 @@ import { AdminDevMode } from "./admin-dev-mode";
 import { AdminCoupons } from "./admin-coupons";
 import { AdminActivity } from "./admin-activity";
 import { AdminBlogs } from "./admin-blogs";
+import { AdminSeo } from "./admin-seo";
 import { AdminAccess } from "./admin-access";
-import { OrderStatusBars, RevenueColumns, TopProducts } from "./admin-overview-charts";
+import { KpiCards, OrderStatusDonut, RevenueArea, TopProducts } from "./admin-overview-charts";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { NotificationBell } from "@/components/layout/notification-bell";
+import { authClient } from "@/lib/auth-client";
+import "@/styles/admin-panel.css";
 import { Icon } from "@/components/ui/icons";
 import { AdminTopups, PAYMENT_METHOD_LABEL } from "./admin-topups";
 import { OrderFilterBar, buildRevenueChart, defaultOrderFilter, filterOrders, isFilterActive, summarizeOrders, variantOptions } from "./admin-order-filter";
 import { useErrorToast } from "@/lib/toast";
+import { Pagination, paginate } from "./admin-pagination";
 
 const CHANNEL_LABEL = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket", upay: "Upay" };
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 // Each tab and the admin permission it needs (backend/lib/admin-permissions.js).
-const tabs = [["Overview", "overview"], ["Proxy settings", "orders"], ["Products", "products"], ["Orders", "orders"], ["Users", "users"], ["Activity", "activity"], ["Coupons", "coupons"], ["Reviews", "reviews"], ["Product history", "product_history"], ["Blogs", "blogs"], ["Admins", "admins"]];
-const TAB_ICON = { Overview: "dashboard", "Proxy settings": "server", Products: "package", Orders: "cart", Users: "user", Activity: "layers", Coupons: "discount", Reviews: "star", "Product history": "grid", Blogs: "blog", Admins: "shield" };
+const tabs = [["Overview", "overview"], ["Proxy settings", "orders"], ["Products", "products"], ["Orders", "orders"], ["Users", "users"], ["Activity", "activity"], ["Coupons", "coupons"], ["Reviews", "reviews"], ["Product history", "product_history"], ["Blogs", "blogs"], ["SEO", "seo"], ["Admins", "admins"]];
+const TAB_ICON = { Overview: "dashboard", "Proxy settings": "server", Products: "package", Orders: "cart", Users: "user", Activity: "layers", Coupons: "discount", Reviews: "star", "Product history": "grid", Blogs: "blog", SEO: "search", Admins: "shield" };
+// Shown under the page title for each section.
+const TAB_INTRO = { Overview: "Manage your catalog, inventory, orders and more.", "Proxy settings": "Proxy logins and protocols for delivered orders.", Products: "Add products, variants and inventory codes.", Orders: "Confirm, decline, hold and download invoices.", Users: "Customers, purchases, wallet credit and bans.", Activity: "What customers and admins did, and when.", Coupons: "Discount codes and where they apply.", Reviews: "Reply to or remove product comments.", "Product history": "Every product change, with the admin and time.", Blogs: "Write and publish blog posts.", SEO: "Titles, meta descriptions, keywords, slugs, schema and page text.", Admins: "Who can open the admin panel, and which sections." };
 const productCategories = ["Discount Proxy Panel", "Monthly ISP Proxy", "Dedicated Servers", "Private Proxy", "Residential Static Proxy", "VPS"];
 const parseCodes = (text) => String(text || "").split(/\r?\n/).map((code) => code.trim()).filter(Boolean);
 const emptyVariant = { name: "", capacity: "", unit: "GB", price: "", priceUsd: "", priceBdt: "", codesText: "" };
@@ -29,6 +38,9 @@ const emptyProduct = { name: "", codeNumber: "", description: "", imageUrl: "", 
 
 export function AdminDashboard() {
   const [tab, setTab] = useState("Overview");
+  // Phones and tablets: the sidebar slides in over the page.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [data, setData] = useState({ stats: null, chart: [], recentOrders: [] });
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -59,6 +71,8 @@ export function AdminDashboard() {
   // Customer whose activity log opens when "Activity" is clicked in the Users tab.
   const [activityUser, setActivityUser] = useState(null);
   const [profileUserId, setProfileUserId] = useState("");
+  const [userPage, setUserPage] = useState(1);
+  const usersShown = paginate(users, userPage, USERS_PER_PAGE);
   const closeProfile = useCallback(() => setProfileUserId(""), []);
   // Keeps the image covering the 320px crop square when it is bigger, or inside it when zoomed out smaller.
   const clampCrop = (offset, image, zoom) => {
@@ -77,7 +91,6 @@ export function AdminDashboard() {
   const revenueChart = useMemo(() => buildRevenueChart(filteredOrders, orderFilter, chartCurrency, data.stats?.bdtPerUsd || 0), [filteredOrders, orderFilter, chartCurrency, data.stats?.bdtPerUsd]);
   const filterVariants = useMemo(() => variantOptions(orders, products), [orders, products]);
   const filterActive = isFilterActive(orderFilter);
-  const overviewLimit = filterActive ? 50 : 8;
   const filterBar = <OrderFilterBar filter={orderFilter} onChange={setOrderFilter} variants={filterVariants} total={orders.length} shown={filteredOrders.length} />;
 
   const api = useCallback(async (path, options = {}) => {
@@ -348,45 +361,131 @@ export function AdminDashboard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  return <main className="admin-page">
-    {/* Overview and Orders are wide tables and charts: they use the full screen width. */}
-    <div className={`admin-shell${tab === "Overview" || tab === "Orders" ? " is-wide" : ""}`}>
-      <header className="admin-heading">
-        <div><span className="admin-kicker"><i aria-hidden="true" />IP DOKAN CONTROL ROOM</span><h1>Admin panel</h1><p>Manage your catalog, inventory codes, users, orders and blog.</p></div>
-        <div className="admin-heading-actions">
-          {access?.email && <span className="admin-me" title={access.email}><span className="admin-me-avatar" aria-hidden="true">{access.email.charAt(0).toUpperCase()}</span><span className="admin-me-text"><b>{access.email}</b><small>{access.owner ? "Owner · full access" : `Admin · ${access.permissions?.length || 0} section${access.permissions?.length === 1 ? "" : "s"}`}</small></span></span>}
-          <button type="button" className="admin-refresh" onClick={() => refresh(true)} disabled={loading}><span className={`admin-refresh-icon${loading ? " is-spinning" : ""}`} aria-hidden="true">↻</span>Refresh</button>
+  function openTab(item) {
+    setTab(item);
+    setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function signOut() {
+    try {
+      const result = await authClient.signOut();
+      if (result?.error) throw new Error(result.error.message || "Could not sign out.");
+      clearAdminDashboardCache();
+      window.dispatchEvent(new Event("ipdokan:signout"));
+      window.location.assign("/");
+    } catch (signOutError) { setError(signOutError.message || "Could not sign out."); }
+  }
+
+  // Tables never scroll sideways. A table that does not fit its card with every cell on one line is
+  // shown as cards instead (class is-stacked), each cell labelled with its column heading (data-label).
+  // The orders table wraps inside fixed columns, so it only stacks when its card is narrower than 820px.
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root) return undefined;
+    let frame = 0;
+    const layout = () => {
+      frame = 0;
+      root.querySelectorAll("table.admin-table").forEach((table) => {
+        const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+        table.querySelectorAll("tbody tr").forEach((row) => [...row.children].forEach((cell, index) => { if (!cell.dataset.label && heads[index]) cell.dataset.label = heads[index]; }));
+        const room = table.parentElement.clientWidth;
+        let fits;
+        if (table.classList.contains("admin-order-table")) fits = room >= 820;
+        else {
+          table.classList.remove("is-stacked");
+          table.classList.add("is-measuring");
+          fits = table.scrollWidth <= room + 1;
+          table.classList.remove("is-measuring");
+        }
+        table.classList.toggle("is-stacked", !fits);
+      });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(layout); };
+    layout();
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(root, { childList: true, subtree: true });
+    const resize = new ResizeObserver(schedule);
+    resize.observe(root);
+    return () => { cancelAnimationFrame(frame); mutations.disconnect(); resize.disconnect(); };
+  }, []);
+
+  const role = access ? (access.owner ? "Owner · full access" : `Admin · ${access.permissions?.length || 0} section${access.permissions?.length === 1 ? "" : "s"}`) : "";
+  const initial = access?.email?.charAt(0).toUpperCase() || "A";
+
+  return <main className={`admin-page admin-app${sidebarOpen ? " is-menu-open" : ""}`}>
+    <aside className="ap-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <Link className="ap-brand" href="/" title="Back to the site"><img src="/ip-dokan-logo.svg" alt="IP DOKAN" /><small>Control room</small></Link>
+      <nav className="ap-nav" aria-label="Admin sections">
+        {visibleTabs.map((item) => <button key={item} type="button" className={tab === item ? "is-active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => openTab(item)}><Icon name={TAB_ICON[item]} /><span>{item}</span></button>)}
+      </nav>
+      {can("orders") && <div className="ap-promo">
+        <span className="ap-promo-icon" aria-hidden="true"><Icon name="dashboard" /></span>
+        <strong>Grow your business</strong>
+        <p>{heldOrders.length ? `${heldOrders.length} order${heldOrders.length === 1 ? "" : "s"} waiting for review.` : "Track, manage and follow every order."}</p>
+        <button type="button" onClick={() => openTab("Orders")}>{heldOrders.length ? "Review orders" : "View orders"} <span aria-hidden="true">→</span></button>
+      </div>}
+      <div className={`ap-account${accountOpen ? " is-open" : ""}`}>
+        {accountOpen && <div className="ap-account-menu" role="menu">
+          <Link role="menuitem" href="/">View site</Link>
+          <Link role="menuitem" href="/profile">My profile</Link>
+        </div>}
+        <button type="button" className="ap-account-button" aria-expanded={accountOpen} onClick={() => setAccountOpen((open) => !open)}>
+          <span className="ap-avatar" aria-hidden="true">{initial}</span>
+          <span className="ap-account-text"><b title={access?.email}>{access?.email || "Admin"}</b><small>{access?.owner ? "Owner" : "Admin"}</small></span>
+          <span className="ap-chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </aside>
+    <button type="button" className="ap-backdrop" aria-label="Close menu" tabIndex={-1} onClick={() => setSidebarOpen(false)} />
+
+    <div className="ap-main" ref={mainRef}>
+      <header className="ap-topbar">
+        <button type="button" className="ap-menu-button" aria-label="Open admin menu" aria-controls="admin-sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><span /><span /><span /></button>
+        <div className="ap-title">
+          <span className="ap-kicker">{tab === "Overview" ? <>Welcome back <span aria-hidden="true">👋</span></> : "Admin panel"}</span>
+          <h1>{tab === "Overview" ? "Admin panel" : tab}</h1>
+          <p>{TAB_INTRO[tab]}</p>
+        </div>
+        <div className="ap-top-actions">
+          {access?.email && <span className="ap-me" title={access.email}><span className="ap-avatar" aria-hidden="true">{initial}</span><span className="ap-me-text"><b>{access.email}</b><small>{role}</small></span></span>}
+          <NotificationBell signedIn />
+          <ThemeToggle />
+          <button type="button" className="ap-icon-button" onClick={() => refresh(true)} disabled={loading} aria-label="Refresh data" title="Refresh data"><span className={`admin-refresh-icon${loading ? " is-spinning" : ""}`} aria-hidden="true">↻</span></button>
+          <button type="button" className="ap-signout" onClick={signOut} title="Sign out"><Icon name="logout" /><span>Sign out</span></button>
         </div>
       </header>
-      <nav className="admin-tabs" aria-label="Admin sections">{visibleTabs.map((item) => <button key={item} type="button" className={tab === item ? "is-active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => setTab(item)}><Icon name={TAB_ICON[item]} />{item}</button>)}</nav>
       {message && <p className="admin-notice" role="status">{message}</p>}
       {loading ? <p className="admin-loading">Loading admin data…</p> : error && !access ? <p className="admin-loading">Sign in with an authorized admin account to continue.</p> : <>
         {access && !visibleTabs.length && <p className="admin-loading">Your admin account has no sections yet. Ask the owner to give you access.</p>}
-        {tab === "Overview" && can("overview") && data.stats && <><AdminDevMode api={api} />{can("orders") && heldOrders.length > 0 && <button type="button" className="admin-held-banner" onClick={() => setTab("Orders")}><strong>{heldOrders.length} order{heldOrders.length === 1 ? "" : "s"} on hold</strong><span>Payment needs review: confirm or decline in Orders →</span></button>}
-          {filterBar}
-          <section className="admin-stat-grid">{(() => {
-            // Total = USD + BDT, BDT converted at the wallet rate (BDT_PER_USD).
-            const rate = data.stats?.bdtPerUsd || 0;
-            const totalUsd = rate ? orderSummary.revenue.USD + orderSummary.revenue.BDT / rate : null;
-            const amount = (value) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const tiles = [
-              { label: "Orders", value: orderSummary.orders.toLocaleString("en-US"), note: `${orderSummary.pending} pending`, icon: "cart", tone: "blue" },
-              { label: "Units sold", value: orderSummary.paidUnits.toLocaleString("en-US"), note: "Paid orders only", icon: "package", tone: "violet" },
-              { label: "Paid in USD", value: `$${amount(orderSummary.revenue.USD)}`, note: "Card, crypto & wallet", icon: "wallet", tone: "teal" },
-              { label: "Paid in BDT", value: `৳${amount(orderSummary.revenue.BDT)}`, note: "bKash, Nagad & more", icon: "wallet", tone: "amber" },
-            ];
-            return <>{tiles.map((tile) => <article className={`admin-stat is-${tile.tone}`} key={tile.label}><span className="admin-stat-icon"><Icon name={tile.icon} /></span><span className="admin-stat-label">{tile.label}</span><strong>{tile.value}</strong><small>{tile.note}</small></article>)}
-              {totalUsd !== null && <article className="admin-stat admin-stat-total"><span className="admin-stat-icon"><Icon name="dashboard" /></span><span className="admin-stat-label">Total earnings (USD + BDT)</span><strong>${amount(totalUsd)}</strong><small>≈ ৳{(totalUsd * rate).toLocaleString("en-US", { maximumFractionDigits: 2 })} · ৳{rate} = $1</small></article>}</>;
-          })()}</section>
-          <p className="admin-filter-note">{data.stats.products ?? 0} products · {data.stats.users ?? 0} users · {orderSummary.pending} pending order(s) in this view</p>
-          <div className="admin-overview-grid">
-            <section className="admin-card admin-chart-card"><div className="admin-card-heading"><div><h2>Revenue</h2><p>Paid orders {revenueChart.daily ? "per day" : "per month"}{filterActive ? " for the current filter" : ""}</p></div><div className="admin-currency-toggle" role="group" aria-label="Chart currency">{[["USD", "USD"], ["BDT", "BDT"], ["ALL", "All (USD)"]].map(([currency, label]) => <button key={currency} type="button" className={chartCurrency === currency ? "is-active" : ""} aria-pressed={chartCurrency === currency} onClick={() => setChartCurrency(currency)}>{label}</button>)}</div></div><RevenueColumns data={revenueChart.data} daily={revenueChart.daily} currency={chartCurrency} /></section>
-            <div className="admin-overview-side">
-              <section className="admin-card"><div className="admin-card-heading"><div><h2>Order status</h2><p>All orders in this view</p></div></div><OrderStatusBars orders={filteredOrders} /></section>
-              <section className="admin-card"><div className="admin-card-heading"><div><h2>Top products</h2><p>By paid revenue, in USD</p></div></div><TopProducts orders={filteredOrders} bdtPerUsd={data.stats?.bdtPerUsd || 0} /></section>
+        {tab === "Overview" && can("overview") && data.stats && <>
+          {can("orders") && heldOrders.length > 0 && <button type="button" className="admin-held-banner" onClick={() => openTab("Orders")}><strong>{heldOrders.length} order{heldOrders.length === 1 ? "" : "s"} on hold</strong><span>Payment needs review: confirm or decline in Orders →</span></button>}
+          <details className="ap-filter-panel" open={filterActive || undefined}><summary><Icon name="grid" /><span>Filter by product, variant or date</span>{filterActive && <b>On</b>}<i aria-hidden="true">⌄</i></summary>{filterBar}</details>
+          <KpiCards orders={filteredOrders} summary={orderSummary} bdtPerUsd={data.stats?.bdtPerUsd || 0} />
+          <div className="ap-overview-grid">
+            <section className="admin-card ap-card ap-revenue-card">
+              <div className="ap-card-heading">
+                <span className="ap-card-icon" aria-hidden="true"><Icon name="dashboard" /></span>
+                <div><h2>Revenue overview</h2><p>Paid orders {revenueChart.daily ? "per day" : "per month"}{filterActive ? " for the current filter" : ""}</p></div>
+                <div className="ap-segmented" role="group" aria-label="Chart currency">{[["USD", "USD"], ["BDT", "BDT"], ["ALL", "All (USD)"]].map(([currency, label]) => <button key={currency} type="button" className={chartCurrency === currency ? "is-active" : ""} aria-pressed={chartCurrency === currency} onClick={() => setChartCurrency(currency)}>{label}</button>)}</div>
+              </div>
+              <RevenueArea data={revenueChart.data} daily={revenueChart.daily} currency={chartCurrency} />
+            </section>
+            <div className="ap-overview-side">
+              <section className="admin-card ap-card"><div className="ap-card-heading"><span className="ap-card-icon is-teal" aria-hidden="true"><Icon name="layers" /></span><div><h2>Order status</h2><p>All orders in this view</p></div></div><OrderStatusDonut orders={filteredOrders} /></section>
+              <section className="admin-card ap-card"><div className="ap-card-heading"><span className="ap-card-icon is-indigo" aria-hidden="true"><Icon name="discount" /></span><div><h2>Top products</h2><p>By paid revenue, in USD</p></div></div><TopProducts orders={filteredOrders} bdtPerUsd={data.stats?.bdtPerUsd || 0} /></section>
             </div>
           </div>
-          <section className="admin-card"><h2>{filterActive ? "Matching orders" : "Recent orders"}</h2><OrderTable orders={filteredOrders.slice(0, overviewLimit)} emptyText={filterActive ? "No orders match these filters." : undefined} />{filteredOrders.length > overviewLimit && <button type="button" className="admin-secondary admin-view-all" onClick={() => setTab("Orders")}>View all {filteredOrders.length} in Orders</button>}</section>
+          <section className="admin-card ap-card ap-orders-card">
+            <div className="ap-card-heading">
+              <span className="ap-card-icon" aria-hidden="true"><Icon name="cart" /></span>
+              <div><h2>{filterActive ? "Matching orders" : "Recent orders"}</h2><p>{data.stats.products ?? 0} products · {data.stats.users ?? 0} users · {orderSummary.pending} pending in this view</p></div>
+              {can("orders") && <button type="button" className="ap-link-button" onClick={() => openTab("Orders")}>View all orders <span aria-hidden="true">→</span></button>}
+            </div>
+            <OrderTable key={JSON.stringify(orderFilter)} orders={filteredOrders} perPage={8} emptyText={filterActive ? "No orders match these filters." : undefined} />
+          </section>
+          <AdminDevMode api={api} />
           <AdminTopups api={api} refreshKey={data} />
         </>}
         {tab === "Products" && can("products") && <><SupplierImport api={api} onDone={() => refresh(true)} /><div className="admin-products-layout">
@@ -466,12 +565,13 @@ export function AdminDashboard() {
         {tab === "Users" && can("users") && profileUserId ? <AdminUserProfile api={api} userId={profileUserId} onClose={closeProfile}
           onActivity={can("activity") ? (user) => { setProfileUserId(""); setActivityUser({ id: user.id, name: user.name, email: user.email }); setTab("Activity"); window.scrollTo({ top: 0, behavior: "smooth" }); } : null}
           onCredit={(user) => { setProfileUserId(""); creditRef.current?.pick(user.id); document.querySelector(".admin-wallet-credit")?.scrollIntoView({ behavior: "smooth" }); }} /> : null}
-        {tab === "Users" && can("users") && <><AdminWalletCredit ref={creditRef} api={api} onCredited={() => refresh(true)} /><section className="admin-card"><h2>Users <small>({users.length})</small></h2><div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Purchases</th><th>Paid total</th><th>Purchase history</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>{users.map((user) => <tr key={user.id} className={user.banned ? "is-banned" : undefined}><td><button type="button" className="admin-user-open" onClick={() => setProfileUserId(String(user.id))} title="Open profile and purchases">{user.name || "—"}</button>{user.repeatCustomer ? <span className="admin-repeat-badge" title={`${user.paidPurchases} paid purchases`}>Repeat · {user.paidPurchases}×</span> : null}<small className="admin-user-id" title="User id">{String(user.id)}</small></td><td><button type="button" className="admin-user-open is-email" onClick={() => setProfileUserId(String(user.id))}>{user.email}</button></td><td>{user.phone || "—"}</td><td>{user.orderCount}</td><td>{Object.entries(user.paidTotals || {}).length ? Object.entries(user.paidTotals).map(([currency, total]) => <small key={currency}>{currency} {Number(total).toFixed(2)}</small>) : "—"}</td><td><details className="admin-user-history"><summary>View {user.purchases?.length || 0}</summary><div>{user.purchases?.length ? user.purchases.map((purchase) => <article key={purchase.id}><strong>{purchase.productName}{purchase.variantName ? ` — ${purchase.variantName}` : ""} × {purchase.quantity}</strong><small>Invoice ID: {purchase.invoiceId || "—"}</small><span>{purchase.status} · {purchase.currency} {Number(purchase.amount).toFixed(2)}</span><time>{purchase.paidAt ? "Paid" : "Ordered"}: {new Date(purchase.paidAt || purchase.createdAt).toLocaleString()}</time></article>) : <p>No purchases yet.</p>}</div></details></td><td>{user.createdAt ? new Date(user.createdAt).toLocaleString() : "—"}</td><td>{user.isAdmin ? <span className="user-status is-admin">Admin</span> : user.banned ? <span className="user-status is-banned" title={user.banReason || undefined}>Banned{user.banReason && <small>{user.banReason}</small>}</span> : <span className="user-status">Active</span>}</td><td>{user.isAdmin ? <div className="admin-user-actions">{can("activity") && <button type="button" className="admin-secondary" onClick={() => { setActivityUser({ id: String(user.id), name: user.name || "", email: user.email || "" }); setTab("Activity"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Activity</button>}{user.emailVerified && <button type="button" className="admin-secondary" onClick={() => { creditRef.current?.pick(String(user.id)); document.querySelector(".admin-wallet-credit")?.scrollIntoView({ behavior: "smooth" }); }}>Credit</button>}</div> : <div className="admin-user-actions">{can("activity") && <button type="button" className="admin-secondary" onClick={() => { setActivityUser({ id: String(user.id), name: user.name || "", email: user.email || "" }); setTab("Activity"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Activity</button>}{user.emailVerified ? <button type="button" className="admin-secondary" onClick={() => { creditRef.current?.pick(String(user.id)); document.querySelector(".admin-wallet-credit")?.scrollIntoView({ behavior: "smooth" }); }}>Credit</button> : <small className="admin-help-text" title="Only verified users can receive credit">Not verified</small>}{user.banned ? <button type="button" className="admin-secondary" onClick={() => unbanUser(user)}>Unban</button> : <button type="button" className="admin-secondary is-warning" onClick={() => banUser(user)}>Ban</button>}<button type="button" className="admin-danger" onClick={() => deleteUser(user)}>Delete</button></div>}</td></tr>)}</tbody></table></div></section></>}
+        {tab === "Users" && can("users") && <><AdminWalletCredit ref={creditRef} api={api} onCredited={() => refresh(true)} /><section className="admin-card"><h2>Users <small>({users.length})</small></h2><div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Purchases</th><th>Paid total</th><th>Purchase history</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>{usersShown.rows.map((user) => <tr key={user.id} className={user.banned ? "is-banned" : undefined}><td><button type="button" className="admin-user-open" onClick={() => setProfileUserId(String(user.id))} title="Open profile and purchases">{user.name || "—"}</button>{user.repeatCustomer ? <span className="admin-repeat-badge" title={`${user.paidPurchases} paid purchases`}>Repeat · {user.paidPurchases}×</span> : null}<small className="admin-user-id" title="User id">{String(user.id)}</small></td><td><button type="button" className="admin-user-open is-email" onClick={() => setProfileUserId(String(user.id))}>{user.email}</button></td><td>{user.phone || "—"}</td><td>{user.orderCount}</td><td>{Object.entries(user.paidTotals || {}).length ? Object.entries(user.paidTotals).map(([currency, total]) => <small key={currency}>{currency} {Number(total).toFixed(2)}</small>) : "—"}</td><td><details className="admin-user-history"><summary>View {user.purchases?.length || 0}</summary><div>{user.purchases?.length ? user.purchases.map((purchase) => <article key={purchase.id}><strong>{purchase.productName}{purchase.variantName ? ` — ${purchase.variantName}` : ""} × {purchase.quantity}</strong><small>Invoice ID: {purchase.invoiceId || "—"}</small><span>{purchase.status} · {purchase.currency} {Number(purchase.amount).toFixed(2)}</span><time>{purchase.paidAt ? "Paid" : "Ordered"}: {new Date(purchase.paidAt || purchase.createdAt).toLocaleString()}</time></article>) : <p>No purchases yet.</p>}</div></details></td><td>{user.createdAt ? new Date(user.createdAt).toLocaleString() : "—"}</td><td>{user.isAdmin ? <span className="user-status is-admin">Admin</span> : user.banned ? <span className="user-status is-banned" title={user.banReason || undefined}>Banned{user.banReason && <small>{user.banReason}</small>}</span> : <span className="user-status">Active</span>}</td><td>{user.isAdmin ? <div className="admin-user-actions">{can("activity") && <button type="button" className="admin-secondary" onClick={() => { setActivityUser({ id: String(user.id), name: user.name || "", email: user.email || "" }); setTab("Activity"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Activity</button>}{user.emailVerified && <button type="button" className="admin-secondary" onClick={() => { creditRef.current?.pick(String(user.id)); document.querySelector(".admin-wallet-credit")?.scrollIntoView({ behavior: "smooth" }); }}>Credit</button>}</div> : <div className="admin-user-actions">{can("activity") && <button type="button" className="admin-secondary" onClick={() => { setActivityUser({ id: String(user.id), name: user.name || "", email: user.email || "" }); setTab("Activity"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Activity</button>}{user.emailVerified ? <button type="button" className="admin-secondary" onClick={() => { creditRef.current?.pick(String(user.id)); document.querySelector(".admin-wallet-credit")?.scrollIntoView({ behavior: "smooth" }); }}>Credit</button> : <small className="admin-help-text" title="Only verified users can receive credit">Not verified</small>}{user.banned ? <button type="button" className="admin-secondary" onClick={() => unbanUser(user)}>Unban</button> : <button type="button" className="admin-secondary is-warning" onClick={() => banUser(user)}>Ban</button>}<button type="button" className="admin-danger" onClick={() => deleteUser(user)}>Delete</button></div>}</td></tr>)}</tbody></table></div><Pagination page={usersShown.current} pages={usersShown.pages} total={users.length} perPage={USERS_PER_PAGE} label="Users pages" onPage={setUserPage} /></section></>}
         {tab === "Activity" && can("activity") && <AdminActivity key={activityUser?.id || "all"} api={api} focusUser={activityUser} />}
         {tab === "Coupons" && can("coupons") && <AdminCoupons api={api} products={products} />}
         {tab === "Reviews" && can("reviews") && <section className="admin-card"><h2>Product comments <small>({reviews.length})</small></h2><div className="admin-review-list">{reviews.map((review) => <article className="admin-review-card" key={`${review.productId}:${review.id}`}><header><div><strong>{review.productName}</strong><span>{review.userName} · {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} · ♥ {review.likeCount}</span></div><time>{review.createdAt ? new Date(review.createdAt).toLocaleString() : "—"}</time></header><p>{review.comment || <em className="admin-review-rating-only">Rating only, no written feedback</em>}</p><form className="admin-review-reply" onSubmit={(event) => saveReviewReply(event, review)}><label>Admin reply<textarea name="reply" rows={3} maxLength={1500} defaultValue={review.adminReply || ""} placeholder="Write a reply to this comment…" /></label><button type="submit" className="admin-secondary">Save reply</button><button type="button" className="admin-delete" onClick={() => deleteReview(review)}>Delete comment</button></form>{review.adminReply && <small className="admin-review-replied-by">Replied by {review.adminEmail || "admin"}{review.repliedAt ? ` · ${new Date(review.repliedAt).toLocaleString()}` : ""}</small>}</article>)}{!reviews.length && <p className="admin-empty">No product comments yet.</p>}</div></section>}
         {tab === "Product history" && can("product_history") && <section className="admin-card"><h2>Product activity <small>({productActivity?.length || 0})</small></h2><p>Product add, edit, delete, stock renewal, and cancellation events, with the admin and exact time.</p><div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>Product</th><th>Action</th><th>Admin</th><th>Details</th><th>Date and time</th></tr></thead><tbody>{(productActivity || []).map((entry) => <tr key={entry._id}><td>{entry.productName}</td><td>{({ added: "Added", edited: "Edited", deleted: "Deleted", stock_renewed: "Stock renewed", codes_added: "Codes added", order_cancelled: "Order cancelled — stock returned" })[entry.action] || entry.action}</td><td>{entry.adminEmail}</td><td>{entry.details || "—"}</td><td>{entry.createdAt ? new Date(entry.createdAt).toLocaleString() : "—"}</td></tr>)}</tbody></table>{!productActivity?.length && <p className="admin-empty">No product activity recorded yet.</p>}</div></section>}
         {tab === "Blogs" && can("blogs") && <AdminBlogs api={api} />}
+        {tab === "SEO" && can("seo") && <AdminSeo api={api} />}
         {tab === "Admins" && can("admins") && <AdminAccess api={api} admins={admins} access={access} onChanged={(text) => { setError(""); setMessage(text); return refresh(true); }} />}
       </>}
     </div>
@@ -489,31 +589,7 @@ export function AdminDashboard() {
 }
 
 const ORDERS_PER_PAGE = 20;
-const PAGE_BUTTONS = 10;
-
-// Page numbers to show: at most PAGE_BUTTONS, in a window that moves with the current page.
-function pageWindow(page, pages) {
-  const first = Math.max(1, Math.min(page - Math.floor(PAGE_BUTTONS / 2), pages - PAGE_BUTTONS + 1));
-  return Array.from({ length: Math.min(PAGE_BUTTONS, pages) }, (_, index) => first + index);
-}
-
-function Pagination({ page, pages, total, onPage }) {
-  if (pages <= 1) return null;
-  const from = (page - 1) * ORDERS_PER_PAGE + 1;
-  const to = Math.min(total, page * ORDERS_PER_PAGE);
-  const jump = (next) => onPage(Math.max(1, Math.min(pages, next)));
-  return <nav className="admin-pagination" aria-label="Orders pages">
-    <span className="admin-pagination-info">Showing <b>{from}–{to}</b> of <b>{total}</b></span>
-    <div className="admin-pagination-pages">
-      <button type="button" onClick={() => jump(1)} disabled={page === 1} aria-label="First page">«</button>
-      <button type="button" onClick={() => jump(page - 1)} disabled={page === 1} aria-label="Previous page">‹</button>
-      {pageWindow(page, pages).map((number) => <button type="button" key={number} className={number === page ? "is-current" : ""} aria-current={number === page ? "page" : undefined} onClick={() => jump(number)}>{number}</button>)}
-      <button type="button" onClick={() => jump(page + 1)} disabled={page === pages} aria-label="Next page">›</button>
-      <button type="button" onClick={() => jump(pages)} disabled={page === pages} aria-label="Last page">»</button>
-    </div>
-  </nav>;
-}
-
+const USERS_PER_PAGE = 20;
 // Delivered codes or proxy lines: the first one with a copy button, the rest folded away.
 function DeliveredCodes({ codes }) {
   const [copied, setCopied] = useState("");
@@ -528,11 +604,9 @@ function DeliveredCodes({ codes }) {
   </div>;
 }
 
-function OrderTable({ orders, onMarkPaid, onCancel, onHold, onDelete, supplierProps, emptyText = "No orders yet." }) {
+function OrderTable({ orders, onMarkPaid, onCancel, onHold, onDelete, supplierProps, perPage = ORDERS_PER_PAGE, emptyText = "No orders yet." }) {
   const [page, setPage] = useState(1);
-  const pages = Math.max(1, Math.ceil(orders.length / ORDERS_PER_PAGE));
-  const current = Math.min(page, pages);
-  const shown = orders.slice((current - 1) * ORDERS_PER_PAGE, current * ORDERS_PER_PAGE);
+  const { pages, current, rows: shown } = paginate(orders, page, perPage);
   const pendingAction = (order) => <>
     <button type="button" className="admin-confirm" onClick={() => onMarkPaid(order)}>{order.source === "myproxyapi" ? "Confirm & order proxy" : "Confirm & deliver"}</button>
     {onCancel && <button type="button" className="admin-cancel-order" onClick={() => onCancel(order)}>Decline & restock</button>}
@@ -545,24 +619,24 @@ function OrderTable({ orders, onMarkPaid, onCancel, onHold, onDelete, supplierPr
       const held = order.onHold && order.status === "pending";
       const statusLabel = order.source === "myproxyapi" && order.status === "processing" ? (order.supplierError ? "Paid — delivery failed" : "Paid — ordering proxies") : order.source === "myproxyapi" && order.status === "paid" && order.supplierDeliveryPending ? "Paid — waiting for proxies" : order.status === "cancelled" && order.paymentFailure ? "Payment failed" : order.status === "cancelled" ? "Cancelled" : held ? "On hold" : order.status === "pending" ? "Pending" : order.status === "paid" ? "Paid" : order.status;
       return <tr key={order._id} className={held ? "is-held" : undefined}>
-        <td className="admin-order-id"><strong>#{String(order._id).slice(-7).toUpperCase()}</strong><small>{order.invoiceId}</small><small>{new Date(order.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</small></td>
-        <td className="admin-order-customer"><span className="admin-order-name">{order.userName || "—"}{telegram && <span className="admin-api-tag admin-telegram-tag">Telegram</span>}</span><small title={order.userEmail}>{telegram ? `Telegram ID ${String(order.userId).slice(9)}` : order.userEmail}</small></td>
-        <td className="admin-order-product"><span className="admin-order-name">{order.productName}{order.source === "myproxyapi" && <span className="admin-api-tag">API</span>}{order.renewOf && <span className="admin-api-tag">Renewal</span>}</span><small title={order.variantName || order.codeNumber}>{order.variantName || order.codeNumber}</small></td>
-        <td className="admin-order-amount"><strong>{order.currency} {Number(order.amount).toFixed(2)}</strong><small>Qty {order.quantity || 1}{order.discount > 0 ? ` · ${order.couponCode} −${Number(order.discount).toFixed(2)}` : ""}</small>{order.paymentMethod && <span className={`admin-pay-method is-${order.paymentMethod}`}>{PAYMENT_METHOD_LABEL[order.paymentMethod] || order.paymentMethod}{order.cryptomusPayerCurrency ? ` · ${order.cryptomusPayerCurrency}` : ""}{order.paymentMethod === "zinipay" && order.zinipayPaymentChannel ? ` · ${CHANNEL_LABEL[order.zinipayPaymentChannel] || order.zinipayPaymentChannel}` : ""}</span>}</td>
-        <td className="admin-order-status"><span className={`order-status order-status-${order.status}${order.paymentFailure ? " is-failed" : ""}${held ? " is-held" : ""}`}>{statusLabel}</span>
+        <td className="admin-order-id" data-label="Order"><strong>#{String(order._id).slice(-7).toUpperCase()}</strong><small>{order.invoiceId}</small><small>{new Date(order.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</small></td>
+        <td className="admin-order-customer" data-label="Customer"><span className="admin-order-name">{order.userName || "—"}{telegram && <span className="admin-api-tag admin-telegram-tag">Telegram</span>}</span><small title={order.userEmail}>{telegram ? `Telegram ID ${String(order.userId).slice(9)}` : order.userEmail}</small></td>
+        <td className="admin-order-product" data-label="Product"><span className="admin-order-name">{order.productName}{order.source === "myproxyapi" && <span className="admin-api-tag">API</span>}{order.renewOf && <span className="admin-api-tag">Renewal</span>}</span><small title={order.variantName || order.codeNumber}>{order.variantName || order.codeNumber}</small></td>
+        <td className="admin-order-amount" data-label="Amount"><strong>{order.currency} {Number(order.amount).toFixed(2)}</strong><small>Qty {order.quantity || 1}{order.discount > 0 ? ` · ${order.couponCode} −${Number(order.discount).toFixed(2)}` : ""}</small>{order.paymentMethod && <span className={`admin-pay-method is-${order.paymentMethod}`}>{PAYMENT_METHOD_LABEL[order.paymentMethod] || order.paymentMethod}{order.cryptomusPayerCurrency ? ` · ${order.cryptomusPayerCurrency}` : ""}{order.paymentMethod === "zinipay" && order.zinipayPaymentChannel ? ` · ${CHANNEL_LABEL[order.zinipayPaymentChannel] || order.zinipayPaymentChannel}` : ""}</span>}</td>
+        <td className="admin-order-status" data-label="Status"><span className={`order-status order-status-${order.status}${order.paymentFailure ? " is-failed" : ""}${held ? " is-held" : ""}`}>{statusLabel}</span>
           {held && order.holdReason && <small className="admin-hold-reason" title={order.holdReason}>{order.holdReason}{order.heldBy && order.heldBy !== "system" ? ` · by ${order.heldBy}` : ""}</small>}
           {order.paymentFailure && <small className="admin-payment-failure" title={order.paymentFailure}>{order.paymentFailure}</small>}
           {order.cryptomusTxid && <small className="admin-txid" title={order.cryptomusTxid}>Tx {order.cryptomusTxid}</small>}
           {order.binanceTransactionId && <small className="admin-txid" title={order.binanceTransactionId}>Binance {order.binanceTransactionId}</small>}
         </td>
-        <td className="admin-order-delivery"><DeliveredCodes codes={codes} />{order.source === "myproxyapi" && supplierProps && <SupplierOrderActions order={order} {...supplierProps} />}</td>
-        <td className="admin-order-actions-cell"><div className="admin-order-actions">
+        <td className="admin-order-delivery" data-label="Delivery"><DeliveredCodes codes={codes} />{order.source === "myproxyapi" && supplierProps && <SupplierOrderActions order={order} {...supplierProps} />}</td>
+        <td className="admin-order-actions-cell" data-label="Actions"><div className="admin-order-actions">
           {order.status === "pending" && onMarkPaid && pendingAction(order)}
           {order.status === "paid" && <button type="button" className="admin-order-btn" onClick={() => downloadInvoicePdf(order)}>Invoice PDF</button>}
           {onDelete && order.status !== "processing" && <button type="button" className="admin-order-btn is-danger" onClick={() => onDelete(order)}>Delete</button>}
         </div></td>
       </tr>;
     })}</tbody></table>{!orders.length && <p className="admin-empty">{emptyText}</p>}</div>
-    <Pagination page={current} pages={pages} total={orders.length} onPage={(next) => { setPage(next); }} />
+    <Pagination page={current} pages={pages} total={orders.length} perPage={perPage} label="Orders pages" onPage={setPage} />
   </div>;
 }

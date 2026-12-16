@@ -10,6 +10,7 @@ import { zinipayWebhook } from "./controllers/zinipay.controller.js";
 import { cryptomusWebhook } from "./controllers/cryptomus.controller.js";
 import botRoutes from "./routes/bot.routes.js";
 import blogRoutes from "./routes/blog.routes.js";
+import seoRoutes from "./routes/seo.routes.js";
 
 const app = express();
 
@@ -22,7 +23,8 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    // x-captcha-response carries the Turnstile token on email sign-in and sign-up.
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-captcha-response");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS");
   }
   if (req.method === "OPTIONS") return res.sendStatus(origin === config.frontendOrigin ? 204 : 403);
@@ -47,11 +49,14 @@ app.post("/api/payments/cryptomus/webhook", express.json({ limit: "64kb" }), cry
 // Better Auth needs the raw request stream, so JSON parsing is applied after its handler.
 // Blog posts are long text, so their admin routes accept larger bodies; the parser below then skips them.
 app.use("/api/admin/blogs", express.json({ limit: "256kb" }));
+// Page text written in Admin → SEO can be long too.
+app.use("/api/admin/seo", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "16kb" }));
 // Telegram bot bridge: local requests with the bot secret only (see routes/bot.routes.js).
 app.use("/api/bot", botRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/blogs", blogRoutes);
+app.use("/api/seo", seoRoutes);
 app.use("/api", storeRoutes);
 app.use("/api/admin", adminRoutes);
 app.use((_req, res) => res.status(404).json({ error: "Route not found." }));

@@ -1,8 +1,9 @@
 // Builds styles/theme-dark.css from styles/globals.css.
 //   node scripts/build-dark-theme.mjs   (npm run theme:light runs it too)
-// globals.css is designed on near-black navy. Dark mode should be a softer charcoal/ash instead, so this
-// writes every background declaration again under html[data-theme="dark"], with solid near-black navy
-// colours lifted to charcoal grey. Blue artwork, accent fills and see-through veils are left as they are.
+// globals.css is designed on near-black navy. Dark mode uses a deep navy taken from the logo's
+// blue #0052b4 (background #07111f, cards #0c1a30), so this writes every background declaration again under html[data-theme="dark"],
+// with solid dark, weakly coloured backgrounds (greys and greyish navies) moved onto that navy.
+// Blue artwork, accent fills and see-through veils are left as they are.
 // Every background declaration is repeated (changed or not) so :hover / .is-selected rules keep beating
 // base rules exactly as they do in globals.css.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,7 +17,7 @@ const TARGET = resolve(root, "styles/theme-dark.css");
 const SCOPE = 'html[data-theme="dark"]';
 
 // Page background and card surface. Change these to retune dark mode.
-const ASH = { background: "#1f2125", surface: "#272a30", header: "#232529" };
+const ASH = { background: "#07111f", surface: "#0c1a30", header: "#091628" };
 
 const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
 function parseColor(text) {
@@ -46,13 +47,14 @@ function fromHsl(h, s, l) {
   return [r, g, b].map((v) => Math.round((v + m) * 255));
 }
 
-// Solid, dark, not strongly coloured → charcoal/ash with a faint cool tint. Everything else unchanged.
+// Solid, dark, not strongly coloured → the palette's indigo-navy (hue 236°), keeping how light or dark it
+// was relative to the page (#07111f) and cards (#0c1a30). Everything else unchanged.
 function toAsh(match) {
   const color = parseColor(match);
   if (!color || color[3] < 0.75) return match;
   const [h, s, l] = toHsl(color);
   if (l >= 0.22 || s >= 0.55) return match;
-  const [r, g, b] = fromHsl(h, Math.min(s, 0.07), 0.09 + l * 0.75);
+  const [r, g, b] = fromHsl(236, 0.55, Math.min(0.2, 0.03 + l * 0.95));
   return color[3] >= 0.999 ? `rgb(${r} ${g} ${b})` : `rgb(${r} ${g} ${b} / ${+(color[3] * 100).toFixed(1)}%)`;
 }
 
@@ -105,13 +107,16 @@ const GLASS_CARDS = [".popular-product-card", ".store-product-card", ".proxy-pla
 const inDark = (selectors) => selectors.map((s) => `${SCOPE} ${s}`).join(", ");
 const CARD_TEXT = `
 ${inDark(GLASS_CARDS)} { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
+/* Palette cards (#0c1a30) instead of the off-white glass, which turns grey on navy. */
+${inDark(GLASS_CARDS)} { border-color: rgb(140 150 240 / 15%); background: linear-gradient(180deg, rgb(18 21 63 / 94%), rgb(12 26 48 / 94%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 2px 0 rgb(0 0 0 / 30%), 0 16px 32px rgb(0 0 0 / 34%); }
+${inDark(GLASS_CARDS.map((s) => `${s}:hover`))} { border-color: rgb(61 138 232 / 55%); background: linear-gradient(180deg, rgb(22 25 75 / 96%), rgb(17 19 57 / 96%)); }
 ${inDark([".proxy-plan-price", ".proxy-plan-card ul li::before", ".catalog-home-cta"])} { color: #d3e0ff; }
 ${inDark([".proxy-plan-price small", ".proxy-plan-per-ip", ".proxy-type-card small", ".store-product-category", ".store-product-rating small", ".service-card > p", ".overview-service-card p", ".overview-service-number", ".benefit-card p", ".trust-feature p", ".catalog-product-description", ".product-rating", ".product-rating i", ".store-product-rating i"])} { color: #e6e9f0; }
 ${inDark([".proxy-plan-card ul", ".popular-product-name", ".service-card-footer", ".store-product-info h2", ".store-product-price"])} { color: #f7f8fb; }
 /* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
-${inDark([".hero .benefit-card", ".hero .benefit-card:hover"])} { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+${inDark([".hero .benefit-card", ".hero .benefit-card:hover"])} { background: rgb(12 26 48 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 /* Landing-page cards: icons in the same pale-blue box as the proxy-type cards. */
-${SCOPE} .service-icon, ${SCOPE} .benefit-icon, ${SCOPE} .overview-service-icon, ${SCOPE} .trust-feature-icon { border: 0; background: rgb(86 135 255 / 14%); color: #82a5ff; box-shadow: none; }
+${SCOPE} .service-icon, ${SCOPE} .benefit-icon, ${SCOPE} .overview-service-icon, ${SCOPE} .trust-feature-icon { border: 0; background: rgb(61 138 232 / 16%); color: #8aa6f2; box-shadow: none; }
 `;
 
 const extras = CARD_TEXT + `

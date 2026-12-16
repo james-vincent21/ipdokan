@@ -9,6 +9,7 @@ import { DEFAULT_SERVICE_FEE_PERCENT } from "@/lib/service-fee";
 import { CouponRedeem, checkoutCharge, couponWorksIn, newCheckoutId } from "@/lib/coupon";
 import { onCartChange, readCart, writeCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
+import { categoryHref } from "@/lib/proxy-links";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -66,16 +67,18 @@ function formatPrice(amount, currency) {
   catch { return `${currency} ${Number(amount).toFixed(2)}`; }
 }
 
-export function CheckoutPage() {
-  const [products, setProducts] = useState([]);
+// Product pages pass the product list (rendered on the server, so the product is in the HTML),
+// the product id (the address may be a slug), the page heading and the SEO text shown under the product.
+export function CheckoutPage({ initialProducts = null, productId: pageProductId = "", heading = null, children = null }) {
+  const [products, setProducts] = useState(initialProducts || []);
   const [cart, setCart] = useState([]);
-  const [productId, setProductId] = useState("");
+  const [productId, setProductId] = useState(pageProductId);
   const [productName, setProductName] = useState("");
   const [variantId, setVariantId] = useState("");
   const [locationId, setLocationId] = useState("");
-  const [isProductPage, setIsProductPage] = useState(false);
+  const [isProductPage, setIsProductPage] = useState(Boolean(pageProductId));
   const [quantity, setQuantity] = useState("1");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProducts);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [deliveredOrders, setDeliveredOrders] = useState([]);
@@ -107,8 +110,8 @@ export function CheckoutPage() {
   }, [chooser, paymentMethods]);
 
   useEffect(() => {
-    const pathProductId = window.location.pathname.match(/^\/product\/([^/]+)/)?.[1] || "";
-    setProductId(new URLSearchParams(window.location.search).get("product") || pathProductId);
+    const pathProductId = pageProductId || window.location.pathname.match(/^\/product\/([^/]+)/)?.[1] || "";
+    setProductId(pageProductId || new URLSearchParams(window.location.search).get("product") || pathProductId);
     setIsProductPage(Boolean(pathProductId));
     setProductName(new URLSearchParams(window.location.search).get("name") || "");
     setCart(readCart());
@@ -127,7 +130,7 @@ export function CheckoutPage() {
       if (Number.isFinite(result.serviceFeePercent)) setServiceFeePercent(result.serviceFeePercent);
     }).catch(() => setPaymentMode("disabled"));
     if (new URLSearchParams(window.location.search).get("payment") === "cancelled") setError("Payment was cancelled. No money was charged.");
-  }, []);
+  }, [pageProductId]);
 
 
   useEffect(() => {
@@ -415,10 +418,12 @@ export function CheckoutPage() {
   return <main className="checkout-page">
     {chooser && <PaymentChooser methods={hostedMethods} amounts={chooserAmounts(chooser)} feePercent={serviceFeePercent} couponCode={coupon?.code || ""} walletBalance={walletBalance} busy={busy} onClose={() => setChooser("")} onChoose={(method) => (chooser === "product" ? purchaseProduct(method) : placeOrders(method))} />}
     <div className="checkout-shell">
-      <header className="checkout-heading"><span className="auth-kicker">IP DOKAN STORE</span><h1>{isProductPage ? "Product details" : "Checkout"}</h1><p>{isProductPage ? "Review product details, choose a plan, and add your quantity." : "Review your cart and place the order."}</p></header>
+      {/* On a product page the H1 is the product name; "Checkout" is only the cart page's heading. */}
+      {heading ? <header className="checkout-heading is-product"><span className="auth-kicker">IP DOKAN STORE</span><h1>{heading.h1}</h1>{heading.intro && <p>{heading.intro}</p>}</header>
+        : <header className="checkout-heading"><span className="auth-kicker">IP DOKAN STORE</span><h1>{isProductPage ? selectedProduct?.name || "Product details" : "Checkout"}</h1><p>{isProductPage ? "Review product details, choose a plan, and add your quantity." : "Review your cart and place the order."}</p></header>}
       {message && <p className="admin-notice" role="status">{message}</p>}
       {deliveredOrders.length > 0 && <section className="admin-card checkout-delivery-card" aria-label="Delivered secret codes and invoices"><h2>Payment complete — your secret code and invoice</h2>{deliveredOrders.map((order) => <article key={order.id}><strong>{order.productName}{order.variantName ? ` — ${order.variantName}` : ""}</strong>{order.deliveredCodes.map((code) => <code className="delivered-code" key={code}>{code}</code>)}<p>Invoice ID: {order.invoiceId}</p><button type="button" className="invoice-download" onClick={() => { if (!downloadInvoicePdf(order, { name: order.userName, email: order.userEmail })) setError("Allow pop-ups to download your invoice as a PDF."); }}>Download invoice PDF</button></article>)}</section>}
-      {loading ? <ProductsLoader /> : isProductPage ? selectedProduct ? <><nav className="product-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{selectedProduct.brand && selectedProduct.brand.toLowerCase() !== selectedProduct.name.toLowerCase() ? <><a href={`/catalog?brand=${encodeURIComponent(selectedProduct.brand)}`}>{selectedProduct.brand}</a><span>/</span></> : <><a href={`/catalog?category=${encodeURIComponent(selectedProduct.category || "Other")}`}>{selectedProduct.category || "Products"}</a><span>/</span></>}<strong>{selectedProduct.name}</strong></nav><section className="product-detail-layout">
+      {loading ? <ProductsLoader /> : isProductPage ? selectedProduct ? <><nav className="product-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{selectedProduct.brand && selectedProduct.brand.toLowerCase() !== selectedProduct.name.toLowerCase() ? <><a href={`/catalog?brand=${encodeURIComponent(selectedProduct.brand)}`}>{selectedProduct.brand}</a><span>/</span></> : <><a href={categoryHref(selectedProduct.category || "Other")}>{selectedProduct.category || "Products"}</a><span>/</span></>}<strong>{selectedProduct.name}</strong></nav><section className="product-detail-layout" id="order">
         <div className="product-detail-side">
           <div className="product-detail-image">{Number(selectedProduct.discountPercent) > 0 && <span className="store-product-discount">-{selectedProduct.discountPercent}%</span>}{selectedProduct.imageUrl ? <img src={selectedProduct.imageUrl} alt={selectedProduct.name} /> : <span className="store-product-placeholder">{selectedProduct.name?.trim()?.charAt(0).toUpperCase() || "P"}</span>}</div>
           <p className="admin-card product-detail-description">{selectedProduct.description || "Product details and plan options."}</p>
@@ -471,6 +476,7 @@ export function CheckoutPage() {
           {!reviews.length && <p className="product-reviews-empty">No customer comments yet.</p>}
         </div>
       </section>
+      {children}
       </> : <p className="checkout-select-hint">This product is unavailable or no longer in the catalog.</p> :       <div className="checkout-layout">
         <section className="admin-card checkout-cart-card"><div className="checkout-cart-heading"><h2>Your cart</h2><span>{cart.reduce((sum, item) => sum + item.quantity, 0)} item(s)</span></div>
           {cart.length ? <><div className="checkout-cart-list">{cart.map((item) => <article className="checkout-cart-item" key={`${item.productId}:${item.variantId || "default"}:${item.locationId || ""}:${item.protocol || ""}:${item.renewOrderId || ""}`}>

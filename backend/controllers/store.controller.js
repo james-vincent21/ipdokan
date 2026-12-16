@@ -76,7 +76,7 @@ function getInvoiceId(order) {
 }
 
 // `locationOptions`: the supplier cities a buyer can pick for plans without a fixed location.
-function publicProduct(product, locationOptions = []) {
+export function publicProduct(product, locationOptions = []) {
   // Supplier products have no local stock: each plan can be bought up to SUPPLIER_MAX_QUANTITY at a time.
   const fromSupplier = product.source === "myproxyapi";
   const variants = sortVariantsBySize(product.variants || []).map((variant) => ({
@@ -97,6 +97,7 @@ function publicProduct(product, locationOptions = []) {
   const available = variants.length ? variants.reduce((sum, variant) => sum + variant.available, 0) : product.codes.filter((item) => item.status === "available").length;
   return {
     id: product._id,
+    slug: product.slug || "",
     name: product.name,
     description: product.description,
     codeNumber: product.codeNumber,

@@ -135,14 +135,27 @@ function scopeSelector(selector) {
 const LIGHT_EXTRAS = `
 ${SCOPE} {
   color-scheme: light;
-  --background: #f3f5fa;
+  --background: #f6f7fd;
   --surface: #ffffff;
-  --foreground: #101828;
+  --foreground: #0f172a;
   --muted: #55627a;
-  --blue: #2f6bff;
-  --blue-hover: #1f5af0;
+  --blue: #0052b4;
+  --blue-hover: #003d8f;
   --line: rgb(15 23 42 / 11%);
 }
+/* Logo orange (#e8690b) is too light for text on white: on light, the heading gradient runs navy → logo blue → deep blue. */
+${SCOPE} .hero h1 span { background: linear-gradient(95deg, #0f172a 8%, #0052b4 50%, #003d8f); background-clip: text; -webkit-background-clip: text; }
+/* Homepage hero copy sits over the dark server image in both color themes. */
+${SCOPE} .hero h1 { color: #fff; text-shadow: 0 2px 18px rgb(0 9 29 / 85%); }
+${SCOPE} .hero h1 span { background: linear-gradient(95deg, #fff 8%, #b9d7ff 52%, #ffe08a); background-clip: text; -webkit-background-clip: text; }
+${SCOPE} .hero-description, ${SCOPE} .hero .trust-row { color: #f5f8ff; text-shadow: 0 2px 12px rgb(0 7 24 / 95%); }
+${SCOPE} .hero .trust-highlight { color: #fff; }
+${SCOPE} .hero .button-secondary { border-color: rgb(255 255 255 / 55%); background: rgb(5 14 37 / 78%); color: #fff; }
+${SCOPE} .hero .hero-kicker { border-color: rgb(0 145 255 / 55%); background: rgb(2 22 55 / 88%); color: #f4f8ff; }
+${SCOPE} .hero .hero-tags a { border-color: rgb(74 150 255 / 38%); background: rgb(5 20 48 / 88%); color: #eaf3ff; }
+${SCOPE} .hero .benefit-card, ${SCOPE} .hero .benefit-card:hover { border-color: rgb(77 137 230 / 32%); background: rgb(4 19 48 / 86%); }
+${SCOPE} .hero .benefit-card h2 { color: #f4f8ff; }
+${SCOPE} .hero .benefit-card p { color: #c2d2ec; }
 /* The logo has white lettering: show it dark, keep its blue. */
 ${SCOPE} .brand-logo, ${SCOPE} .footer-logo img, ${SCOPE} .pl-logo { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
 /* Icon inside the selected (blue) proxy type card stays white. */
@@ -154,23 +167,23 @@ ${SCOPE} .trust-feature { color: var(--foreground); }
 /* Letters on the coloured chat avatars in the phone animation stay white. */
 ${SCOPE} .tg-avatar { color: #fff; }
 /* Proxy settings: the logo's teal is too pale as text on white, so links use the logo's dark blue. */
-${SCOPE} .profile-proxy-settings-link { color: #1f3fd6; }
-${SCOPE} .profile-kind-link { color: #1f3fd6; }
+${SCOPE} .profile-proxy-settings-link { color: #0052b4; }
+${SCOPE} .profile-kind-link { color: #0052b4; }
 ${SCOPE} .profile-kind-tabs button.is-active, ${SCOPE} .profile-kind-tabs button.is-active small { color: #fff; }
 /* The Telegram avatar shows the white-lettered logo: keep its circle dark blue. */
 ${SCOPE} .telegram-profile-logo, ${SCOPE} .tg-avatar-bot { background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%); }
 /* Glass product cards in light mode: off-white at 30% with a white top edge and a soft blue-grey shadow. */
 ${SCOPE} .popular-product-card, ${SCOPE} .store-product-card, ${SCOPE} .proxy-plan-card, ${SCOPE} .proxy-type-card:not(.is-selected), ${SCOPE} .benefit-card, ${SCOPE} .service-card, ${SCOPE} .overview-service-card, ${SCOPE} .trust-feature { border: 1px solid rgb(255 255 255 / 90%); background: rgb(245 242 235 / 30%); box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgb(140 155 190 / 35%), 0 4px 0 rgb(140 155 190 / 25%), 0 6px 0 rgb(140 155 190 / 15%), 0 16px 30px rgb(40 70 140 / 14%); }
-${SCOPE} .popular-product-card:hover, ${SCOPE} .store-product-card:hover, ${SCOPE} .proxy-type-card:not(.is-selected):hover, ${SCOPE} .benefit-card:hover, ${SCOPE} .service-card:hover, ${SCOPE} .overview-service-card:hover, ${SCOPE} .trust-feature:hover { background: rgb(245 242 235 / 30%); border-color: rgb(47 107 255 / 35%); box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgb(120 145 200 / 40%), 0 5px 0 rgb(120 145 200 / 28%), 0 8px 0 rgb(120 145 200 / 16%), 0 26px 40px rgb(47 107 255 / 20%); }
-${SCOPE} .proxy-plan-card.is-selected { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), inset 0 1px 0 #fff, 0 14px 34px rgb(47 107 255 / 16%); }
+${SCOPE} .popular-product-card:hover, ${SCOPE} .store-product-card:hover, ${SCOPE} .proxy-type-card:not(.is-selected):hover, ${SCOPE} .benefit-card:hover, ${SCOPE} .service-card:hover, ${SCOPE} .overview-service-card:hover, ${SCOPE} .trust-feature:hover { background: rgb(245 242 235 / 30%); border-color: rgb(0 82 180 / 35%); box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgb(120 145 200 / 40%), 0 5px 0 rgb(120 145 200 / 28%), 0 8px 0 rgb(120 145 200 / 16%), 0 26px 40px rgb(0 82 180 / 20%); }
+${SCOPE} .proxy-plan-card.is-selected { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), inset 0 1px 0 #fff, 0 14px 34px rgb(0 82 180 / 16%); }
 /* Hero IP lookup: a white input and copy button, white text on the blue Search button. */
 ${SCOPE} .hero-lookup-form input, ${SCOPE} .hero-lookup-copy { background: #fff; }
-${SCOPE} .hero-lookup-form input:focus { box-shadow: 0 0 0 3px rgb(57 119 255 / 18%); }
+${SCOPE} .hero-lookup-form input:focus { box-shadow: 0 0 0 3px rgb(0 82 180 / 18%); }
 ${SCOPE} .hero-lookup-form .button { color: #fff; }
 /* Hero background city: white buildings and racks with blue outlines. */
-${SCOPE} .hero-city-body { fill: #fff; stroke: rgb(47 107 255 / 45%); }
-${SCOPE} .hero-city-unit { fill: rgb(57 119 255 / 10%); stroke: rgb(47 107 255 / 35%); }
-${SCOPE} .hero-city-window { fill: rgb(57 119 255 / 14%); }
+${SCOPE} .hero-city-body { fill: #fff; stroke: rgb(0 82 180 / 45%); }
+${SCOPE} .hero-city-unit { fill: rgb(0 82 180 / 10%); stroke: rgb(0 82 180 / 35%); }
+${SCOPE} .hero-city-window { fill: rgb(0 82 180 / 14%); }
 ${SCOPE} .hero-city-window.is-lit { fill: #ffb938; }
 /* Hero cards: frosted and mostly opaque so their text stays readable. */
 ${SCOPE} .hero .benefit-card, ${SCOPE} .hero .benefit-card:hover { background: rgb(255 255 255 / 86%); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }

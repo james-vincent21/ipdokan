@@ -11,6 +11,7 @@
     "backend:start": "node backend/server.js",
     "worker:dev": "node --watch backend/worker.js",
     "backend:seed-demo-admin": "node backend/scripts/seed-demo-admin.js",
+    "backend:seed-seo": "node backend/scripts/seed-seo.js",
     "theme:light": "node scripts/build-light-theme.mjs && node scripts/build-dark-theme.mjs"
   },
   "dependencies": {

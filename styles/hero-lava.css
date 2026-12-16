@@ -1,0 +1,6 @@
+/* Cursor fluid is layered over the artwork and below the copy and controls. */
+.hero-lava, .hero-lava-fallback { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-lava { display: block; }
+.hero-lava-fallback[hidden] { display: none; }
+.hero-lava-fallback { opacity: 0; background: radial-gradient(ellipse 100px 70px at var(--cursor-x, 50%) var(--cursor-y, 50%), rgb(232 218 255 / 48%), rgb(137 92 176 / 34%) 48%, transparent 100%), radial-gradient(ellipse 230px 185px at var(--cursor-x, 50%) var(--cursor-y, 50%), rgb(75 41 104 / 48%), transparent 76%); transition: opacity .2s ease; }
+.hero-lava-fallback.is-active { opacity: 1; }

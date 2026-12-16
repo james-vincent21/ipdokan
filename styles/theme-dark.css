@@ -6,20 +6,20 @@ html[data-theme="dark"] .site-header {
     background: transparent
 }
 html[data-theme="dark"] .site-header.is-scrolled {
-    background: rgb(48 50 55 / 75%)
+    background: rgb(20 23 68 / 75%)
 }
 html[data-theme="dark"] .nav-link:hover,
 html[data-theme="dark"] .nav-link.is-active {
     background: rgb(255 255 255 / 8%)
 }
 html[data-theme="dark"] .nav-currency-toggle {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .nav-currency-toggle button {
     background: transparent
 }
 html[data-theme="dark"] .nav-currency-toggle button.is-selected {
-    background: #2f63df
+    background: #0052b4
 }
 html[data-theme="dark"] .nav-search-trigger {
     background: transparent
@@ -55,19 +55,19 @@ html[data-theme="dark"] .auth-overlay {
     background: rgb(3 7 14 / 72%)
 }
 html[data-theme="dark"] .auth-modal {
-    background: rgb(39 40 45)
+    background: rgb(14 16 49)
 }
 html[data-theme="dark"] .auth-mode-switch {
-    background: rgb(34 36 39)
+    background: rgb(11 13 39)
 }
 html[data-theme="dark"] .auth-mode-switch button {
     background: transparent
 }
 html[data-theme="dark"] .auth-mode-switch button.is-active {
-    background: rgb(53 56 61)
+    background: rgb(23 27 79)
 }
 html[data-theme="dark"] .auth-form input {
-    background: rgb(34 36 39)
+    background: rgb(11 13 39)
 }
 html[data-theme="dark"] .auth-submit {
     background: var(--blue)
@@ -86,17 +86,17 @@ html[data-theme="dark"] .profile-page {
     background: var(--background)
 }
 html[data-theme="dark"] .profile-panel {
-    background: linear-gradient(180deg, rgb(45 47 51), rgb(41 43 47))
+    background: linear-gradient(180deg, rgb(18 21 61), rgb(15 18 53))
 }
 html[data-theme="dark"] .profile-card {
-    background: linear-gradient(180deg, rgb(45 47 52), rgb(41 43 47))
+    background: linear-gradient(180deg, rgb(18 21 63), rgb(16 18 54))
 }
 html[data-theme="dark"] .profile-hero {
-    background: radial-gradient(circle at 100% 0%, rgb(57 119 255 / 22%), transparent 55%), linear-gradient(180deg, rgb(50 52 57), rgb(43 45 49))
+    background: radial-gradient(circle at 100% 0%, rgb(0 82 180 / 22%), transparent 55%), linear-gradient(180deg, rgb(21 24 72), rgb(17 19 58))
 }
 html[data-theme="dark"] .profile-identity > img,
 html[data-theme="dark"] .profile-identity > span {
-    background: linear-gradient(135deg, #3977ff, #6b4dff)
+    background: linear-gradient(135deg, #0052b4, #6b4dff)
 }
 html[data-theme="dark"] .profile-stats div {
     background: rgb(8 12 22 / 45%)
@@ -105,10 +105,10 @@ html[data-theme="dark"] .profile-notice {
     background: rgb(237 179 76 / 8%)
 }
 html[data-theme="dark"] .profile-order {
-    background: rgb(48 50 55)
+    background: rgb(20 23 69)
 }
 html[data-theme="dark"] .profile-code {
-    background: rgb(36 38 42)
+    background: rgb(13 15 44)
 }
 html[data-theme="dark"] .profile-code button {
     background: rgb(255 255 255 / 5%)
@@ -117,29 +117,29 @@ html[data-theme="dark"] .profile-code button:hover {
     background: rgb(255 255 255 / 10%)
 }
 html[data-theme="dark"] .proxy-settings {
-    background: rgb(36 38 42)
+    background: rgb(13 15 44)
 }
 html[data-theme="dark"] .proxy-settings::before {
-    background: linear-gradient(90deg, #1f3fd6, #2a6dff 45%, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4 45%, #e8690b)
 }
 html[data-theme="dark"] .profile-proxy-settings h2::after,
 html[data-theme="dark"] .admin-proxy-settings h2::after {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #0052b4, #e8690b)
 }
 html[data-theme="dark"] .proxy-settings-save {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .proxy-settings-save:hover {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .pay-option-logo.is-binance {
-    background: rgb(41 42 47)
+    background: rgb(15 18 53)
 }
 html[data-theme="dark"] .binance-pay-card {
-    background: linear-gradient(180deg, rgb(45 47 52), rgb(41 43 47))
+    background: linear-gradient(180deg, rgb(18 21 63), rgb(16 18 54))
 }
 html[data-theme="dark"] .binance-pay-logo {
-    background: rgb(41 42 47)
+    background: rgb(15 18 53)
 }
 html[data-theme="dark"] .binance-pay-qr {
     background: #fff
@@ -151,7 +151,7 @@ html[data-theme="dark"] .binance-pay-form input {
     background: rgb(255 255 255 / 4%)
 }
 html[data-theme="dark"] .proxy-settings-badge {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .admin-proxy-search input {
     background: rgb(255 255 255 / 4%)
@@ -166,7 +166,7 @@ html[data-theme="dark"] .proxy-protocol-select button {
     background: transparent
 }
 html[data-theme="dark"] .proxy-protocol-select button.is-selected {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .profile-signout {
     background: transparent
@@ -237,13 +237,13 @@ html[data-theme="dark"] .order-status-paid {
     background: rgb(60 195 132 / 10%)
 }
 html[data-theme="dark"] .delivered-code {
-    background: rgb(32 33 37)
+    background: rgb(7 17 31)
 }
 html[data-theme="dark"] .catalog-quantity input {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .catalog-order-message {
-    background: rgb(57 119 255 / 8%)
+    background: rgb(0 82 180 / 8%)
 }
 html[data-theme="dark"] .checkout-page {
     background: var(--background)
@@ -252,28 +252,28 @@ html[data-theme="dark"] .product-detail-image {
     background: linear-gradient(145deg, #f5f7fb, #dde5f1)
 }
 html[data-theme="dark"] .product-detail-info {
-    background: linear-gradient(145deg, rgb(43 45 50 / 96%), rgb(35 36 40 / 96%)) !important
+    background: linear-gradient(145deg, rgb(17 20 58 / 96%), rgb(12 14 41 / 96%)) !important
 }
 html[data-theme="dark"] .product-detail-category {
     background: rgb(112 143 231 / 10%)
 }
 html[data-theme="dark"] .product-detail-description {
-    background: linear-gradient(145deg, rgb(43 45 50 / 96%), rgb(35 36 40 / 96%)) !important
+    background: linear-gradient(145deg, rgb(17 20 58 / 96%), rgb(12 14 41 / 96%)) !important
 }
 html[data-theme="dark"] .product-payment-currency {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .product-payment-currency button {
     background: transparent
 }
 html[data-theme="dark"] .product-payment-currency button.is-selected {
-    background: #3978ef
+    background: #0052b4
 }
 html[data-theme="dark"] .pay-option {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .pay-option:not(:disabled):hover {
-    background: rgb(57 119 255 / 8%)
+    background: rgb(0 82 180 / 8%)
 }
 html[data-theme="dark"] .pay-option-logo.is-wallets {
     background: white
@@ -288,10 +288,10 @@ html[data-theme="dark"] .pay-option-logo .coin-eth {
     background: #627eea
 }
 html[data-theme="dark"] .product-detail-label select {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .product-variant-options button {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .product-variant-options button.is-selected {
     background: rgb(94 131 236 / 17%)
@@ -300,7 +300,7 @@ html[data-theme="dark"] .product-detail-stock {
     background: rgb(80 201 142 / 10%)
 }
 html[data-theme="dark"] .product-quantity-control > div {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .product-quantity-control button {
     background: transparent
@@ -313,7 +313,7 @@ html[data-theme="dark"] .product-review-form {
 }
 html[data-theme="dark"] .product-review-form select,
 html[data-theme="dark"] .product-review-form textarea {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .product-review {
     background: rgb(255 255 255 / 2%)
@@ -325,13 +325,13 @@ html[data-theme="dark"] .product-review-like.is-liked {
     background: rgb(244 96 133 / 10%)
 }
 html[data-theme="dark"] .product-review-admin-reply {
-    background: rgb(86 135 255 / 7%)
+    background: rgb(61 138 232 / 7%)
 }
 html[data-theme="dark"] .admin-review-card {
     background: rgb(255 255 255 / 2%)
 }
 html[data-theme="dark"] .admin-review-reply textarea {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .checkout-selected-product {
     background: rgb(255 255 255 / 2%)
@@ -343,10 +343,10 @@ html[data-theme="dark"] .checkout-placeholder {
 }
 html[data-theme="dark"] .checkout-product-picker select,
 html[data-theme="dark"] .admin-form select {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .checkout-cart-item > label input {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .checkout-remove {
     background: transparent
@@ -361,7 +361,7 @@ html[data-theme="dark"] .user-status.is-banned {
     background: rgb(239 68 68 / 14%)
 }
 html[data-theme="dark"] .user-status.is-admin {
-    background: rgb(57 119 255 / 16%)
+    background: rgb(0 82 180 / 16%)
 }
 html[data-theme="dark"] .admin-danger {
     background: rgb(239 68 68 / 12%)
@@ -395,7 +395,7 @@ html[data-theme="dark"] .admin-filter-bar {
 }
 html[data-theme="dark"] .admin-filter-bar input,
 html[data-theme="dark"] .admin-filter-bar select {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .admin-currency-toggle button {
     background: none
@@ -413,13 +413,13 @@ html[data-theme="dark"] .admin-profile-overlay {
     background: rgb(3 6 14 / 62%)
 }
 html[data-theme="dark"] .admin-profile {
-    background: rgb(38 39 43)
+    background: rgb(13 16 46)
 }
 html[data-theme="dark"] .admin-profile-close {
     background: rgb(255 255 255 / 4%)
 }
 html[data-theme="dark"] .admin-profile-avatar {
-    background: rgb(57 119 255 / 18%)
+    background: rgb(0 82 180 / 18%)
 }
 html[data-theme="dark"] .admin-profile-tag {
     background: rgb(255 255 255 / 7%)
@@ -428,7 +428,7 @@ html[data-theme="dark"] .admin-profile-tag.is-repeat {
     background: rgb(168 85 247 / 18%)
 }
 html[data-theme="dark"] .admin-profile-tag.is-first {
-    background: rgb(57 119 255 / 18%)
+    background: rgb(0 82 180 / 18%)
 }
 html[data-theme="dark"] .admin-profile-tag.is-verified {
     background: rgb(34 197 94 / 14%)
@@ -447,13 +447,13 @@ html[data-theme="dark"] .admin-profile-stats article {
     background: rgb(255 255 255 / 3%)
 }
 html[data-theme="dark"] .admin-profile-stats article.is-main {
-    background: linear-gradient(160deg, rgb(57 119 255 / 20%), rgb(57 119 255 / 6%))
+    background: linear-gradient(160deg, rgb(0 82 180 / 20%), rgb(0 82 180 / 6%))
 }
 html[data-theme="dark"] .admin-profile-filter button {
     background: none
 }
 html[data-theme="dark"] .admin-profile-filter button.is-active {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .admin-profile-products li {
     background: rgb(255 255 255 / 2.5%)
@@ -502,7 +502,7 @@ html[data-theme="dark"] .admin-pagination-pages button {
     background: rgb(255 255 255 / 3%)
 }
 html[data-theme="dark"] .admin-pagination-pages button.is-current {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .admin-hold-order {
     background: rgb(245 185 66 / 9%)
@@ -523,7 +523,7 @@ html[data-theme="dark"] .admin-crop-backdrop {
     background: rgb(3 7 14 / 78%)
 }
 html[data-theme="dark"] .admin-crop-dialog {
-    background: rgb(39 41 45)
+    background: rgb(14 16 49)
 }
 html[data-theme="dark"] .admin-crop-dialog > header button {
     background: transparent
@@ -533,7 +533,7 @@ html[data-theme="dark"] .admin-crop-stage {
 }
 html[data-theme="dark"] .admin-form input,
 html[data-theme="dark"] .admin-form textarea {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .admin-delete {
     background: rgb(255 80 80 / 8%)
@@ -545,13 +545,13 @@ html[data-theme="dark"] .hero::before {
     background: radial-gradient(ellipse 42% 35% at 50% 55%, rgb(39 79 200 / 28%), transparent 100%), radial-gradient(ellipse 30% 32% at 82% 70%, rgb(0 119 174 / 19%), transparent 100%), radial-gradient(ellipse 35% 33% at 20% 83%, rgb(75 48 184 / 17%), transparent 100%)
 }
 html[data-theme="dark"] .network-node {
-    background: linear-gradient(145deg, rgb(54 57 63 / 89%), rgb(37 39 42 / 84%))
+    background: linear-gradient(145deg, rgb(23 27 79 / 89%), rgb(13 15 44 / 84%))
 }
 html[data-theme="dark"] .server-rack i {
     background: linear-gradient(90deg, #1e3d79, #2452a6)
 }
 html[data-theme="dark"] .server-rack i::after {
-    background: #67e9ff
+    background: #e8690b
 }
 html[data-theme="dark"] .proxy-symbol {
     background: rgb(37 102 205 / 22%)
@@ -560,17 +560,18 @@ html[data-theme="dark"] .network-orb {
     background: #78dfff
 }
 html[data-theme="dark"] .hero-glow {
-    background: #2860e8
+    background: #0052b4
 }
 html[data-theme="dark"] .status-dot {
     background: #5d92ff
 }
 html[data-theme="dark"] .hero h1 span {
-    background: linear-gradient(95deg, #fff 12%, #adc5ff 60%, #76a4ff);
+    background: linear-gradient(95deg, #fff 8%, #3d8ae8 52%, #e8690b);
     background-clip: text
 }
-html[data-theme="dark"] .hero-tags span {
-    background: rgb(38 40 44 / 82%)
+html[data-theme="dark"] .hero-tags span,
+html[data-theme="dark"] .hero-tags a {
+    background: rgb(14 16 47 / 82%)
 }
 html[data-theme="dark"] .button-primary {
     background: var(--blue)
@@ -600,7 +601,7 @@ html[data-theme="dark"] .section-eyebrow > span {
     background: #6d9bff
 }
 html[data-theme="dark"] .popular-product-card {
-    background: rgb(39 40 45)
+    background: rgb(14 17 49)
 }
 html[data-theme="dark"] .popular-product-art {
     background: radial-gradient(ellipse at 50% 18%, #1594ed, transparent 45%), linear-gradient(135deg, #063579, #02153e 72%)
@@ -631,10 +632,10 @@ html[data-theme="dark"] .popular-product-art.xproxy {
     background: radial-gradient(ellipse at 50% 15%, #1579d8, transparent 49%), linear-gradient(135deg, #064c88, #07113d)
 }
 html[data-theme="dark"] .popular-product-buy {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .popular-product-card:hover .popular-product-buy {
-    background: #4b82ff
+    background: #003d8f
 }
 html[data-theme="dark"] .popular-product-art:has(> img) {
     background: #ffffff
@@ -653,10 +654,10 @@ html[data-theme="dark"] .catalog-tabs button {
 }
 html[data-theme="dark"] .catalog-tabs button:hover,
 html[data-theme="dark"] .catalog-tabs button.is-active {
-    background: rgb(50 50 57)
+    background: rgb(21 24 71)
 }
 html[data-theme="dark"] .catalog-search {
-    background: rgb(48 49 55)
+    background: rgb(20 23 68)
 }
 html[data-theme="dark"] .catalog-search input {
     background: transparent
@@ -665,10 +666,10 @@ html[data-theme="dark"] .catalog-sort select {
     background: transparent
 }
 html[data-theme="dark"] .catalog-sort option {
-    background: rgb(42 44 49)
+    background: rgb(16 19 56)
 }
 html[data-theme="dark"] .store-product-card {
-    background: rgb(40 41 46)
+    background: rgb(12 26 48)
 }
 html[data-theme="dark"] .store-product-art {
     background: #edf1f6
@@ -680,7 +681,7 @@ html[data-theme="dark"] .store-product-discount {
     background: #303a70
 }
 html[data-theme="dark"] .store-product-purchase {
-    background: #3978ef
+    background: #0052b4
 }
 html[data-theme="dark"] .store-product-card .catalog-stock {
     background: #dff4e8
@@ -692,19 +693,19 @@ html[data-theme="dark"] .store-product-purchase:hover {
     background: #202951
 }
 html[data-theme="dark"] .service-card {
-    background: rgb(41 43 47)
+    background: rgb(16 18 54)
 }
 html[data-theme="dark"] .service-card:hover {
-    background: rgb(45 47 52)
+    background: rgb(18 21 62)
 }
 html[data-theme="dark"] .service-icon {
-    background: rgb(47 50 54)
+    background: rgb(19 22 66)
 }
 html[data-theme="dark"] .services-note {
     background: rgb(255 255 255 / 3%)
 }
 html[data-theme="dark"] .site-footer {
-    background: rgb(30 32 35)
+    background: rgb(9 10 31)
 }
 html[data-theme="dark"] .footer-social-telegram {
     background: #229ed9
@@ -725,19 +726,19 @@ html[data-theme="dark"] .footer-binance {
     background: rgb(240 185 11 / 7%)
 }
 html[data-theme="dark"] .footer-back-top {
-    background: rgb(42 44 48)
+    background: rgb(16 18 55)
 }
 html[data-theme="dark"] .services-overview {
-    background: rgb(33 34 38)
+    background: rgb(10 12 36)
 }
 html[data-theme="dark"] .overview-service-card {
-    background: rgb(41 43 47)
+    background: rgb(16 18 54)
 }
 html[data-theme="dark"] .overview-service-icon {
-    background: rgb(47 50 54)
+    background: rgb(19 22 66)
 }
 html[data-theme="dark"] .strategic-partners {
-    background: rgb(33 34 38)
+    background: rgb(10 12 36)
 }
 html[data-theme="dark"] .partner-logo {
     background: #f6f7f9
@@ -746,28 +747,28 @@ html[data-theme="dark"] .telegram-bot-cta {
     background: var(--background)
 }
 html[data-theme="dark"] .telegram-bot-badge {
-    background: rgb(47 49 55)
+    background: rgb(19 23 67)
 }
 html[data-theme="dark"] .telegram-bot-button {
-    background: linear-gradient(135deg, #3977ff, #2858df)
+    background: linear-gradient(135deg, #0052b4, #2858df)
 }
 html[data-theme="dark"] .iphone-screen {
-    background: rgb(26 27 30)
+    background: rgb(6 7 21)
 }
 html[data-theme="dark"] .iphone-home-indicator {
     background: currentColor
 }
 html[data-theme="dark"] .telegram-device-nav span:first-child {
-    background: rgb(46 47 53)
+    background: rgb(18 21 63)
 }
 html[data-theme="dark"] .telegram-profile-logo {
     background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%)
 }
 html[data-theme="dark"] .telegram-profile-actions span {
-    background: rgb(43 45 50)
+    background: rgb(17 20 58)
 }
 html[data-theme="dark"] .telegram-info-card {
-    background: rgb(43 45 50)
+    background: rgb(17 20 58)
 }
 html[data-theme="dark"] .telegram-info-card hr {
     background: rgb(255 255 255 / 8%)
@@ -776,7 +777,7 @@ html[data-theme="dark"] .telegram-device-button {
     background: #2d72e8
 }
 html[data-theme="dark"] .tg-search {
-    background: rgb(43 45 50)
+    background: rgb(17 20 58)
 }
 html[data-theme="dark"] .tg-caret {
     background: #70a6ff
@@ -785,7 +786,7 @@ html[data-theme="dark"] .tg-avatar-bot {
     background: radial-gradient(circle at 30% 25%, #235da6, #071126 72%)
 }
 html[data-theme="dark"] .tg-result {
-    background: rgb(43 45 50)
+    background: rgb(17 20 58)
 }
 html[data-theme="dark"] .tg-tap {
     background: rgb(112 166 255 / 35%)
@@ -794,7 +795,7 @@ html[data-theme="dark"] .tg-out {
     background: #2d72e8
 }
 html[data-theme="dark"] .tg-in {
-    background: rgb(43 45 50)
+    background: rgb(17 20 58)
 }
 html[data-theme="dark"] .tg-keyboard span {
     background: rgb(112 166 255 / 16%)
@@ -812,21 +813,21 @@ html[data-theme="dark"] .trust-about::before {
     background: radial-gradient(ellipse, rgb(41 86 167 / 12%), transparent 70%)
 }
 html[data-theme="dark"] .trust-feature {
-    background: linear-gradient(145deg, #343e63 0%, rgb(50 51 57) 100%)
+    background: linear-gradient(145deg, #343e63 0%, rgb(21 24 71) 100%)
 }
 html[data-theme="dark"] .trust-feature-icon {
     background: #f0f1f5
 }
 @media (max-width: 1300px) {
     html[data-theme="dark"] .menu-toggle {
-        background: rgb(40 42 46)
+        background: rgb(15 17 52)
     }
     html[data-theme="dark"] .menu-lines i {
         background: currentColor
     }
     html[data-theme="dark"] .nav-link:hover,
 html[data-theme="dark"] .nav-link.is-active {
-        background: rgb(42 44 49)
+        background: rgb(16 19 56)
     }
 }
 html[data-theme="dark"] .instant-delivery-badge {
@@ -837,7 +838,7 @@ html[data-theme="dark"] .admin-api-tag {
 }
 html[data-theme="dark"] .admin-supplier-raw pre,
 html[data-theme="dark"] pre.admin-supplier-raw {
-    background: rgb(36 38 42)
+    background: rgb(13 15 44)
 }
 html[data-theme="dark"] .product-location-select select {
     background: #fff
@@ -849,14 +850,14 @@ html[data-theme="dark"] .nav-dropdown.is-open .nav-dropdown-trigger {
     background: rgb(255 255 255 / 8%)
 }
 html[data-theme="dark"] .nav-dropdown-menu {
-    background: rgb(38 39 43)
+    background: rgb(13 16 46)
 }
 html[data-theme="dark"] .nav-dropdown-item:hover,
 html[data-theme="dark"] .nav-dropdown-item:focus-visible {
     background: rgb(255 255 255 / 7%)
 }
 html[data-theme="dark"] .nav-dropdown-icon {
-    background: rgb(86 135 255 / 14%)
+    background: rgb(61 138 232 / 14%)
 }
 html[data-theme="dark"] .proxy-store {
     background: var(--background)
@@ -868,7 +869,7 @@ html[data-theme="dark"] .proxy-type-card.is-selected {
     background: linear-gradient(160deg, #2f6af0, #1f4fc4)
 }
 html[data-theme="dark"] .proxy-type-icon {
-    background: rgb(86 135 255 / 14%)
+    background: rgb(61 138 232 / 14%)
 }
 html[data-theme="dark"] .proxy-type-card.is-selected .proxy-type-icon {
     background: rgb(255 255 255 / 18%)
@@ -901,13 +902,13 @@ html[data-theme="dark"] .proxy-location-section {
     background: var(--surface)
 }
 html[data-theme="dark"] .proxy-country {
-    background: rgb(35 37 41)
+    background: rgb(12 14 41)
 }
 html[data-theme="dark"] .proxy-country.is-selected {
-    background: rgb(57 119 255 / 14%)
+    background: rgb(0 82 180 / 14%)
 }
 html[data-theme="dark"] .proxy-city {
-    background: rgb(35 37 41)
+    background: rgb(12 14 41)
 }
 html[data-theme="dark"] .proxy-city-head {
     background: transparent
@@ -919,20 +920,20 @@ html[data-theme="dark"] .proxy-provider.is-selected {
     background: var(--blue)
 }
 html[data-theme="dark"] .proxy-summary {
-    background: rgb(38 39 43 / 96%)
+    background: rgb(13 16 46 / 96%)
 }
 html[data-theme="dark"] .proxy-related-card {
     background: var(--surface)
 }
 html[data-theme="dark"] .proxy-related-thumb {
-    background: rgb(86 135 255 / 14%)
+    background: rgb(61 138 232 / 14%)
 }
 html[data-theme="dark"] .nav-link-highlight:hover {
     background: rgb(255 194 77 / 10%)
 }
 @media (max-width: 1300px) {
     html[data-theme="dark"] .nav-icon {
-        background: rgb(86 135 255 / 12%)
+        background: rgb(61 138 232 / 12%)
     }
     html[data-theme="dark"] .nav-link-highlight .nav-icon {
         background: rgb(255 194 77 / 14%)
@@ -942,10 +943,10 @@ html[data-theme="dark"] .wallet-currency button {
     background: rgb(8 12 22 / 45%)
 }
 html[data-theme="dark"] .wallet-currency button.is-selected {
-    background: rgb(86 135 255 / 12%)
+    background: rgb(61 138 232 / 12%)
 }
 html[data-theme="dark"] .wallet-amount div {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .wallet-amount input {
     background: transparent
@@ -974,11 +975,11 @@ html[data-theme="dark"] .nav-dropdown.is-open .nav-dropdown-trigger {
     background: transparent
 }
 html[data-theme="dark"] .nav-indicator {
-    background: rgb(57 119 255 / 20%)
+    background: rgb(0 82 180 / 20%)
 }
 @media (max-width: 1300px) {
     html[data-theme="dark"] .nav-link.is-current {
-        background: rgb(57 119 255 / 20%)
+        background: rgb(0 82 180 / 20%)
     }
 }
 html[data-theme="dark"] .popular-product-card,
@@ -1025,25 +1026,25 @@ html[data-theme="dark"] .notify-badge {
     background: #ef4444
 }
 html[data-theme="dark"] .notify-panel {
-    background: rgb(40 42 46)
+    background: rgb(12 26 48)
 }
 html[data-theme="dark"] .notify-list a:hover {
     background: rgb(255 255 255 / 6%)
 }
 html[data-theme="dark"] .notify-list li.is-unread a {
-    background: rgb(57 119 255 / 12%)
+    background: rgb(0 82 180 / 12%)
 }
 html[data-theme="dark"] .notify-toast {
-    background: rgb(40 42 46)
+    background: rgb(12 26 48)
 }
 html[data-theme="dark"] #site-preloader {
-    background: rgb(36 37 41)
+    background: rgb(9 22 40)
 }
 html[data-theme="dark"] .pl-bar {
     background: rgb(255 255 255 / 10%)
 }
 html[data-theme="dark"] .pl-bar i {
-    background: linear-gradient(90deg, #3977ff, #19e6b0)
+    background: linear-gradient(90deg, #0052b4, #e8690b)
 }
 html[data-theme="dark"] .wallet-nav-balance {
     background: rgb(57 120 239 / 16%)
@@ -1061,7 +1062,7 @@ html[data-theme="dark"] .notify-read-toggle:hover {
     background: rgb(255 255 255 / 8%)
 }
 html[data-theme="dark"] .notify-dot {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .notify-dot.is-hollow {
     background: transparent
@@ -1070,10 +1071,10 @@ html[data-theme="dark"] .notifications-filter button {
     background: transparent
 }
 html[data-theme="dark"] .notifications-filter button.is-selected {
-    background: #3978ef
+    background: #0052b4
 }
 html[data-theme="dark"] .notifications-list li.is-unread {
-    background: rgb(57 119 255 / 9%)
+    background: rgb(0 82 180 / 9%)
 }
 html[data-theme="dark"] .notifications-read-toggle {
     background: transparent
@@ -1088,7 +1089,7 @@ html[data-theme="dark"] .admin-credit-mode button {
     background: transparent
 }
 html[data-theme="dark"] .admin-credit-mode button.is-selected {
-    background: #3978ef
+    background: #0052b4
 }
 html[data-theme="dark"] .admin-credit-mode button.is-selected.is-debit {
     background: #dc2626
@@ -1100,10 +1101,10 @@ html[data-theme="dark"] .dev-mode-icon {
     background: #1c1300
 }
 html[data-theme="dark"] .app-toast {
-    background: rgb(40 42 46)
+    background: rgb(12 26 48)
 }
 html[data-theme="dark"] .app-toast-icon {
-    background: #3978ef
+    background: #0052b4
 }
 html[data-theme="dark"] .app-toast.is-error .app-toast-icon {
     background: #ef4444
@@ -1157,7 +1158,7 @@ html[data-theme="dark"] .coupon-toggle {
     background: transparent
 }
 html[data-theme="dark"] .coupon-field input {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .coupon-box.is-applied {
     background: rgb(76 181 130 / 9%)
@@ -1169,13 +1170,13 @@ html[data-theme="dark"] .coupon-box.is-applied button {
     background: transparent
 }
 html[data-theme="dark"] .admin-coupon-code {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .review-popup {
-    background: radial-gradient(120% 70% at 50% 0%, rgb(57 119 255 / 22%), transparent 62%), var(--surface)
+    background: radial-gradient(120% 70% at 50% 0%, rgb(0 82 180 / 22%), transparent 62%), var(--surface)
 }
 html[data-theme="dark"] .review-popup-badge {
-    background: linear-gradient(140deg, #3977ff, #8b5cf6)
+    background: linear-gradient(140deg, #0052b4, #8b5cf6)
 }
 html[data-theme="dark"] .review-popup-badge.is-thanks {
     background: linear-gradient(140deg, #22c55e, #14b8a6)
@@ -1184,10 +1185,10 @@ html[data-theme="dark"] .review-popup-stars button {
     background: transparent
 }
 html[data-theme="dark"] .review-popup-feedback textarea {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .review-popup-confetti i {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .review-popup-confetti i:nth-child(3n) {
     background: #22c55e
@@ -1199,31 +1200,31 @@ html[data-theme="dark"] .review-popup-confetti i:nth-child(4n) {
     background: #ec4899
 }
 html[data-theme="dark"] .admin-user-picker input {
-    background: rgb(33 35 38)
+    background: rgb(11 12 37)
 }
 html[data-theme="dark"] .admin-user-picker-results {
-    background: rgb(39 41 45)
+    background: rgb(14 16 49)
 }
 html[data-theme="dark"] .admin-user-picker-results button {
     background: transparent
 }
 html[data-theme="dark"] .admin-user-picker-results button:hover {
-    background: rgb(57 119 255 / 14%)
+    background: rgb(0 82 180 / 14%)
 }
 html[data-theme="dark"] .admin-coupon-chip {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .admin-coupon-chip button {
     background: rgb(255 255 255 / 8%)
 }
 html[data-theme="dark"] .admin-activity-avatar {
-    background: linear-gradient(135deg, #3977ff, #8b5cf6)
+    background: linear-gradient(135deg, #0052b4, #8b5cf6)
 }
 html[data-theme="dark"] .admin-activity-types button {
     background: transparent
 }
 html[data-theme="dark"] .admin-activity-types button.is-active {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .admin-activity-icon {
     background: rgb(255 255 255 / 5%)
@@ -1232,7 +1233,7 @@ html[data-theme="dark"] .admin-activity-list li.is-login .admin-activity-icon {
     background: rgb(251 191 36 / 14%)
 }
 html[data-theme="dark"] .admin-activity-list li.is-click .admin-activity-icon {
-    background: rgb(57 119 255 / 14%)
+    background: rgb(0 82 180 / 14%)
 }
 html[data-theme="dark"] .admin-activity-body code {
     background: rgb(255 255 255 / 6%)
@@ -1244,19 +1245,19 @@ html[data-theme="dark"] .blog-page {
     background: var(--background)
 }
 html[data-theme="dark"] .blog-featured {
-    background: rgb(39 40 45)
+    background: rgb(14 16 49)
 }
 html[data-theme="dark"] .blog-card {
-    background: rgb(39 40 45)
+    background: rgb(14 16 49)
 }
 html[data-theme="dark"] .blog-card-image {
-    background: rgb(44 46 51)
+    background: rgb(17 20 60)
 }
 html[data-theme="dark"] .admin-blog-preview {
     background: var(--background)
 }
 html[data-theme="dark"] .admin-access-chip {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .admin-access-chip.is-all {
     background: rgb(52 211 153 / 10%)
@@ -1265,13 +1266,13 @@ html[data-theme="dark"] .admin-access-email input {
     background: rgb(255 255 255 / 4%)
 }
 html[data-theme="dark"] .admin-access-option.is-checked {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .admin-page {
-    background: radial-gradient(900px 420px at 12% -6%, rgb(57 119 255 / 13%), transparent 70%), radial-gradient(700px 380px at 96% 4%, rgb(139 92 246 / 9%), transparent 70%), var(--background)
+    background: radial-gradient(900px 420px at 12% -6%, rgb(0 82 180 / 13%), transparent 70%), radial-gradient(700px 380px at 96% 4%, rgb(139 92 246 / 9%), transparent 70%), var(--background)
 }
 html[data-theme="dark"] .admin-heading {
-    background: linear-gradient(120deg, rgb(57 119 255 / 12%), rgb(139 92 246 / 6%) 55%, rgb(255 255 255 / 2%))
+    background: linear-gradient(120deg, rgb(0 82 180 / 12%), rgb(139 92 246 / 6%) 55%, rgb(255 255 255 / 2%))
 }
 html[data-theme="dark"] .admin-heading h1 {
     background: linear-gradient(90deg, #ffffff, #b9ccff);
@@ -1279,7 +1280,7 @@ html[data-theme="dark"] .admin-heading h1 {
     background-clip: text
 }
 html[data-theme="dark"] .admin-kicker {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .admin-kicker i {
     background: #34d399
@@ -1288,7 +1289,7 @@ html[data-theme="dark"] .admin-me {
     background: rgb(255 255 255 / 4%)
 }
 html[data-theme="dark"] .admin-me-avatar {
-    background: linear-gradient(135deg, #3977ff, #8b5cf6)
+    background: linear-gradient(135deg, #0052b4, #8b5cf6)
 }
 html[data-theme="dark"] .admin-tabs {
     background: rgb(255 255 255 / 3%)
@@ -1297,7 +1298,7 @@ html[data-theme="dark"] .admin-tabs button:hover {
     background: rgb(255 255 255 / 5%)
 }
 html[data-theme="dark"] .admin-tabs button.is-active {
-    background: linear-gradient(135deg, #3977ff, #5b6cff)
+    background: linear-gradient(135deg, #0052b4, #5b6cff)
 }
 html[data-theme="dark"] .admin-card {
     background: linear-gradient(160deg, rgb(255 255 255 / 4.5%), rgb(255 255 255 / 1.5%))
@@ -1318,7 +1319,7 @@ html[data-theme="dark"] .admin-currency-toggle {
     background: rgb(255 255 255 / 3%)
 }
 html[data-theme="dark"] .admin-currency-toggle button.is-active {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .admin-filter-bar {
     background: rgb(255 255 255 / 3%)
@@ -1327,7 +1328,7 @@ html[data-theme="dark"] .admin-table th {
     background: rgb(255 255 255 / 3%)
 }
 html[data-theme="dark"] .admin-table tbody tr:hover td {
-    background: rgb(57 119 255 / 5%)
+    background: rgb(0 82 180 / 5%)
 }
 html[data-theme="dark"] .admin-product-row:hover {
     background: rgb(255 255 255 / 3%)
@@ -1345,16 +1346,16 @@ html[data-theme="dark"] .viz-bar.is-active::before {
     background: rgb(255 255 255 / 4%)
 }
 html[data-theme="dark"] .viz-bar-fill {
-    background: linear-gradient(180deg, #6f9bff, #3977ff)
+    background: linear-gradient(180deg, #6f9bff, #0052b4)
 }
 html[data-theme="dark"] .viz-bar.is-active .viz-bar-fill {
-    background: linear-gradient(180deg, #9ab9ff, #4b82ff)
+    background: linear-gradient(180deg, #9ab9ff, #003d8f)
 }
 html[data-theme="dark"] .viz-tooltip {
-    background: rgb(43 45 49)
+    background: rgb(16 19 57)
 }
 html[data-theme="dark"] .viz-swatch {
-    background: #3977ff
+    background: #0052b4
 }
 html[data-theme="dark"] .viz-meter-head i {
     background: color-mix(in srgb, var(--meter) 16%, transparent)
@@ -1363,16 +1364,16 @@ html[data-theme="dark"] .viz-meter-track {
     background: rgb(255 255 255 / 6%)
 }
 html[data-theme="dark"] .viz-meter-track span {
-    background: var(--meter, #3977ff)
+    background: var(--meter, #0052b4)
 }
 html[data-theme="dark"] .viz-rank {
-    background: rgb(57 119 255 / 14%)
+    background: rgb(0 82 180 / 14%)
 }
 html[data-theme="dark"] .products-loader-box {
-    background: linear-gradient(150deg, rgb(57 119 255 / 22%), rgb(139 92 246 / 14%))
+    background: linear-gradient(150deg, rgb(0 82 180 / 22%), rgb(139 92 246 / 14%))
 }
 html[data-theme="dark"] .products-loader-shadow {
-    background: radial-gradient(closest-side, rgb(57 119 255 / 35%), transparent)
+    background: radial-gradient(closest-side, rgb(0 82 180 / 35%), transparent)
 }
 html[data-theme="dark"] .products-loader-label {
     background: linear-gradient(90deg, #8f9bb3 0%, #8f9bb3 35%, #e9efff 50%, #8f9bb3 65%, #8f9bb3 100%);
@@ -1381,10 +1382,10 @@ html[data-theme="dark"] .products-loader-label {
     background-clip: text
 }
 html[data-theme="dark"] .hero-lookup {
-    background: linear-gradient(180deg, rgb(46 48 53 / 92%), rgb(37 39 43 / 94%))
+    background: linear-gradient(180deg, rgb(19 22 65 / 92%), rgb(13 15 46 / 94%))
 }
 html[data-theme="dark"] .hero-lookup-icon {
-    background: rgb(57 119 255 / 16%)
+    background: rgb(0 82 180 / 16%)
 }
 html[data-theme="dark"] .hero-lookup-form input {
     background: rgb(8 12 22 / 70%)
@@ -1394,13 +1395,13 @@ html[data-theme="dark"] .hero-lookup-products li a {
 }
 html[data-theme="dark"] .hero-lookup-products li a:hover,
 html[data-theme="dark"] .hero-lookup-products li a:focus-visible {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .hero-lookup-thumb {
-    background: rgb(57 119 255 / 16%)
+    background: rgb(0 82 180 / 16%)
 }
 html[data-theme="dark"] .hero-lookup-ip {
-    background: rgb(57 119 255 / 10%)
+    background: rgb(0 82 180 / 10%)
 }
 html[data-theme="dark"] .hero-lookup-copy {
     background: rgb(13 20 35 / 70%)
@@ -1412,7 +1413,7 @@ html[data-theme="dark"] .hero-lookup-error {
     background: rgb(255 107 107 / 10%)
 }
 html[data-theme="dark"] .profile-kind-tabs {
-    background: rgb(42 109 255 / 12%)
+    background: rgb(0 82 180 / 12%)
 }
 html[data-theme="dark"] .profile-kind-tabs button {
     background: transparent
@@ -1421,22 +1422,25 @@ html[data-theme="dark"] .profile-kind-tabs button small {
     background: rgb(127 140 170 / 18%)
 }
 html[data-theme="dark"] .profile-kind-tabs button.is-active {
-    background: linear-gradient(90deg, #2a6dff, #19e6b0)
+    background: linear-gradient(90deg, #003d8f, #0052b4)
 }
 html[data-theme="dark"] .profile-kind-tabs button.is-active small {
     background: rgb(255 255 255 / 25%)
 }
 
 html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-product-card, html[data-theme="dark"] .proxy-plan-card, html[data-theme="dark"] .proxy-type-card:not(.is-selected), html[data-theme="dark"] .benefit-card, html[data-theme="dark"] .service-card, html[data-theme="dark"] .overview-service-card, html[data-theme="dark"] .trust-feature { text-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
+/* Palette cards (#0c1a30) instead of the off-white glass, which turns grey on navy. */
+html[data-theme="dark"] .popular-product-card, html[data-theme="dark"] .store-product-card, html[data-theme="dark"] .proxy-plan-card, html[data-theme="dark"] .proxy-type-card:not(.is-selected), html[data-theme="dark"] .benefit-card, html[data-theme="dark"] .service-card, html[data-theme="dark"] .overview-service-card, html[data-theme="dark"] .trust-feature { border-color: rgb(140 150 240 / 15%); background: linear-gradient(180deg, rgb(18 21 63 / 94%), rgb(12 26 48 / 94%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 2px 0 rgb(0 0 0 / 30%), 0 16px 32px rgb(0 0 0 / 34%); }
+html[data-theme="dark"] .popular-product-card:hover, html[data-theme="dark"] .store-product-card:hover, html[data-theme="dark"] .proxy-plan-card:hover, html[data-theme="dark"] .proxy-type-card:not(.is-selected):hover, html[data-theme="dark"] .benefit-card:hover, html[data-theme="dark"] .service-card:hover, html[data-theme="dark"] .overview-service-card:hover, html[data-theme="dark"] .trust-feature:hover { border-color: rgb(61 138 232 / 55%); background: linear-gradient(180deg, rgb(22 25 75 / 96%), rgb(17 19 57 / 96%)); }
 html[data-theme="dark"] .proxy-plan-price, html[data-theme="dark"] .proxy-plan-card ul li::before, html[data-theme="dark"] .catalog-home-cta { color: #d3e0ff; }
 html[data-theme="dark"] .proxy-plan-price small, html[data-theme="dark"] .proxy-plan-per-ip, html[data-theme="dark"] .proxy-type-card small, html[data-theme="dark"] .store-product-category, html[data-theme="dark"] .store-product-rating small, html[data-theme="dark"] .service-card > p, html[data-theme="dark"] .overview-service-card p, html[data-theme="dark"] .overview-service-number, html[data-theme="dark"] .benefit-card p, html[data-theme="dark"] .trust-feature p, html[data-theme="dark"] .catalog-product-description, html[data-theme="dark"] .product-rating, html[data-theme="dark"] .product-rating i, html[data-theme="dark"] .store-product-rating i { color: #e6e9f0; }
 html[data-theme="dark"] .proxy-plan-card ul, html[data-theme="dark"] .popular-product-name, html[data-theme="dark"] .service-card-footer, html[data-theme="dark"] .store-product-info h2, html[data-theme="dark"] .store-product-price { color: #f7f8fb; }
 /* Hero cards sit on the Earth photo: frosted and mostly opaque so their text stays readable. */
-html[data-theme="dark"] .hero .benefit-card, html[data-theme="dark"] .hero .benefit-card:hover { background: rgb(30 33 40 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+html[data-theme="dark"] .hero .benefit-card, html[data-theme="dark"] .hero .benefit-card:hover { background: rgb(12 26 48 / 84%); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 /* Landing-page cards: icons in the same pale-blue box as the proxy-type cards. */
-html[data-theme="dark"] .service-icon, html[data-theme="dark"] .benefit-icon, html[data-theme="dark"] .overview-service-icon, html[data-theme="dark"] .trust-feature-icon { border: 0; background: rgb(86 135 255 / 14%); color: #82a5ff; box-shadow: none; }
+html[data-theme="dark"] .service-icon, html[data-theme="dark"] .benefit-icon, html[data-theme="dark"] .overview-service-icon, html[data-theme="dark"] .trust-feature-icon { border: 0; background: rgb(61 138 232 / 16%); color: #8aa6f2; box-shadow: none; }
 
 html[data-theme="dark"] {
-  --background: #1f2125;
-  --surface: #272a30;
+  --background: #07111f;
+  --surface: #0c1a30;
 }

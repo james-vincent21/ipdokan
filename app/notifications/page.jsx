@@ -5,7 +5,7 @@ import { NotificationsPage } from "@/components/sections/notifications-page";
 export const metadata = {
   title: "Notifications | IP DOKAN",
   description: "Your order and wallet notifications.",
-  robots: { index: false },
+  robots: { index: false, follow: false },
 };
 
 export default function Notifications() {

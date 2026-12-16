@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductsLoader } from "@/components/ui/products-loader";
+import { PopularRing } from "@/components/sections/popular-ring";
 import { useEffect, useState } from "react";
 import { useCurrencyPreference } from "@/lib/currency-preference";
 import { Icon } from "@/components/ui/icons";
@@ -67,6 +68,34 @@ const services = [
 // Popular products open the same page as the nav does for their category (proxy store or category list).
 const popularProductHref = (product) => (product.proxyType ? productHref(product) : product.category ? categoryHref(product.category) : productHref(product));
 
+// One card in the Popular products ring (or grid when there are only one or two).
+function PopularProductCard({ product, currency, ...linkProps }) {
+  const variants = product.variants || [];
+  const productPrice = currency === "BDT"
+    ? (variants.length ? Math.min(...variants.map((variant) => Number(variant.priceBdt ?? 0))) : Number(product.priceBdt ?? 0))
+    : (variants.length ? Math.min(...variants.map((variant) => Number(variant.priceUsd ?? variant.price))) : Number(product.priceUsd ?? product.price));
+  // API products: lowest price that is set (0 = not priced yet).
+  const setPrices = product.instantDelivery ? variants.map((variant) => Number(currency === "BDT" ? variant.priceBdt : variant.priceUsd) || 0).filter((price) => price > 0) : [];
+  return (
+    <a className="popular-product-card" href={popularProductHref(product)} draggable={false} {...linkProps}>
+      <span className={`popular-product-art ${product.style || "vless"}`} aria-hidden="true">
+        {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="product-stage"><span>{product.name?.trim()?.charAt(0).toUpperCase() || "P"}</span></span>}
+      </span>
+      <span className="popular-product-details">
+        <span className="popular-product-row">
+          <span className="popular-product-name">{product.name}</span>
+          {product.rating > 0 && <span className="popular-product-rating"><b aria-hidden="true">★</b> {Number(product.rating).toFixed(1)}</span>}
+          {product.available !== undefined && <span className={`popular-product-stock${product.available ? "" : " is-empty"}`}>{product.available ? `${product.available} in stock` : "Out of stock"}</span>}
+        </span>
+        <span className="popular-product-footer">
+          <span className="popular-product-price">{(product.instantDelivery ? setPrices.length > 1 && new Set(setPrices).size > 1 : new Set(variants.map((variant) => Number(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)))).size > 1) && <small>From</small>}{product.instantDelivery ? (setPrices.length ? formatPrice(Math.min(...setPrices), currency) : "Contact admin") : formatPrice(productPrice, currency)}</span>
+          <span className="popular-product-buy">Buy now <span aria-hidden="true">→</span></span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
 export function ServiceCatalog() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,36 +136,16 @@ export function ServiceCatalog() {
 
         <section className="popular-products" aria-labelledby="popular-products-title">
           <h3 id="popular-products-title">Popular product</h3>
-          <div className="popular-products-grid">
-            {products.map((product) => {
-              const variants = product.variants || [];
-              const productPrice = currency === "BDT"
-                ? (variants.length ? Math.min(...variants.map((variant) => Number(variant.priceBdt ?? 0))) : Number(product.priceBdt ?? 0))
-                : (variants.length ? Math.min(...variants.map((variant) => Number(variant.priceUsd ?? variant.price))) : Number(product.priceUsd ?? product.price));
-              // API products: lowest price that is set (0 = not priced yet).
-              const setPrices = product.instantDelivery ? variants.map((variant) => Number(currency === "BDT" ? variant.priceBdt : variant.priceUsd) || 0).filter((price) => price > 0) : [];
-              return (
-              <a className="popular-product-card" href={popularProductHref(product)} key={product.id}>
-                <span className={`popular-product-art ${product.style || "vless"}`} aria-hidden="true">
-                  {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="product-stage"><span>{product.name?.trim()?.charAt(0).toUpperCase() || "P"}</span></span>}
-                </span>
-                <span className="popular-product-details">
-                  <span className="popular-product-row">
-                    <span className="popular-product-name">{product.name}</span>
-                    {product.rating > 0 && <span className="popular-product-rating"><b aria-hidden="true">★</b> {Number(product.rating).toFixed(1)}</span>}
-                    {product.available !== undefined && <span className={`popular-product-stock${product.available ? "" : " is-empty"}`}>{product.available ? `${product.available} in stock` : "Out of stock"}</span>}
-                  </span>
-                  <span className="popular-product-footer">
-                    <span className="popular-product-price">{(product.instantDelivery ? setPrices.length > 1 && new Set(setPrices).size > 1 : new Set(variants.map((variant) => Number(currency === "BDT" ? variant.priceBdt : (variant.priceUsd ?? variant.price)))).size > 1) && <small>From</small>}{product.instantDelivery ? (setPrices.length ? formatPrice(Math.min(...setPrices), currency) : "Contact admin") : formatPrice(productPrice, currency)}</span>
-                    <span className="popular-product-buy">Buy now <span aria-hidden="true">→</span></span>
-                  </span>
-                </span>
-              </a>
-              );
-            })}
-            {loading && !products.length && <ProductsLoader />}
-            {!loading && !products.length && <p className="popular-products-empty">No products are featured yet.</p>}
-          </div>
+          {products.length >= 3 ? (
+            <PopularRing label="Popular products" items={products}
+              renderItem={(product, { duplicate }) => <PopularProductCard product={product} currency={currency} tabIndex={duplicate ? -1 : undefined} />} />
+          ) : (
+            <div className="popular-products-grid">
+              {products.map((product) => <PopularProductCard product={product} currency={currency} key={product.id} />)}
+              {loading && !products.length && <ProductsLoader />}
+              {!loading && !products.length && <p className="popular-products-empty">No products are featured yet.</p>}
+            </div>
+          )}
           <a className="view-products-button" href="/catalog">View all products <span aria-hidden="true">→</span></a>
         </section>
 

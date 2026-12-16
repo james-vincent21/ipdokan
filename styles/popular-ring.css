@@ -1,0 +1,46 @@
+/* 3D ring of popular products (components/sections/popular-ring.jsx).
+   Kept out of globals.css: the light theme is generated from that file, and this uses theme variables. */
+
+.popular-ring { --ring-card: clamp(230px, 24vw, 300px); position: relative; }
+.popular-ring-stage {
+  position: relative;
+  /* Room above and below for the hover lift and the tilt; the sides clip cards swinging past the edge. */
+  padding: 26px 0 34px;
+  overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Soft fade at both ends so cards turn away into the page instead of being cut off. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.popular-ring-stage.is-dragging { cursor: grabbing; }
+.popular-ring-track { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); width: var(--ring-card); margin: 0 auto; transform-style: preserve-3d; will-change: transform; }
+.popular-ring-slot {
+  --facing: 1;
+  position: relative;
+  grid-area: 1 / 1;
+  transform: rotateY(var(--slot-angle)) translateZ(var(--ring-radius, 600px));
+  transform-style: preserve-3d;
+  /* Cards fade as they turn away; the ones at the back stay faintly visible through the ring. */
+  opacity: calc(.16 + .84 * max(var(--facing), 0));
+}
+.popular-ring-slot > .popular-product-card { height: 100%; }
+.popular-ring-slot.is-behind { pointer-events: none; }
+.popular-ring-slot::after { position: absolute; inset: 0; border-radius: 24px; background: var(--background); opacity: calc((1 - max(var(--facing), 0)) * .55); pointer-events: none; content: ""; }
+.popular-ring-slot:not(.is-front) .popular-product-card { cursor: pointer; }
+.popular-ring-slot img { -webkit-user-drag: none; }
+.popular-ring-stage.is-dragging .popular-product-card { pointer-events: none; }
+
+.popular-ring-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.popular-ring-controls button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--surface) 70%, transparent); padding: 0 0 3px; color: var(--foreground); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .15s ease; }
+.popular-ring-controls button:hover { border-color: color-mix(in srgb, var(--blue) 60%, transparent); background: color-mix(in srgb, var(--blue) 14%, var(--surface)); }
+.popular-ring-controls button:active { transform: scale(.94); }
+
+@media (max-width: 640px) {
+  .popular-ring { --ring-card: min(60vw, 230px); }
+  .popular-ring-stage { perspective: 1100px; -webkit-mask-image: none; mask-image: none; }
+}

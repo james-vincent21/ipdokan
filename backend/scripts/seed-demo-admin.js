@@ -10,9 +10,20 @@ async function seedDemoAdmin() {
 
   await connectDatabase();
   const existing = await mongoose.connection.collection("user").findOne({ email: config.demoAdminEmail });
+  // The demo address cannot receive the sign-up code, so the account counts as verified.
+  const markVerified = () => mongoose.connection.collection("user").updateOne({ email: config.demoAdminEmail }, { $set: { emailVerified: true } });
   if (existing) {
+    await markVerified();
     console.log(`Demo admin account already exists: ${config.demoAdminEmail}`);
-    console.log("Use the password from DEMO_ADMIN_PASSWORD if the account was created with it.");
+    if (!config.demoAdminPassword) return;
+    // Keep the stored password in step with DEMO_ADMIN_PASSWORD, so the localhost admin button works.
+    const { auth } = await import("../lib/auth.js");
+    const context = await auth.$context;
+    const userId = String(existing.id || existing._id);
+    if (await context.internalAdapter.findCredentialAccount(userId)) {
+      await context.internalAdapter.updatePassword(userId, await context.password.hash(config.demoAdminPassword));
+      console.log("Password reset to DEMO_ADMIN_PASSWORD.");
+    } else console.log("This account has no email password; delete it and run the script again.");
     return;
   }
 
@@ -26,6 +37,7 @@ async function seedDemoAdmin() {
     },
   });
   if (!result?.user) throw new Error("Better Auth did not return a new user.");
+  await markVerified();
   console.log(`Demo admin created: ${config.demoAdminEmail}`);
   if (!config.demoAdminPassword) console.log(`Generated demo admin password (save it now): ${generatedPassword}`);
   else console.log("Sign in with the password set in DEMO_ADMIN_PASSWORD, then open /admin.");
@@ -38,4 +50,6 @@ seedDemoAdmin()
   })
   .finally(async () => {
     if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+    // The auth module keeps other connections (Redis) open; this is a one-off script, so end it here.
+    process.exit();
   });

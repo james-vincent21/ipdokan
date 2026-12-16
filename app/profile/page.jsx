@@ -5,6 +5,7 @@ import { UserProfile } from "@/components/sections/user-profile";
 export const metadata = {
   title: "Your profile | IP DOKAN",
   description: "View and update your IP DOKAN account profile.",
+  robots: { index: false, follow: false },
 };
 
 export default function ProfilePage() {
