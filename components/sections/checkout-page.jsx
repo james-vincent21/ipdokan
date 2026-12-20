@@ -10,6 +10,7 @@ import { CouponRedeem, checkoutCharge, couponWorksIn, newCheckoutId } from "@/li
 import { onCartChange, readCart, writeCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
 import { categoryHref } from "@/lib/proxy-links";
+import { ProductDescription } from "@/components/ui/product-description";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -419,14 +420,14 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
     {chooser && <PaymentChooser methods={hostedMethods} amounts={chooserAmounts(chooser)} feePercent={serviceFeePercent} couponCode={coupon?.code || ""} walletBalance={walletBalance} busy={busy} onClose={() => setChooser("")} onChoose={(method) => (chooser === "product" ? purchaseProduct(method) : placeOrders(method))} />}
     <div className="checkout-shell">
       {/* On a product page the H1 is the product name; "Checkout" is only the cart page's heading. */}
-      {heading ? <header className="checkout-heading is-product"><span className="auth-kicker">IP DOKAN STORE</span><h1>{heading.h1}</h1>{heading.intro && <p>{heading.intro}</p>}</header>
+      {heading ? <header className="checkout-heading is-product"><span className="auth-kicker">IP DOKAN STORE</span><h1>{heading.h1}</h1>{heading.intro && <ProductDescription text={heading.intro} className="checkout-heading-intro" />}</header>
         : <header className="checkout-heading"><span className="auth-kicker">IP DOKAN STORE</span><h1>{isProductPage ? selectedProduct?.name || "Product details" : "Checkout"}</h1><p>{isProductPage ? "Review product details, choose a plan, and add your quantity." : "Review your cart and place the order."}</p></header>}
       {message && <p className="admin-notice" role="status">{message}</p>}
       {deliveredOrders.length > 0 && <section className="admin-card checkout-delivery-card" aria-label="Delivered secret codes and invoices"><h2>Payment complete — your secret code and invoice</h2>{deliveredOrders.map((order) => <article key={order.id}><strong>{order.productName}{order.variantName ? ` — ${order.variantName}` : ""}</strong>{order.deliveredCodes.map((code) => <code className="delivered-code" key={code}>{code}</code>)}<p>Invoice ID: {order.invoiceId}</p><button type="button" className="invoice-download" onClick={() => { if (!downloadInvoicePdf(order, { name: order.userName, email: order.userEmail })) setError("Allow pop-ups to download your invoice as a PDF."); }}>Download invoice PDF</button></article>)}</section>}
       {loading ? <ProductsLoader /> : isProductPage ? selectedProduct ? <><nav className="product-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{selectedProduct.brand && selectedProduct.brand.toLowerCase() !== selectedProduct.name.toLowerCase() ? <><a href={`/catalog?brand=${encodeURIComponent(selectedProduct.brand)}`}>{selectedProduct.brand}</a><span>/</span></> : <><a href={categoryHref(selectedProduct.category || "Other")}>{selectedProduct.category || "Products"}</a><span>/</span></>}<strong>{selectedProduct.name}</strong></nav><section className="product-detail-layout" id="order">
         <div className="product-detail-side">
           <div className="product-detail-image">{Number(selectedProduct.discountPercent) > 0 && <span className="store-product-discount">-{selectedProduct.discountPercent}%</span>}{selectedProduct.imageUrl ? <img src={selectedProduct.imageUrl} alt={selectedProduct.name} /> : <span className="store-product-placeholder">{selectedProduct.name?.trim()?.charAt(0).toUpperCase() || "P"}</span>}</div>
-          <p className="admin-card product-detail-description">{selectedProduct.description || "Product details and plan options."}</p>
+          <ProductDescription className="admin-card product-detail-description" text={selectedProduct.description || "Product details and plan options."} />
         </div>
         <div className="admin-card product-detail-info">
           <span className="product-detail-category">{selectedProduct.category || "Product"}</span>
