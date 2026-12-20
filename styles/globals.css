@@ -1632,14 +1632,10 @@ html[data-theme="light"] .nav-link-highlight.is-current, html[data-theme="light"
 .notify-list a { display: grid; gap: 3px; border-radius: 10px; padding: 9px 10px; color: inherit; text-decoration: none; }
 .notify-list a:hover { background: rgb(255 255 255 / 6%); }
 .notify-list li.is-unread a { background: rgb(0 82 180 / 12%); }
-.notify-list b, .notify-toast b { color: #f3f5fa; font-size: 13px; }
-.notify-list span, .notify-toast span { color: #a4adbf; font-size: 12px; line-height: 1.45; }
+.notify-list b { color: #f3f5fa; font-size: 13px; }
+.notify-list span { color: #a4adbf; font-size: 12px; line-height: 1.45; }
 .notify-list small { color: #7d8799; font-size: 11px; }
 .notify-empty { margin: 4px; color: #a4adbf; font-size: 12.5px; line-height: 1.5; }
-.notify-toasts { position: fixed; z-index: 80; top: 100px; right: 16px; display: grid; gap: 10px; width: min(340px, calc(100vw - 32px)); pointer-events: none; }
-.notify-toast { display: grid; gap: 3px; border: 1px solid rgb(0 82 180 / 45%); border-left: 4px solid #0052b4; border-radius: 12px; background: #141821; padding: 12px 14px; color: inherit; text-decoration: none; box-shadow: 0 14px 36px rgb(0 0 0 / 35%); pointer-events: auto; animation: notify-in .35s cubic-bezier(.2, .9, .3, 1.2); }
-@keyframes notify-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .notify-toast { animation: none; } }
 @media (max-width: 1300px) {
   /* Logo on the left, search in the middle, bell and menu on the right. */
   .nav-shell > .nav-search-trigger { order: 1; margin-left: auto; margin-right: auto; }
@@ -1779,10 +1775,14 @@ html[data-theme="light"] .notifications-filter button.is-selected { color: #fff;
 .app-toast-icon { display: grid; flex: 0 0 22px; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #0052b4; color: #fff; font-size: 13px; font-weight: 900; }
 .app-toast.is-error .app-toast-icon { background: #ef4444; }
 .app-toast.is-success .app-toast-icon { background: #22c55e; }
+.app-toasts .app-toast.is-loading { border-color: rgb(245 158 11 / 40%); border-left-color: #f59e0b; }
+.app-toasts .app-toast.is-loading .app-toast-icon { border: 3px solid rgb(245 158 11 / 25%); border-top-color: #f59e0b; background: transparent; animation: app-toast-spin .9s linear infinite; }
+.app-toast-title { display: block; margin-bottom: 2px; font-size: 14px; }
+@keyframes app-toast-spin { to { transform: rotate(360deg); } }
 .app-toast button { flex: 0 0 auto; width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: #9da8bb; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
 .app-toast button:hover { background: rgb(255 255 255 / 8%); color: #fff; }
 @keyframes app-toast-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .app-toast { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .app-toast, .app-toast.is-loading .app-toast-icon { animation: none; } }
 html[data-theme="light"] .app-toast { background: #fff; color: #111827; box-shadow: 0 16px 40px rgb(15 23 42 / 18%); }
 html[data-theme="light"] .app-toast button { color: #6b7280; }
 html[data-theme="light"] .app-toast button:hover { background: #f1f5f9; color: #111827; }
@@ -2356,3 +2356,9 @@ html[data-theme="light"] .footer-protected-badge { border-color: #dce2ec; backgr
 
 /* Brand logo: <BrandLogo> renders both colourways; show the one for the theme. */
 html[data-theme="dark"] .logo-on-light, html:not([data-theme="dark"]) .logo-on-dark { display: none !important; }
+
+/* Profile Monthly / GB / IP switch: three equal tabs across the card on phones. */
+@media (max-width: 560px) {
+  .profile-kind-tabs { display: flex; width: 100%; }
+  .profile-kind-tabs button { flex: 1; min-width: 0; gap: 6px; padding: 10px 6px; font-size: 13.5px; }
+}
