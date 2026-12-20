@@ -71,7 +71,7 @@ export function ProductCards({ products, emptyText = "No products are available 
         <h3><Link href={href}>{product.name}</Link></h3>
         <p className="seo-muted">{product.brand && product.brand.toLowerCase() !== product.name.toLowerCase() ? product.brand : product.category}{product.variants?.length > 1 ? ` · ${product.variants.length} plans` : ""}</p>
         <strong>{priceRange(product)}</strong>
-        <Link className="seo-product-buy" href={href}>View plans</Link>
+        <Link className="seo-product-buy" href={href}>Purchase</Link>
       </div>
     </article>;
   })}</div>;
