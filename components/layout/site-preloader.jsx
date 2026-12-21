@@ -1,5 +1,6 @@
 // Loading screen shown before the site appears (once per browser session): the IP DOKAN logo animates in,
-// a percentage counts up, and data travels from a cell tower through a proxy server to a home router.
+// a percentage counts up, data travels from a cell tower through a proxy server to a home router, and
+// the Sentry logo animates in with "Sentry Activated".
 // The markup is server-rendered so it shows instantly; PRELOADER_SCRIPT (inline, before React starts)
 // drives the percentage and adds "pl-done" to <html> once the page is ready (DOMContentLoaded: the
 // content is there; images further down keep loading behind it). PRELOADER_HEAD_SCRIPT
@@ -66,6 +67,18 @@ export function SitePreloader() {
           <text x="320" y="198" className="pl-label">PROXY SERVER</text>
           <text x="556" y="198" className="pl-label">YOUR ROUTER</text>
         </svg>
+        {/* Sentry status: the logo pops in inside pulsing rings, a scan line passes over it, then the text. */}
+        <div className="pl-sentry">
+          <span className="pl-sentry-mark">
+            <i className="pl-sentry-ring" /><i className="pl-sentry-ring pl-sentry-ring-2" />
+            <img src="/sentry-logo.png" alt="" width="320" height="287" />
+            <i className="pl-sentry-scan" />
+          </span>
+          <span className="pl-sentry-text">
+            <strong><i className="pl-sentry-dot" />Sentry Activated</strong>
+            <small>System is guarded by Sentry</small>
+          </span>
+        </div>
         <div className="pl-progress">
           <span className="pl-bar"><i suppressHydrationWarning /></span>
           <span className="pl-pct" suppressHydrationWarning>0%</span>
