@@ -4,7 +4,7 @@ import { Order } from "../models/order.model.js";
 import { config } from "../config/env.js";
 import { fulfillPaidOrder, PENDING_ORDER_EXPIRY_MS } from "./store.controller.js";
 import { WalletTransaction } from "../models/wallet.model.js";
-import { WalletError, completeTopup, failTopup } from "../lib/wallet.js";
+import { WalletError, completeTopup, failTopup, topupReturnUrl } from "../lib/wallet.js";
 import { holdOrders } from "../lib/order-hold.js";
 
 class ZinipayError extends Error {}
@@ -182,7 +182,7 @@ export async function startZinipayTopup(transaction, user) {
   if (!config.zinipayApiKey) throw new WalletError("ZiniPay is not configured on the server.", 503);
   const valId = `IPW${Date.now().toString(36).toUpperCase()}${randomBytes(4).toString("hex").toUpperCase()}`;
   await WalletTransaction.updateOne({ _id: transaction._id }, { $set: { zinipayValId: valId } });
-  const back = `${config.frontendOrigin}/wallet?topup=${transaction._id}`;
+  const back = topupReturnUrl(transaction);
   try {
     const result = await zinipayRequest("/v1/payment/create", {
       cus_name: user.name || user.email || "Customer",

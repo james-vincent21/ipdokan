@@ -158,7 +158,7 @@ export async function recentTopups(_req, res, next) {
       id: String(item._id), type: item.type, status: item.status, method: item.method,
       paidAmount: item.paidAmount || 0, paidCurrency: item.paidCurrency || "USD", creditedUsd: (item.amountCents || 0) / 100, bonusUsd: (item.bonusCents || 0) / 100,
       txid: item.cryptomusTxid || item.zinipayTransactionId || item.binanceTransactionId || "", note: item.note || "", adminEmail: item.adminEmail || "",
-      userName: byId.get(item.userId)?.name || "", userEmail: byId.get(item.userId)?.email || "",
+      userName: byId.get(item.userId)?.name || (String(item.userId).startsWith("telegram:") ? `Telegram ID ${String(item.userId).slice(9)}` : ""), userEmail: byId.get(item.userId)?.email || "",
       createdAt: item.createdAt, completedAt: item.completedAt,
     })) });
   } catch (error) { next(error); }

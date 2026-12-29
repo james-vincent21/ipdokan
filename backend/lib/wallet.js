@@ -22,6 +22,13 @@ export function topupBonusCents(amount, currency, creditCents, bonus = config.wa
   return Math.floor((creditCents * bonus.percent) / 100 + 1e-9);
 }
 
+// Where the payment page sends the customer after a top-up. Telegram users ("telegram:<id>") have no account
+// on the website, so they return to the bot's page (nginx proxies /tg-bot/ to the bot).
+export function topupReturnUrl(transaction) {
+  const path = String(transaction.userId).startsWith("telegram:") ? "/tg-bot/wallet" : "/wallet";
+  return `${config.frontendOrigin}${path}?topup=${transaction._id}`;
+}
+
 export async function walletBalanceCents(userId) {
   const wallet = await Wallet.findOne({ userId }, { balanceCents: 1 }).lean();
   return wallet?.balanceCents || 0;

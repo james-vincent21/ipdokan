@@ -4,7 +4,7 @@ import { Order } from "../models/order.model.js";
 import { config } from "../config/env.js";
 import { PENDING_ORDER_EXPIRY_MS, fulfillPaidOrder, releaseReservedStock } from "./store.controller.js";
 import { WalletTransaction } from "../models/wallet.model.js";
-import { WalletError, completeTopup, failTopup } from "../lib/wallet.js";
+import { WalletError, completeTopup, failTopup, topupReturnUrl } from "../lib/wallet.js";
 import { notifyAdmins } from "../lib/realtime.js";
 import { holdOrders } from "../lib/order-hold.js";
 
@@ -227,7 +227,7 @@ export async function startCryptomusTopup(transaction) {
   if (!config.cryptomusEnabled) throw new WalletError("Cryptomus is not configured on the server.", 503);
   const cryptomusOrderId = `ipw_${Date.now().toString(36)}_${randomBytes(4).toString("hex")}`;
   await WalletTransaction.updateOne({ _id: transaction._id }, { $set: { cryptomusOrderId } });
-  const back = `${config.frontendOrigin}/wallet?topup=${transaction._id}`;
+  const back = topupReturnUrl(transaction);
   try {
     const invoice = await cryptomusRequest("/v1/payment", {
       amount: Number(transaction.paidAmount).toFixed(2),
