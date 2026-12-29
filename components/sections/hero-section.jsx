@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroArt } from "./hero-art";
 import { HeroIpLookup } from "./hero-ip-lookup";
+import { HeroSearch } from "./hero-search";
 import { HeroSwingHeadline } from "./hero-swing-headline";
 import "@/styles/hero.css";
 
@@ -48,6 +49,7 @@ export function HeroSection({ h1 = "Buy Proxies – Ready in 3–5 Minutes", int
       <section className="hx" id="home" aria-labelledby="hero-title">
         <div className="hx-inner">
           <div className="hx-copy">
+            <HeroSearch />
             <p className="hx-badge"><Icon name="bolt" /> Premium IP &amp; Proxy Solutions</p>
             <HeroSwingHeadline id="hero-title" messages={[h1, ...SWING_MESSAGES]} />
             {intro && <p className="hx-intro">{intro}</p>}

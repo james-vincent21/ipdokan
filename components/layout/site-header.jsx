@@ -13,6 +13,7 @@ import { NotificationBell } from "@/components/layout/notification-bell";
 import { AuthCard } from "@/components/sections/auth-card";
 import { cartCount, onCartChange, readCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
+import { OPEN_SEARCH } from "@/lib/search-event";
 import "@/styles/site-nav.css";
 import BrandLogo from "@/components/ui/brand-logo";
 
@@ -281,6 +282,13 @@ export function SiteHeader() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [searchOpen]);
+
+  // Search bars elsewhere on the page (the home page hero on phones) open the same window.
+  useEffect(() => {
+    const open = () => { setSearchQuery(""); setSearchOpen(true); setMenuOpen(false); };
+    window.addEventListener(OPEN_SEARCH, open);
+    return () => window.removeEventListener(OPEN_SEARCH, open);
+  }, []);
 
   // The phone/tablet menu closes on Escape, on a click outside the header and when the window grows
   // back to the desktop layout.
