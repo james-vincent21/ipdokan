@@ -6,11 +6,13 @@ import { WalletError, chargeWalletForOrders, fromCents, refundToWallet, toCents,
 import { fulfillPaidOrder, PENDING_ORDER_EXPIRY_MS } from "./store.controller.js";
 import { settleZinipayTopup, startZinipayTopup } from "./zinipay.controller.js";
 import { settleCryptomusTopup, startCryptomusTopup } from "./cryptomus.controller.js";
+import { startBinanceTopup } from "./binance.controller.js";
 
-// BDT top-ups are paid with ZiniPay, USD top-ups with Cryptomus.
-const TOPUP_METHOD = { BDT: "zinipay", USD: "cryptomus" };
-
-const methodAvailable = (currency) => currency === "BDT" ? Boolean(config.zinipayApiKey) : config.cryptomusEnabled;
+// BDT top-ups are paid with ZiniPay, USD top-ups with Cryptomus or Binance Pay. The first available one is
+// used when the request does not name a method.
+const TOPUP_METHODS = { BDT: ["zinipay"], USD: ["cryptomus", "binance"] };
+const METHOD_ENABLED = { zinipay: Boolean(config.zinipayApiKey), cryptomus: config.cryptomusEnabled, binance: config.binanceEnabled };
+const availableMethods = (currency) => TOPUP_METHODS[currency].filter((method) => METHOD_ENABLED[method]);
 
 function publicTransaction(transaction) {
   return {
@@ -36,7 +38,7 @@ export async function getWallet(req, res, next) {
     res.json({
       balanceUsd, balanceBdt: Math.round(balanceUsd * config.wallet.bdtPerUsd * 100) / 100,
       bdtPerUsd: config.wallet.bdtPerUsd, minTopup: config.wallet.minTopup, maxTopup: config.wallet.maxTopup, bonus: config.wallet.bonus,
-      methods: { USD: methodAvailable("USD") ? TOPUP_METHOD.USD : "", BDT: methodAvailable("BDT") ? TOPUP_METHOD.BDT : "" },
+      methods: { USD: availableMethods("USD"), BDT: availableMethods("BDT") },
       transactions: transactions.map(publicTransaction),
     });
   } catch (error) { next(error); }
@@ -54,7 +56,7 @@ export async function getWalletBalance(req, res, next) {
 export async function createTopup(req, res, next) {
   try {
     const currency = String(req.body?.currency || "").toUpperCase();
-    if (!Object.hasOwn(TOPUP_METHOD, currency)) throw new WalletError("Choose USD or BDT.");
+    if (!Object.hasOwn(TOPUP_METHODS, currency)) throw new WalletError("Choose USD or BDT.");
     const amount = Number(req.body?.amount);
     const min = config.wallet.minTopup[currency];
     const max = config.wallet.maxTopup[currency];
@@ -62,7 +64,9 @@ export async function createTopup(req, res, next) {
     if (!Number.isFinite(amount) || Math.round(amount * 10 ** decimals) !== amount * 10 ** decimals) throw new WalletError(currency === "BDT" ? "Enter a whole taka amount." : "Enter an amount with at most 2 decimals.");
     if (amount < min) throw new WalletError(`The minimum recharge is ${currency === "BDT" ? `৳${min}` : `$${min.toFixed(2)}`}.`);
     if (amount > max) throw new WalletError(`The maximum recharge is ${currency === "BDT" ? `৳${max}` : `$${max}`} at a time.`);
-    if (!methodAvailable(currency)) throw new WalletError(`Recharging in ${currency} is not available right now.`, 503);
+    const available = availableMethods(currency);
+    const method = req.body?.method ? String(req.body.method) : available[0];
+    if (!available.includes(method)) throw new WalletError(`Recharging in ${currency}${req.body?.method ? " with this method" : ""} is not available right now.`, 503);
     // Old top-ups that never got paid do not block anything, but limit how many can be open at once.
     const open = await WalletTransaction.countDocuments({ userId: req.user.id, type: "topup", status: "pending", createdAt: { $gte: new Date(Date.now() - 60 * 60 * 1000) } });
     if (open >= 5) throw new WalletError("You have several unfinished recharges. Finish or wait for them before starting another.", 429);
@@ -72,10 +76,10 @@ export async function createTopup(req, res, next) {
     const creditCents = topupCreditCents(amount, currency, bdtPerUsd);
     const bonusCents = topupBonusCents(amount, currency, creditCents);
     const transaction = await WalletTransaction.create({
-      userId: req.user.id, type: "topup", status: "pending", method: TOPUP_METHOD[currency],
+      userId: req.user.id, type: "topup", status: "pending", method,
       amountCents: creditCents + bonusCents, bonusCents, paidAmount: amount, paidCurrency: currency, bdtPerUsd,
     });
-    const url = currency === "BDT" ? await startZinipayTopup(transaction, req.user) : await startCryptomusTopup(transaction);
+    const url = method === "zinipay" ? await startZinipayTopup(transaction, req.user) : method === "binance" ? await startBinanceTopup(transaction) : await startCryptomusTopup(transaction);
     res.status(201).json({ url, topupId: String(transaction._id) });
   } catch (error) { walletErrorResponse(res, error, next); }
 }

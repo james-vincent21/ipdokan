@@ -336,7 +336,7 @@ export function SiteHeader() {
 
   return (
     <>
-    <header className="site-header sn" id="top" ref={headerRef}>
+    <header className={`site-header sn${signedIn ? " is-signed-in" : ""}`} id="top" ref={headerRef}>
       <div className="sn-bar">
         <svg className="sn-progress" aria-hidden="true" focusable="false"><rect ref={progressRef} pathLength="100" /></svg>
         <Link className="sn-brand" href="/" aria-label="IP DOKAN home">
@@ -368,6 +368,7 @@ export function SiteHeader() {
           <a className="sn-link" data-nav-key="support" href={supportItem.href} onClick={() => setMenuOpen(false)}><Icon name={supportItem.icon} className="sn-link-icon" />{supportItem.label}</a>
           {isAdmin && <a className="sn-link" data-nav-key="admin" href="/admin" onClick={() => setMenuOpen(false)}><Icon name="shield" className="sn-link-icon" />Admin</a>}
           {/* Phones: the tools that no longer fit in the bar. */}
+          {signedIn && <button className="sn-link sn-search-link" type="button" onClick={openSearch}><Icon name="search" className="sn-link-icon" />Search</button>}
           <div className="sn-nav-extra">
             <CurrencySwitch currency={currency} onChange={setCurrency} />
             <ThemeToggle />
@@ -380,6 +381,7 @@ export function SiteHeader() {
         <div className="sn-tools">
           <span className="sn-hide-phone"><ThemeToggle /></span>
           <span className="sn-hide-phone"><CurrencyMenu currency={currency} onChange={setCurrency} /></span>
+          {signedIn && <a className="sn-wallet" href="/wallet" title="Wallet" aria-label="Wallet" onClick={() => setMenuOpen(false)}><Icon name="wallet" /><WalletBalance signedIn currency={currency} /></a>}
           <a className="sn-round sn-cart" href="/checkout" title="Cart" aria-label="Cart" onClick={() => setMenuOpen(false)}><Icon name="cart" />{cartBadge}</a>
           <NotificationBell signedIn={signedIn} />
           {signedIn

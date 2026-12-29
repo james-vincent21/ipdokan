@@ -6,7 +6,9 @@ import { useErrorToast } from "@/lib/toast";
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 const QUICK_AMOUNTS = { USD: [5, 10, 40, 100], BDT: [500, 1000, 5000, 10000] };
-const METHOD_LABEL = { zinipay: "ZiniPay", cryptomus: "Cryptomus", wallet: "Wallet" };
+const METHOD_LABEL = { zinipay: "ZiniPay", cryptomus: "Cryptomus", binance: "Binance Pay", wallet: "Wallet" };
+// Ways to pay for a recharge, in the order shown. Only the ones set up on the server are offered.
+const RECHARGE_METHODS = [{ key: "binance", label: "Binance Pay", detail: "Send USDT from the Binance app" }, { key: "cryptomus", label: "Cryptomus", detail: "USDT, BTC, ETH & other crypto" }, { key: "zinipay", label: "ZiniPay", detail: "bKash, Nagad, Rocket" }];
 
 function money(amount, currency) {
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: currency === "BDT" ? 0 : 2, maximumFractionDigits: 2 }).format(amount); }
@@ -31,6 +33,7 @@ export function WalletPage() {
   const [wallet, setWallet] = useState(null);
   const [currency, setCurrency] = useState("BDT");
   const [amount, setAmount] = useState("1000");
+  const [chosenMethod, setChosenMethod] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useErrorToast(error);
@@ -92,7 +95,9 @@ export function WalletPage() {
   const bonusRule = wallet?.bonus;
   const bonusUsd = bonusRule?.percent > 0 && value + 1e-9 >= bonusRule.threshold[currency] ? Math.floor(Math.round(creditUsd * 100) * bonusRule.percent / 100 + 1e-9) / 100 : 0;
   const totalUsd = Math.round((creditUsd + bonusUsd) * 100) / 100;
-  const methodReady = Boolean(wallet?.methods?.[currency]);
+  const methods = RECHARGE_METHODS.filter((item) => wallet?.methods?.[currency]?.includes(item.key));
+  const method = methods.find((item) => item.key === chosenMethod) || methods[0];
+  const usdMethods = RECHARGE_METHODS.filter((item) => wallet?.methods?.USD?.includes(item.key)).map((item) => item.label).join(" or ");
   const amountError = !amount ? "Enter an amount." : !Number.isFinite(value) ? "Enter a number." : value < min ? `Minimum ${money(min, currency)}.` : value > max ? `Maximum ${money(max, currency)} at a time.` : currency === "BDT" && !Number.isInteger(value) ? "Enter whole taka." : "";
 
   function switchCurrency(next) {
@@ -106,7 +111,7 @@ export function WalletPage() {
     if (amountError) return setError(amountError);
     setBusy(true); setError("");
     try {
-      const response = await fetch(`${apiUrl}/api/wallet/topups`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency, amount: value }) });
+      const response = await fetch(`${apiUrl}/api/wallet/topups`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency, amount: value, method: method?.key }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not start the recharge.");
       window.location.assign(result.url);
@@ -133,8 +138,11 @@ export function WalletPage() {
           <form className="wallet-recharge" onSubmit={recharge}>
             <div className="wallet-currency" role="group" aria-label="Recharge currency">
               <button type="button" className={currency === "BDT" ? "is-selected" : ""} aria-pressed={currency === "BDT"} onClick={() => switchCurrency("BDT")}><strong>BDT ৳</strong><small>bKash, Nagad, Rocket via ZiniPay</small></button>
-              <button type="button" className={currency === "USD" ? "is-selected" : ""} aria-pressed={currency === "USD"} onClick={() => switchCurrency("USD")}><strong>USD $</strong><small>USDT, BTC, ETH via Cryptomus</small></button>
+              <button type="button" className={currency === "USD" ? "is-selected" : ""} aria-pressed={currency === "USD"} onClick={() => switchCurrency("USD")}><strong>USD $</strong><small>{usdMethods ? `USDT via ${usdMethods}` : "USDT & other crypto"}</small></button>
             </div>
+            {methods.length > 1 && <div className="wallet-currency" role="group" aria-label="Payment method">
+              {methods.map((item) => <button type="button" key={item.key} className={item === method ? "is-selected" : ""} aria-pressed={item === method} onClick={() => { setChosenMethod(item.key); setError(""); }}><strong>{item.label}</strong><small>{item.detail}</small></button>)}
+            </div>}
             <label className="wallet-amount"><span>Amount in {currency}</span>
               <div><b aria-hidden="true">{currency === "BDT" ? "৳" : "$"}</b><input type="number" inputMode="decimal" min={min} max={max} step={currency === "BDT" ? 1 : 0.01} value={amount} onChange={(event) => { setAmount(event.target.value); setError(""); }} /></div>
             </label>
@@ -150,7 +158,7 @@ export function WalletPage() {
               {!amountError && <small>{currency === "BDT" ? `${money(value, "BDT")} ÷ ${rate} = ${money(creditUsd, "USD")}` : `≈ ${money(Math.round(value * rate * 100) / 100, "BDT")} at 1 USD = ৳${rate}`}</small>}
             </div>
             {amountError && <p className="admin-image-error" role="alert">{amountError}</p>}
-            <button className="auth-submit" type="submit" disabled={busy || Boolean(amountError) || !methodReady}>{!methodReady ? `${currency} recharge is not available right now` : busy ? "Taking you to the payment page…" : `Recharge with ${currency === "BDT" ? "ZiniPay" : "Cryptomus"}`}</button>
+            <button className="auth-submit" type="submit" disabled={busy || Boolean(amountError) || !method}>{!method ? `${currency} recharge is not available right now` : busy ? "Taking you to the payment page…" : `Recharge with ${method.label}`}</button>
             <p className="wallet-fine-print">Minimum {money(wallet.minTopup.BDT, "BDT")} ({money(wallet.minTopup.USD, "USD")}). No fee on recharge; the {currency === "BDT" ? "taka" : "dollar"} amount you pay is added in USD{bonusRule?.percent > 0 ? `, plus ${bonusRule.percent}% extra from ${money(bonusRule.threshold.BDT, "BDT")} (${money(bonusRule.threshold.USD, "USD")})` : ""}. The 5% service fee applies when you buy.</p>
           </form>
         </section>

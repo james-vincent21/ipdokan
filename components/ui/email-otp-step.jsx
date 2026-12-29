@@ -60,7 +60,7 @@ export function EmailOtpStep({ email, onDone, onBack }) {
 
   return (
     <div className="auth-otp">
-      <p className="auth-otp-intro">We sent a 6-digit code to <strong>{email}</strong>. It expires in 5 minutes. Check your spam folder if you don&apos;t see it.</p>
+      <p className="auth-otp-intro">We sent an email to <strong>{email}</strong> with a 6-digit code. It expires in 10 minutes. Check your spam folder if you don&apos;t see it. Already have an account with this email? Go back and sign in, or use Google.</p>
       <form className="auth-form" onSubmit={verify}>
         <label>Verification code
           <input className="auth-otp-input" name="otp" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}

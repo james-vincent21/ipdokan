@@ -48,7 +48,8 @@ export function BinancePayPage() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Could not confirm the payment.");
       setInfo((current) => ({ ...current, status: result.status }));
-      if (result.status === "on_hold") { setNote({ text: result.error || "Your order is on hold for review.", error: true }); return; }
+      if (result.status === "on_hold") { setNote({ text: result.error || "Your payment is on hold for review.", error: true }); return; }
+      if (info?.kind === "topup") { if (result.status === "paid") window.setTimeout(() => window.location.assign(`/wallet?topup=${encodeURIComponent(info.topupId)}`), 1500); return; }
       const ids = (info?.orders || []).map((order) => order.id).join(",");
       window.setTimeout(() => window.location.assign(`/profile?payment=binance&orderIds=${encodeURIComponent(ids)}`), 1500);
     } catch (error) { setNote({ text: error.message, error: true }); }
@@ -57,8 +58,9 @@ export function BinancePayPage() {
 
   if (loadError) return <main className="binance-pay-page"><section className="binance-pay-card"><p role="alert">{loadError}</p><Link className="profile-home-link" href="/checkout">Back to checkout</Link></section></main>;
   if (!info) return <main className="binance-pay-page"><section className="binance-pay-card" aria-busy="true"><p>Loading payment…</p></section></main>;
+  const topup = info.kind === "topup";
   const done = info.status === "paid" || info.status === "processing";
-  if (info.status === "on_hold") return <main className="binance-pay-page"><section className="binance-pay-card"><div className="binance-pay-done" role="status"><strong>Payment received — order on hold</strong><p>{note.text || "Something about this payment needs a check (amount or coin). Our team will confirm or contact you shortly."}</p></div><Link className="profile-home-link" href="/profile">Go to my account</Link></section></main>;
+  if (info.status === "on_hold") return <main className="binance-pay-page"><section className="binance-pay-card"><div className="binance-pay-done" role="status"><strong>Payment received — {topup ? "recharge" : "order"} on hold</strong><p>{note.text || "Something about this payment needs a check (amount or coin). Our team will confirm or contact you shortly."}</p></div><Link className="profile-home-link" href={topup ? "/wallet" : "/profile"}>{topup ? "Go to my wallet" : "Go to my account"}</Link></section></main>;
 
   return <main className="binance-pay-page">
     <section className="binance-pay-card" aria-labelledby="binance-pay-title">
@@ -66,12 +68,12 @@ export function BinancePayPage() {
         <span className="binance-pay-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.3 14.6 6 9.5 11 7 8.5zM16.6 8l2.6 2.6-7.2 7.1-2.5-2.5zM4.8 10.7 7.4 13.2 4.8 15.8 2.2 13.2zM19.2 13.2l2.6 2.6-2.6 2.6-2.6-2.6zM12 18.8l2.6 2.6L12 24 9.4 21.4z" transform="translate(0 -1.5)" /></svg>
         </span>
-        <div><span className="auth-kicker">BINANCE PAY</span><h1 id="binance-pay-title">Pay {info.amount} USDT</h1></div>
+        <div><span className="auth-kicker">{topup ? "WALLET RECHARGE · BINANCE PAY" : "BINANCE PAY"}</span><h1 id="binance-pay-title">Pay {info.amount} USDT</h1></div>
       </header>
 
       {done ? <div className="binance-pay-done" role="status">
         <strong>{info.status === "paid" ? "Payment confirmed." : "Payment confirmed. Preparing your order…"}</strong>
-        <p>Taking you to your account, where your order will appear.</p>
+        <p>{topup ? <>The money is in your wallet. <Link href="/wallet">Open wallet</Link></> : "Taking you to your account, where your order will appear."}</p>
       </div> : <>
         <ol className="binance-pay-steps">
           <li>Open the <b>Binance app</b> → <b>Pay</b> → <b>Send</b>, then scan the QR or enter the Pay ID.</li>
@@ -96,9 +98,9 @@ export function BinancePayPage() {
         {note.text && <p className={`binance-pay-note${note.error ? " is-error" : ""}`} role="status">{note.text}</p>}
       </>}
 
-      <ul className="binance-pay-orders" aria-label="Orders in this payment">
+      {!topup && <ul className="binance-pay-orders" aria-label="Orders in this payment">
         {info.orders.map((order) => <li key={order.id}><span>{order.productName}{order.variantName ? ` · ${order.variantName}` : ""}{order.quantity > 1 ? ` × ${order.quantity}` : ""}</span><b>${Number(order.amount).toFixed(2)}</b></li>)}
-      </ul>
+      </ul>}
       <p className="binance-pay-help">Paid but it will not confirm? Contact support with your Binance Pay Order ID and we will check it by hand.</p>
     </section>
   </main>;

@@ -47,6 +47,20 @@ function prefersInstantSwap() {
   return window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 760px)").matches;
 }
 
+// The browser reports a dropped connection as "Failed to fetch" / "Load failed".
+const isNetworkError = (error) => error instanceof TypeError;
+const NETWORK_MESSAGE = "Could not connect. Check your internet connection and try again.";
+
+// Starting Google sign-in changes nothing on the account, so a dropped connection is tried once more.
+async function startGoogle(options) {
+  try { return await authClient.signIn.social(options); }
+  catch (error) {
+    if (!isNetworkError(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return authClient.signIn.social(options);
+  }
+}
+
 function GoogleLogo() {
   return <svg className="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.6-4.9L31 34c-1.8 1.2-4.1 2-7 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9A19.8 19.8 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg>;
 }
@@ -121,7 +135,7 @@ export function AuthCard({ onClose }) {
       if (result.error) return setMessage(result.error.message || "Could not sign in.");
       afterAuth();
     } catch (error) {
-      setMessage(error.message || "Could not reach the account server.");
+      setMessage(isNetworkError(error) ? NETWORK_MESSAGE : error.message || "Could not reach the account server.");
     } finally {
       setBusy(false);
       // Each token works once; get a fresh one for the next attempt.
@@ -139,7 +153,7 @@ export function AuthCard({ onClose }) {
       if (result.error) return setMessage(`${result.error.message || "Could not sign in."} Run npm run backend:seed-demo-admin and try again.`);
       afterAuth("/admin");
     } catch (error) {
-      setMessage(error.message || "Could not reach the account server.");
+      setMessage(isNetworkError(error) ? NETWORK_MESSAGE : error.message || "Could not reach the account server.");
     } finally {
       setBusy(false);
       turnstile.current?.reset();
@@ -153,13 +167,13 @@ export function AuthCard({ onClose }) {
       ? window.location.href
       : `${window.location.origin}/profile`;
     try {
-      const result = await authClient.signIn.social({ provider: "google", callbackURL });
+      const result = await startGoogle({ provider: "google", callbackURL });
       if (result.error) {
         setMessage(result.error.message || "Could not start Google sign-in.");
         setBusy(false);
       }
     } catch (error) {
-      setMessage(error.message || "Could not start Google sign-in.");
+      setMessage(isNetworkError(error) ? NETWORK_MESSAGE : error.message || "Could not start Google sign-in.");
       setBusy(false);
     }
   }

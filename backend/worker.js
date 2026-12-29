@@ -41,6 +41,8 @@ async function start() {
     worker.on("failed", (job, error) => console.error(`${label} job ${job?.name} failed (attempt ${job?.attemptsMade}):`, error.message));
     worker.on("error", (error) => console.error(`${label} worker:`, error.message));
   }
+  // How long each email took from request to hand-over to the mail server (no address or code in the log).
+  emailWorker.on("completed", (job) => console.log(`email job ${job.name} sent in ${((Date.now() - job.timestamp) / 1000).toFixed(1)}s (attempt ${job.attemptsMade})`));
   console.log(`Worker ready: email queue, tasks: ${enabled.join(", ")}`);
 
   const stop = async () => {

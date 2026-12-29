@@ -16,7 +16,7 @@ const walletTransactionSchema = new mongoose.Schema({
   bonusCents: { type: Number, default: 0, min: 0 },
   balanceAfterCents: { type: Number, default: null },
   // Top-ups: what the customer paid at the gateway, and the BDT rate used to convert it to USD.
-  method: { type: String, enum: ["zinipay", "cryptomus", "wallet", "admin"], required: true },
+  method: { type: String, enum: ["zinipay", "cryptomus", "binance", "wallet", "admin"], required: true },
   paidAmount: { type: Number, default: 0 },
   paidCurrency: { type: String, enum: ["USD", "BDT"], default: "USD" },
   bdtPerUsd: { type: Number, default: 0 },
@@ -26,6 +26,9 @@ const walletTransactionSchema = new mongoose.Schema({
   cryptomusOrderId: { type: String, default: undefined, unique: true, sparse: true },
   cryptomusUuid: { type: String, default: "" },
   cryptomusTxid: { type: String, default: "" },
+  // Binance Pay: the reference in the /pay/binance link, and the Order ID the customer entered.
+  binancePayRef: { type: String, default: undefined, unique: true, sparse: true },
+  binanceTransactionId: { type: String, default: "" },
   // Purchases and refunds: the orders paid (or refunded) from the wallet.
   orderIds: { type: [mongoose.Schema.Types.ObjectId], default: [] },
   note: { type: String, default: "", maxlength: 300 },

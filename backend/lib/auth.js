@@ -6,7 +6,8 @@ import { captcha, emailOTP, jwt } from "better-auth/plugins";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { config } from "../config/env.js";
 import { authStorage } from "./redis.js";
-import { queueOtpEmail } from "./queue.js";
+import { queueExistingAccountEmail, queueOtpEmail } from "./queue.js";
+import { OTP_MINUTES } from "./mailer.js";
 import { logLogin } from "../controllers/activity.controller.js";
 
 export const auth = config.authEnabled ? betterAuth({
@@ -46,6 +47,15 @@ export const auth = config.authEnabled ? betterAuth({
     maxPasswordLength: 128,
     // With email configured, a new email account must enter the 6-digit code before it can sign in.
     requireEmailVerification: config.mailEnabled,
+    // Signing up with an email that already has an account answers like a normal sign-up (so nobody can test
+    // which emails exist) and Better Auth sends nothing. Send the code if the account was never verified,
+    // otherwise an email saying the account exists.
+    ...(config.mailEnabled ? {
+      onExistingUserSignUp: async ({ user }) => {
+        if (user.emailVerified) await queueExistingAccountEmail(user.email);
+        else await auth.api.sendVerificationOTP({ body: { email: user.email, type: "email-verification" } });
+      },
+    } : {}),
   },
   ...(config.mailEnabled ? {
     emailVerification: { sendOnSignUp: true, sendOnSignIn: true, autoSignInAfterVerification: true },
@@ -88,11 +98,11 @@ export const auth = config.authEnabled ? betterAuth({
       // Tokens must come from our own site (Cloudflare's test keys report another hostname, so only in production).
       ...(process.env.NODE_ENV === "production" ? { allowedHostnames: [new URL(config.frontendOrigin).hostname] } : {}),
     })] : []),
-    // Sign-up OTP: a 6-digit code, stored hashed in Redis for 5 minutes, 5 tries, emailed by the worker.
+    // Sign-up OTP: a 6-digit code, stored hashed in Redis for OTP_MINUTES, 5 tries, emailed by the worker.
     ...(config.mailEnabled ? [emailOTP({
       overrideDefaultEmailVerification: true,
       otpLength: 6,
-      expiresIn: 300,
+      expiresIn: OTP_MINUTES * 60,
       allowedAttempts: 5,
       storeOTP: "hashed",
       sendVerificationOTP: (data) => queueOtpEmail(data),
