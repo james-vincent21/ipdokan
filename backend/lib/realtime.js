@@ -14,6 +14,7 @@ import { AdminEmail } from "../models/admin-email.model.js";
 import mongoose from "mongoose";
 import { Cart, Notification } from "../models/notification.model.js";
 import { createRedis, redisEnabled } from "./redis.js";
+import { cleanSitePath } from "./links.js";
 
 let io = null;
 // The worker has no Socket.IO server: it publishes through Redis and the API processes deliver.
@@ -87,7 +88,7 @@ export function initRealtime(httpServer) {
 }
 
 function publicNotification(doc) {
-  return { id: String(doc._id), type: doc.type, title: doc.title, message: doc.message, link: doc.link, read: doc.read, createdAt: doc.createdAt };
+  return { id: String(doc._id), type: doc.type, title: doc.title, message: doc.message, link: cleanSitePath(doc.link), read: doc.read, createdAt: doc.createdAt };
 }
 
 // Saves a notification for a user and pushes it to their open tabs. Never throws: a failed

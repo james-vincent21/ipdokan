@@ -26,6 +26,7 @@
     "mongoose": "^9.12.2",
     "next": "latest",
     "nodemailer": "^10.6.1",
+    "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",
     "recharts": "^3.10.1",

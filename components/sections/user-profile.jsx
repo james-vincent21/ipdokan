@@ -1,5 +1,6 @@
 "use client";
 
+import { TwoFactorCard } from "@/components/ui/two-factor";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { downloadInvoicePdf } from "@/lib/invoice-download";
@@ -155,6 +156,8 @@ export function UserProfile() {
             <div><span className="auth-kicker">WALLET BALANCE</span><strong>${Number(wallet.balanceUsd).toFixed(2)}</strong><small>≈ ৳{Number(wallet.balanceBdt).toLocaleString("en-US", { maximumFractionDigits: 2 })}</small></div>
             <a className="auth-submit profile-wallet-link" href="/wallet">Recharge / history</a>
           </section>}
+
+          <TwoFactorCard />
 
           {message && <p className="profile-notice" role="status">{message}</p>}
 

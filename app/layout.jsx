@@ -7,6 +7,7 @@ import { DEFAULT_THEME, THEME_SCRIPT } from "@/components/layout/theme-toggle";
 import { CardTilt } from "@/components/ui/card-tilt";
 import { DevModeBanner } from "@/components/layout/dev-mode-banner";
 import { Toaster } from "@/components/layout/toaster";
+import { TwoFactorPrompt } from "@/components/ui/two-factor";
 import { ActivityTracker } from "@/components/layout/activity-tracker";
 import { PRELOADER_HEAD_SCRIPT, SitePreloader } from "@/components/layout/site-preloader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -49,7 +50,7 @@ export default function RootLayout({ children }) {
         <Script id="preloader-head" strategy="beforeInteractive">{PRELOADER_HEAD_SCRIPT}</Script>
         <Script id="gtm-init" strategy="beforeInteractive">{GTM_SCRIPT}</Script>
         <Script id="gtm-loader" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
-        <SitePreloader /><DevModeBanner />{children}<CardTilt /><Toaster /><ActivityTracker /></body>
+        <SitePreloader /><DevModeBanner />{children}<CardTilt /><Toaster /><TwoFactorPrompt /><ActivityTracker /></body>
     </html>
   );
 }

@@ -11,15 +11,19 @@ import { recordActivity } from "../controllers/activity.controller.js";
 import { ipLookup } from "../controllers/ip-lookup.controller.js";
 import { listNotifications, markNotificationsRead, setNotificationRead } from "../lib/realtime.js";
 import { addProductReview, completeDemoPayment, createOrder, createStripeCheckout, listMyOrders, listProductReviews, listProducts, paymentMode, toggleProductReviewLike } from "../controllers/store.controller.js";
+import { browserSession, disconnectTwoFactor, enableTwoFactor, renewBackupCodes, sendSetupCode, setupTwoFactor, twoFactorStatus, verifyTwoFactor } from "../controllers/two-factor.controller.js";
+import { requireWalletCode } from "../middleware/two-factor.middleware.js";
+import { noLinks } from "../controllers/link.controller.js";
+import { withApprovedLinks } from "../lib/links.js";
 
 const router = Router();
 router.get("/site-status", getSiteStatus);
 router.get("/ip-lookup", ipLookup);
-router.get("/products", listProducts);
+router.get("/products", withApprovedLinks, listProducts);
 router.get("/proxies", listProxyStore);
 router.get("/payments/mode", paymentMode);
 router.get("/products/:id/reviews", optionalAuth, listProductReviews);
-router.post("/products/:id/reviews", requireAuth, addProductReview);
+router.post("/products/:id/reviews", requireAuth, noLinks("Links are not allowed in reviews."), addProductReview);
 router.post("/products/:id/reviews/:reviewId/like", requireAuth, toggleProductReviewLike);
 router.post("/coupons/check", optionalAuth, checkCoupon);
 router.post("/activity", optionalAuth, recordActivity);
@@ -37,7 +41,7 @@ router.post("/payments/cryptomus/confirm", requireAuth, confirmCryptomusPayment)
 router.post("/payments/binance/create", requireAuth, createBinancePayment);
 router.get("/payments/binance/:ref", requireAuth, binancePaymentInfo);
 router.post("/payments/binance/:ref/confirm", requireAuth, confirmBinancePayment);
-router.post("/payments/wallet/create", requireAuth, payWithWallet);
+router.post("/payments/wallet/create", requireAuth, requireWalletCode, payWithWallet);
 router.get("/wallet", requireAuth, getWallet);
 router.get("/wallet/balance", requireAuth, getWalletBalance);
 router.post("/wallet/topups", requireAuth, createTopup);
@@ -56,4 +60,13 @@ router.patch("/notifications/:id", requireAuth, async (req, res, next) => {
 router.post("/notifications/read", requireAuth, async (req, res, next) => {
   try { await markNotificationsRead(req.user.id); res.json({ ok: true }); } catch (error) { next(error); }
 });
+// Google Authenticator: connect it, and check a code for a purchase or the admin panel.
+router.use("/two-factor", requireAuth, browserSession);
+router.get("/two-factor", twoFactorStatus);
+router.post("/two-factor/email-code", sendSetupCode);
+router.post("/two-factor/setup", setupTwoFactor);
+router.post("/two-factor/enable", enableTwoFactor);
+router.post("/two-factor/verify", verifyTwoFactor);
+router.post("/two-factor/backup-codes", renewBackupCodes);
+router.post("/two-factor/disconnect", disconnectTwoFactor);
 export default router;

@@ -1,0 +1,41 @@
+/* Google Authenticator: purchase dialog, admin panel gate and profile card (components/ui/two-factor.jsx). */
+.tfa-dialog, .tfa-gate, .tfa-card { --tfa-text: #14213d; --tfa-muted: #56607a; --tfa-surface: #fff; --tfa-field: #f3f6fc; --tfa-line: #d6deee; --tfa-link: #0b57c2; --tfa-error: #b3261e; }
+html[data-theme="dark"] :is(.tfa-dialog, .tfa-gate, .tfa-card) { --tfa-text: #eef3ff; --tfa-muted: #aab6d0; --tfa-surface: #111a2e; --tfa-field: #1a2540; --tfa-line: #2c3a5c; --tfa-link: #8ab8ff; --tfa-error: #ffb4ab; }
+.tfa-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 22px 22px; overflow-y: auto; border: 1px solid var(--tfa-line); border-radius: 18px; background: var(--tfa-surface); color: var(--tfa-text); }
+.tfa-dialog::backdrop { background: rgb(6 12 28 / 65%); }
+.tfa-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: var(--tfa-muted); font-size: 26px; line-height: 1; cursor: pointer; }
+.tfa-gate { display: grid; place-items: center; min-height: 60vh; padding: 20px 0; }
+.tfa-gate > * { width: min(420px, 100%); padding: 26px 22px; border: 1px solid var(--tfa-line); border-radius: 18px; background: var(--tfa-surface); }
+.tfa-step { display: grid; gap: 14px; max-width: 420px; color: var(--tfa-text); }
+.tfa-step h3 { margin: 0; padding-right: 36px; color: var(--tfa-text); font-size: 1.2rem; }
+.tfa-step p, .tfa-step small, .tfa-loading { margin: 0; color: var(--tfa-muted); font-size: .94rem; line-height: 1.5; overflow-wrap: anywhere; }
+.tfa-step strong { color: var(--tfa-text); }
+.tfa-step .auth-submit { width: 100%; min-height: 48px; }
+.tfa-step a.auth-submit { display: grid; place-items: center; }
+.tfa-form { display: grid; gap: 12px; }
+.tfa-form label { display: grid; gap: 6px; color: var(--tfa-text); font-size: .9rem; font-weight: 600; }
+.tfa-form input { width: 100%; height: 56px; border: 1px solid var(--tfa-line); border-radius: 12px; background: var(--tfa-field); color: var(--tfa-text); font-size: 26px; font-weight: 700; letter-spacing: 8px; text-align: center; }
+.tfa-form input.is-backup { font-size: 20px; letter-spacing: 3px; }
+.tfa-form input:focus-visible { outline: 3px solid var(--tfa-link); outline-offset: 1px; }
+.tfa-link { min-height: 40px; border: 0; background: none; color: var(--tfa-link); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.tfa-step a:not(.auth-submit) { color: var(--tfa-link); }
+.tfa-qr { justify-self: center; width: 200px; height: 200px; border-radius: 12px; background: #fff; }
+.tfa-manual code { display: block; margin-top: 6px; padding: 10px; border-radius: 10px; background: var(--tfa-field); color: var(--tfa-text); font-size: .95rem; user-select: all; }
+.tfa-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 12px; border-radius: 12px; background: var(--tfa-field); list-style: none; }
+.tfa-codes li { color: var(--tfa-text); font-family: ui-monospace, Menlo, monospace; font-size: .95rem; text-align: center; }
+.tfa-step .tfa-check { font-weight: 500; display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--tfa-text); font-size: .92rem; }
+.tfa-step .tfa-check input { width: 20px; height: 20px; flex: none; }
+.tfa-step .tfa-error { color: var(--tfa-error); font-weight: 600; }
+.tfa-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.tfa-card-head > div:not(.tfa-card-actions) { flex: 1 1 260px; }
+.tfa-card-head h2 { margin: 0 0 4px; color: var(--tfa-text); font-size: 1.1rem; }
+.tfa-card-head p { margin: 0; color: var(--tfa-muted); }
+.tfa-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tfa-card > .tfa-step { margin-top: 18px; }
+.tfa-logo { justify-self: center; width: 64px; height: 64px; }
+.tfa-card { scroll-margin-top: 110px; }
+.tfa-card-head .tfa-logo { width: 48px; height: 48px; flex: none; }
+.tfa-state { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--tfa-field); color: var(--tfa-muted); font-size: .8rem; vertical-align: middle; }
+.tfa-state.is-on { background: #d9f5e3; color: #0a5c2b; }
+.tfa-card .tfa-how { margin: 18px 0 8px; color: var(--tfa-text); font-size: 1rem; }
+.tfa-steps { display: grid; gap: 8px; margin: 0; padding-left: 22px; color: var(--tfa-muted); line-height: 1.5; }

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Blog } from "../models/blog.model.js";
+import { cleanHref, cleanSitePath, cleanText, isSitePath } from "../lib/links.js";
 
 const MAX_CONTENT = 100000;
 
@@ -43,7 +44,7 @@ function readBody(body) {
     if (seo[key].length > max) return { error: `${SEO_LABELS[key]} must be ${max} characters or fewer.` };
   }
   if (seo.canonical && !/^(https:\/\/|\/)/.test(seo.canonical)) return { error: "The canonical URL must start with https:// or /." };
-  if (seo.relatedPath && !/^\/[^\s"'<>]*$/.test(seo.relatedPath)) return { error: "The related page must be a path on this site, for example /isp-proxy." };
+  if (seo.relatedPath && !isSitePath(seo.relatedPath)) return { error: "The related page must be a path on this site, for example /isp-proxy." };
   return { title, content, excerpt, coverImage, published: body?.published !== false, slug: typeof body?.slug === "string" ? body.slug : "", ...seo };
 }
 
@@ -57,7 +58,7 @@ function summaryOf(post) {
 const readingMinutes = (content) => Math.max(1, Math.round(String(content || "").split(/\s+/).filter(Boolean).length / 200));
 
 function publicCard(post) {
-  return { id: String(post._id), slug: post.slug, title: post.title, excerpt: summaryOf(post), coverImage: post.coverImage, coverAlt: post.coverAlt || "", publishedAt: post.publishedAt || post.createdAt, readingMinutes: readingMinutes(post.content) };
+  return { id: String(post._id), slug: post.slug, title: cleanText(post.title), excerpt: cleanText(summaryOf(post)), coverImage: post.coverImage, coverAlt: post.coverAlt || "", publishedAt: post.publishedAt || post.createdAt, readingMinutes: readingMinutes(post.content) };
 }
 
 const adminView = (post) => ({ id: String(post._id), slug: post.slug, title: post.title, excerpt: post.excerpt, coverImage: post.coverImage, content: post.content, published: post.published, publishedAt: post.publishedAt, authorEmail: post.authorEmail, updatedBy: post.updatedBy, createdAt: post.createdAt, updatedAt: post.updatedAt, ...pickSeo(post) });
@@ -81,7 +82,7 @@ export async function getBlog(req, res, next) {
     const post = await Blog.findOne({ slug: String(req.params.slug || "").toLowerCase(), published: true }).lean();
     if (!post) return res.status(404).json({ error: "Post not found." });
     const more = await Blog.find({ published: true, _id: { $ne: post._id } }, { title: 1, slug: 1, excerpt: 1, coverImage: 1, content: 1, publishedAt: 1, createdAt: 1 }).sort({ publishedAt: -1 }).limit(3).lean();
-    res.json({ post: { ...publicCard(post), content: post.content, updatedAt: post.updatedAt, ...pickSeo(post) }, more: more.map(publicCard) });
+    res.json({ post: { ...publicCard(post), content: cleanText(post.content), updatedAt: post.updatedAt, ...pickSeo(post), canonical: cleanHref(post.canonical) || "", relatedPath: cleanSitePath(post.relatedPath) }, more: more.map(publicCard) });
   } catch (error) { next(error); }
 }
 

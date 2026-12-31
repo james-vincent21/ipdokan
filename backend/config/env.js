@@ -116,6 +116,8 @@ export const config = {
     ...(process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean),
     ...(demoAdminEnabled ? [demoAdminEmail.toLowerCase()] : []),
   ])],
+  // Also ask admins for a Google Authenticator code when they open the admin panel (customers choose 2FA themselves).
+  adminTwoFactor: process.env.ADMIN_TWO_FACTOR === "true",
   demoAdminEnabled,
   demoAdminEmail,
   demoAdminPassword,

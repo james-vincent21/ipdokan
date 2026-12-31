@@ -14,6 +14,7 @@ import { notifyOrderPaid } from "../lib/order-notifications.js";
 import { holdOrders } from "../lib/order-hold.js";
 import { notifyUser } from "../lib/realtime.js";
 import { CouponError, normalizeCouponCode, orderDiscount, validCheckoutId } from "./coupon.controller.js";
+import { cleanText, hasLink, safeCodes } from "../lib/links.js";
 
 function parseCodeList(input) {
   const list = Array.isArray(input) ? input : typeof input === "string" ? input.split(/\r?\n/) : [];
@@ -99,7 +100,7 @@ export function publicProduct(product, locationOptions = []) {
     id: product._id,
     slug: product.slug || "",
     name: product.name,
-    description: product.description,
+    description: cleanText(product.description),
     codeNumber: product.codeNumber,
     imageUrl: product.imageUrl,
     category: product.category,
@@ -483,9 +484,25 @@ async function createRenewalOrder(req, res) {
   res.status(201).json({ order: { id: order.id, productName: order.productName, quantity: order.quantity, amount: order.amount, discount: order.discount, currency: order.currency, status: order.status }, message: "Renewal created. After payment your proxies are extended automatically; the IPs and login stay the same." });
 }
 
+// If the code saved on a paid order was replaced by a link, the customer gets the code that was
+// reserved for that order in the product's stock instead.
+export async function withStockCodes(orders) {
+  const changed = orders.filter((order) => order.status === "paid" && [order.deliveredCode, ...(order.deliveredCodes || [])].some(hasLink));
+  if (!changed.length) return orders;
+  const products = await Product.find({ _id: { $in: changed.map((order) => order.productId) } }, { codes: 1, variants: 1 }).lean();
+  const stock = products.flatMap((product) => [...(product.codes || []), ...(product.variants || []).flatMap((variant) => variant.codes || [])]);
+  return orders.map((order) => {
+    if (!changed.includes(order)) return order;
+    const codes = stock.filter((code) => code.orderId && String(code.orderId) === String(order._id)).map((code) => code.value);
+    if (codes.length !== (order.quantity || 1) || codes.some(hasLink)) return order;
+    console.error(`SECURITY: order ${order._id} holds a link in place of its code; the code from stock was shown.`);
+    return { ...order, deliveredCode: codes[0], deliveredCodes: codes };
+  });
+}
+
 export async function listMyOrders(req, res, next) {
   try {
-    const orders = await Order.find({ userId: req.user.id }).sort({ createdAt: -1 }).lean();
+    const orders = await withStockCodes(await Order.find({ userId: req.user.id }).sort({ createdAt: -1 }).lean());
     // Products this customer has already rated, so the "rate your purchase" pop-up is not shown for them again.
     const productIds = [...new Set(orders.filter((order) => order.status === "paid").map((order) => String(order.productId)))];
     // Current plan prices, so a delivered proxy order can be renewed from the profile.
@@ -497,7 +514,7 @@ export async function listMyOrders(req, res, next) {
       return variant ? { USD: Number(variant.priceUsd ?? variant.price) || 0, BDT: Number(variant.priceBdt) || 0 } : null;
     };
     const reviewed = new Set(productIds.length ? (await Product.find({ _id: { $in: productIds }, "reviews.userId": String(req.user.id) }, { _id: 1 }).lean()).map((product) => String(product._id)) : []);
-    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? order.deliveredCode : "", deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [], onHold: Boolean(order.onHold && order.status === "pending"), isProxyOrder: order.source === "myproxyapi", renewOf: order.renewOf || null, renewPrice: renewPrice(order), renewCount: order.supplierOrders?.length || 0, lastRenewedAt: order.lastRenewedAt || null, expiresAt: order.source === "myproxyapi" ? earliestEnd(order.supplierOrders) : "", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
+    res.json({ orders: orders.map((order) => ({ id: order._id, invoiceId: getInvoiceId(order), productId: order.productId, productName: order.productName, variantName: order.variantName || "", codeNumber: order.codeNumber, quantity: order.quantity || 1, amount: order.amount, discount: order.discount || 0, couponCode: order.couponCode || "", reviewed: reviewed.has(String(order.productId)), currency: order.currency, status: order.status, paymentMethod: order.paymentMethod || "", deliveredCode: order.status === "paid" ? safeCodes(order)[0] || "" : "", deliveredCodes: order.status === "paid" ? safeCodes(order) : [], onHold: Boolean(order.onHold && order.status === "pending"), isProxyOrder: order.source === "myproxyapi", renewOf: order.renewOf || null, renewPrice: renewPrice(order), renewCount: order.supplierOrders?.length || 0, lastRenewedAt: order.lastRenewedAt || null, expiresAt: order.source === "myproxyapi" ? earliestEnd(order.supplierOrders) : "", proxyProtocol: order.source === "myproxyapi" ? (order.supplierPlan?.protocol || "http") : "", deliveryPending: Boolean(order.supplierDeliveryPending), createdAt: order.createdAt, paidAt: order.paidAt })) });
   } catch (error) { next(error); }
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "@/lib/toast";
 import { PAYMENT_METHOD_LABEL } from "./admin-topups";
 import { Pagination, paginate } from "./admin-pagination";
 
@@ -39,6 +40,11 @@ export function AdminUserProfile({ api, userId, onClose, onActivity, onCredit })
   }, [onClose]);
 
   const user = data?.user;
+  async function resetTwoFactor() {
+    if (!window.confirm(`Reset Google Authenticator for ${user.email}?\n\nDo this only after you are sure the person asking owns this account.`)) return;
+    try { await api(`/admin/users/${user.id}/two-factor-reset`, { method: "POST" }); setData((current) => ({ ...current, user: { ...current.user, twoFactor: false } })); toast.success("Google Authenticator was reset."); }
+    catch (requestError) { toast.error(requestError.message); }
+  }
   const summary = data?.summary;
   const orders = (data?.orders || []).filter((order) => filter === "all" || (filter === "paid" ? order.status === "paid" : order.status !== "paid"));
   const ordersShown = paginate(orders, page, ORDERS_PER_PAGE);
@@ -73,6 +79,7 @@ export function AdminUserProfile({ api, userId, onClose, onActivity, onCredit })
             <div><dt>Joined</dt><dd>{date(user.createdAt)}</dd></div>
             <div><dt>Wallet balance</dt><dd>${user.walletBalanceUsd.toFixed(2)}</dd></div>
             <div><dt>User id</dt><dd><code>{user.id}</code></dd></div>
+            <div><dt>Google Authenticator</dt><dd>{user.twoFactor ? <button type="button" className="admin-secondary" onClick={resetTwoFactor}>Reset</button> : "Not connected"}</dd></div>
           </dl>
 
           <div className="admin-profile-stats">

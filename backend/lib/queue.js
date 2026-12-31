@@ -4,7 +4,7 @@
 // Without Redis, emails are sent straight away and the scheduled jobs run inside the API (server.js).
 import { Queue } from "bullmq";
 import { createQueueConnection, redisEnabled } from "./redis.js";
-import { existingAccountEmail, otpEmail, sendMail } from "./mailer.js";
+import { existingAccountEmail, otpEmail, securityEmail, sendMail } from "./mailer.js";
 
 export const EMAIL_QUEUE = "email";
 export const TASK_QUEUE = "tasks";
@@ -29,4 +29,10 @@ export async function queueExistingAccountEmail(email) {
   const message = existingAccountEmail(email);
   if (!redisEnabled) return sendMail(message);
   await getEmailQueue().add("existing-account", message);
+}
+
+export async function queueSecurityEmail(details) {
+  const message = securityEmail(details);
+  if (!redisEnabled) return sendMail(message);
+  await getEmailQueue().add("security", message, { removeOnComplete: true, removeOnFail: { age: 3600 } });
 }

@@ -65,6 +65,20 @@ export function existingAccountEmail(email) {
   };
 }
 
+// Google Authenticator emails: a code to connect the app, or a notice that something changed.
+export function securityEmail({ email, subject, heading, body, code = "" }) {
+  return {
+    to: email,
+    subject,
+    text: `${heading}\n\n${body}${code ? `\n\nCode: ${code}` : ""}`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:440px;margin:auto;padding:24px;color:#1b1f27">
+  <h2 style="margin:0 0 12px">${escapeHtml(heading)}</h2>
+  ${code ? `<p style="font-size:32px;font-weight:700;letter-spacing:8px;margin:0 0 18px;color:#1f4fd6">${escapeHtml(code)}</p>` : ""}
+  <p style="margin:0;color:#3d4350;font-size:14px">${escapeHtml(body)}</p>
+</div>`,
+  };
+}
+
 export async function sendMail(message) {
   await getTransport().sendMail({ from: config.mail.from, ...message });
 }

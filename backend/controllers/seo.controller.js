@@ -5,6 +5,7 @@ import { Blog } from "../models/blog.model.js";
 import { SEO_TEXT_LIMITS } from "../models/seo-fields.js";
 import { ProductActivity } from "../models/product-activity.model.js";
 import { categoryLocations } from "../lib/myproxyapi.js";
+import { cleanHref, cleanText } from "../lib/links.js";
 import { publicProduct } from "./store.controller.js";
 import { PROXY_TYPE_REDIRECTS, SEO_PAGES, SEO_PAGE_KEYS, SEO_PRODUCTS } from "../../lib/seo-content.mjs";
 
@@ -24,6 +25,15 @@ function savedSeo(seo) {
   result.updatedBy = value.updatedBy || "";
   result.updatedAt = value.updatedAt || null;
   return result;
+}
+
+// The same fields for the public site, without links that no owner approved.
+function publicSeo(seo) {
+  const value = savedSeo(seo);
+  for (const key of ["title", "description", "h1", "intro", "content", "faqTitle", "imageAlt"]) value[key] = cleanText(value[key]);
+  value.canonical = cleanHref(value.canonical);
+  if (value.faq) value.faq = value.faq.map((item) => ({ q: cleanText(item.q), a: cleanText(item.a) }));
+  return value;
 }
 
 // The default fields of a product page: the sheet's text for known slugs, otherwise the template formula.
@@ -84,7 +94,7 @@ export async function getSeoPage(req, res, next) {
     const key = String(req.params.key || "");
     if (!SEO_PAGES[key]) return res.status(404).json({ error: "Unknown page." });
     const page = await SeoPage.findOne({ key }).lean();
-    res.json({ key, seo: savedSeo(page?.seo) });
+    res.json({ key, seo: publicSeo(page?.seo) });
   } catch (error) { next(error); }
 }
 
@@ -98,7 +108,7 @@ export async function getProductPage(req, res, next) {
     const merged = PROXY_TYPE_REDIRECTS[product.source === "myproxyapi" ? product.supplierCategory : ""];
     const redirect = merged || (byId && product.slug ? `/product/${product.slug}` : "");
     const locations = product.source === "myproxyapi" && product.supplierCategory ? await categoryLocations(product.supplierCategory).catch(() => []) : [];
-    res.json({ product: publicProduct(product, locations), seo: savedSeo(product.seo), redirect, updatedAt: product.updatedAt });
+    res.json({ product: publicProduct(product, locations), seo: publicSeo(product.seo), redirect, updatedAt: product.updatedAt });
   } catch (error) { next(error); }
 }
 

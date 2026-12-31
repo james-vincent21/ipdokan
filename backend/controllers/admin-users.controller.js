@@ -7,6 +7,7 @@
 import mongoose from "mongoose";
 import { auth } from "../lib/auth.js";
 import { config } from "../config/env.js";
+import { removeTwoFactor, twoFactorOf } from "../lib/two-factor.js";
 import { AdminEmail } from "../models/admin-email.model.js";
 import { Wallet, WalletTransaction } from "../models/wallet.model.js";
 import { Cart, Notification } from "../models/notification.model.js";
@@ -72,6 +73,7 @@ export async function deleteUser(req, res, next) {
     await Promise.all([
       Cart.deleteMany({ userId }),
       Notification.deleteMany({ userId }),
+      removeTwoFactor(userId),
       // OAuth (bot / API) tokens and consents
       ...["oauthAccessToken", "oauthRefreshToken", "oauthConsent"].map((name) => db.collection(name).deleteMany({ userId: { $in: [user._id, userId] } })),
     ]);
@@ -209,6 +211,7 @@ export async function userProfile(req, res, next) {
       user: {
         id: userId, name: user.name || "", email: user.email || "", image: user.image || "", phone: user.phone || "",
         emailVerified: Boolean(user.emailVerified), banned: Boolean(user.banned), banReason: user.banReason || "", createdAt: user.createdAt || null,
+        twoFactor: Boolean(await twoFactorOf(user._id)),
         isAdmin: Boolean(adminEntry) || config.adminEmails.includes(String(user.email || "").toLowerCase()),
         walletBalanceUsd: (wallet?.balanceCents || 0) / 100,
       },

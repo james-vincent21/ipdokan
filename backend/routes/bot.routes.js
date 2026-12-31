@@ -36,6 +36,7 @@ import { binancePaymentInfo, confirmBinancePayment, createBinancePayment } from 
 import { confirmTopup, createTopup, getWallet, payWithWallet } from "../controllers/wallet.controller.js";
 import { config } from "../config/env.js";
 import { notifyAdmins } from "../lib/realtime.js";
+import { safeCodes } from "../lib/links.js";
 
 const router = Router();
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
@@ -70,7 +71,7 @@ const view = (order) => ({
   amount: order.amount,
   currency: order.currency,
   quantity: order.quantity,
-  deliveredCodes: order.status === "paid" ? (order.deliveredCodes?.length ? order.deliveredCodes : order.deliveredCode ? [order.deliveredCode] : []) : [],
+  deliveredCodes: order.status === "paid" ? safeCodes(order) : [],
   supplierDeliveryPending: Boolean(order.supplierDeliveryPending),
   supplierError: order.supplierError || "",
   paymentFailure: order.paymentFailure || "",

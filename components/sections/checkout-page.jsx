@@ -6,6 +6,7 @@ import { downloadInvoicePdf } from "@/lib/invoice-download";
 import { Icon } from "@/components/ui/icons";
 import { useCurrencyPreference } from "@/lib/currency-preference";
 import { DEFAULT_SERVICE_FEE_PERCENT } from "@/lib/service-fee";
+import { TwoFactorDialog, walletNeedsCode } from "@/components/ui/two-factor";
 import { CouponRedeem, checkoutCharge, couponWorksIn, newCheckoutId } from "@/lib/coupon";
 import { onCartChange, readCart, writeCart } from "@/lib/cart-store";
 import { useErrorToast } from "@/lib/toast";
@@ -94,6 +95,8 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
   const [paymentMode, setPaymentMode] = useState("loading");
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [chooser, setChooser] = useState("");
+  // The purchase waiting for its Google Authenticator code: { kind, method, checkoutId }.
+  const [codeFor, setCodeFor] = useState(null);
   const [serviceFeePercent, setServiceFeePercent] = useState(DEFAULT_SERVICE_FEE_PERCENT);
   const [walletBalance, setWalletBalance] = useState(null);
   // Optional coupon; its discount is taken off the product price before the service fee.
@@ -322,16 +325,16 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
       if (locationError) return setError(locationError);
     }
     if (hostedMethods.length) return setChooser(kind);
-    return kind === "product" ? purchaseProduct() : placeOrders();
+    return beginPurchase(kind);
   }
 
-  async function startStripeCheckout(orderIds, method = "") {
+  async function startStripeCheckout(orderIds, method = "", purchasePass = "") {
     if (method in paymentMethodInfo) {
       const response = await fetch(`${apiUrl}/api/payments/${method}/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ orderIds }),
+        body: JSON.stringify({ orderIds, purchasePass }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Could not start the ${paymentMethodInfo[method].label.replace(/^Pay (with|from) /, "")} payment.`);
@@ -365,13 +368,36 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
     window.location.assign(result.url);
   }
 
-  async function placeOrders(method = "") {
+  // Paying from the wallet needs a Google Authenticator code when the customer turned 2FA on; the pass it
+  // returns is only good for this checkoutId. Other methods go straight to the payment.
+  async function beginPurchase(kind, method = "") {
+    const checkoutId = newCheckoutId();
+    setError("");
+    if (method === "wallet") {
+      setBusy(true);
+      let needsCode;
+      try { needsCode = await walletNeedsCode(); }
+      catch (requestError) { setError(requestError.message); setChooser(""); return; }
+      finally { setBusy(false); }
+      if (needsCode) { setChooser(""); setCodeFor({ kind, method, checkoutId }); return; }
+    }
+    await runPurchase(kind, method, checkoutId, "");
+  }
+  function codeAccepted(purchasePass) {
+    const { kind, method, checkoutId } = codeFor;
+    setCodeFor(null);
+    return runPurchase(kind, method, checkoutId, purchasePass);
+  }
+  function runPurchase(kind, method, checkoutId, purchasePass) {
+    return kind === "product" ? purchaseProduct(method, checkoutId, purchasePass) : placeOrders(method, checkoutId, purchasePass);
+  }
+
+  async function placeOrders(method, checkoutId, purchasePass) {
     setBusy(true); setError(""); setMessage("");
     const orderIds = [];
     let remainingCart = [...cart];
     const currency = paymentMethodInfo[method]?.currency;
     let redirecting = false;
-    const checkoutId = newCheckoutId();
     try {
       for (const item of [...cart]) {
         const response = await fetch(`${apiUrl}/api/orders`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ productId: item.productId, variantId: item.variantId || undefined, locationId: item.locationId || undefined, protocol: item.protocol || undefined, renewOrderId: item.renewOrderId || undefined, quantity: item.quantity, currency: currency || item.currency, checkoutId, couponCode: coupon?.code || undefined }) });
@@ -383,12 +409,12 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
         persistCart(remainingCart);
         setProducts((current) => current.map((product) => product.id === item.productId ? { ...product, available: Math.max(0, product.available - item.quantity) } : product));
       }
-      redirecting = await startStripeCheckout(orderIds, method);
+      redirecting = await startStripeCheckout(orderIds, method, purchasePass);
     } catch (requestError) { setError(requestError.message); setChooser(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
     finally { if (!redirecting) setBusy(false); }
   }
 
-  async function purchaseProduct(method = "") {
+  async function purchaseProduct(method, checkoutId, purchasePass) {
     const amount = Number(quantity);
     if (!selectedProduct || !Number.isInteger(amount) || amount < 1 || amount > selectedAvailable) {
       setError(`Choose a quantity from 1 to ${selectedAvailable}.`);
@@ -401,7 +427,7 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ productId: selectedProduct.id, variantId: selectedVariant?.id || undefined, locationId: selectedLocation?.id || undefined, quantity: amount, currency: paymentMethodInfo[method]?.currency || paymentCurrency, checkoutId: newCheckoutId(), couponCode: coupon?.code || undefined }),
+        body: JSON.stringify({ productId: selectedProduct.id, variantId: selectedVariant?.id || undefined, locationId: selectedLocation?.id || undefined, quantity: amount, currency: paymentMethodInfo[method]?.currency || paymentCurrency, checkoutId, couponCode: coupon?.code || undefined }),
       });
       const result = await response.json();
       if (response.status === 401) throw new Error("Sign in before purchasing.");
@@ -411,13 +437,14 @@ export function CheckoutPage({ initialProducts = null, productId: pageProductId 
         available: Math.max(0, product.available - amount),
         variants: product.variants?.map((variant) => variant.id === selectedVariant?.id ? { ...variant, available: Math.max(0, variant.available - amount) } : variant),
       }));
-      redirecting = await startStripeCheckout([result.order.id], method);
+      redirecting = await startStripeCheckout([result.order.id], method, purchasePass);
     } catch (requestError) { setError(requestError.message); setChooser(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
     finally { if (!redirecting) setBusy(false); }
   }
 
   return <main className="checkout-page">
-    {chooser && <PaymentChooser methods={hostedMethods} amounts={chooserAmounts(chooser)} feePercent={serviceFeePercent} couponCode={coupon?.code || ""} walletBalance={walletBalance} busy={busy} onClose={() => setChooser("")} onChoose={(method) => (chooser === "product" ? purchaseProduct(method) : placeOrders(method))} />}
+    {chooser && <PaymentChooser methods={hostedMethods} amounts={chooserAmounts(chooser)} feePercent={serviceFeePercent} couponCode={coupon?.code || ""} walletBalance={walletBalance} busy={busy} onClose={() => setChooser("")} onChoose={(method) => beginPurchase(chooser, method)} />}
+    {codeFor && <TwoFactorDialog purpose="purchase" checkoutId={codeFor.checkoutId} onDone={codeAccepted} onClose={() => setCodeFor(null)} />}
     <div className="checkout-shell">
       {/* On a product page the H1 is the product name; "Checkout" is only the cart page's heading. */}
       {heading ? <header className="checkout-heading is-product"><span className="auth-kicker">IP DOKAN STORE</span><h1>{heading.h1}</h1>{heading.intro && <ProductDescription text={heading.intro} className="checkout-heading-intro" />}</header>

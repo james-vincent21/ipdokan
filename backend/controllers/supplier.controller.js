@@ -5,6 +5,7 @@ import { Product } from "../models/product.model.js";
 import { ProductActivity } from "../models/product-activity.model.js";
 import { config } from "../config/env.js";
 import { wholePrice } from "../utils/service-fee.js";
+import { safeCodes } from "../lib/links.js";
 import {
   SUPPLIER_CATEGORIES, SUPPLIER_PERIODS, SUPPLIER_PROTOCOLS, SupplierError,
   PROXY_CREDENTIAL_PATTERN, accountInfo, changeCredentials, changeProtocol, extendOrder, findEndTime, extractProxies, getPrice, listCategories, listPlans, orderDetails, parseCategory, parseLocationTree, placeOrder, supplierConfigured,
@@ -347,7 +348,7 @@ async function changeOrderProtocol(req, res, filter) {
   const label = protocol === "socks5" ? "SOCKS5" : "HTTP/HTTPS";
   res.json({
     protocol,
-    deliveredCodes: updated.deliveredCodes?.length ? updated.deliveredCodes : updated.deliveredCode ? [updated.deliveredCode] : [],
+    deliveredCodes: safeCodes(updated),
     failed,
     message: failed.length ? `Switched ${changed} of ${supplierOrders.length} proxy orders to ${label}. The rest could not be changed: ${failed.map((item) => item.error).join(" ")}` : `Protocol switched to ${label}.`,
   });

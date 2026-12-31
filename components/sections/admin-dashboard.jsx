@@ -13,6 +13,8 @@ import { AdminActivity } from "./admin-activity";
 import { AdminBlogs } from "./admin-blogs";
 import { AdminSeo } from "./admin-seo";
 import { AdminAccess } from "./admin-access";
+import { TwoFactorStep } from "@/components/ui/two-factor";
+import { AdminLinks } from "./admin-links";
 import { KpiCards, OrderStatusDonut, RevenueArea, TopProducts } from "./admin-overview-charts";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -94,10 +96,15 @@ export function AdminDashboard() {
   const filterActive = isFilterActive(orderFilter);
   const filterBar = <OrderFilterBar filter={orderFilter} onChange={setOrderFilter} variants={filterVariants} total={orders.length} shown={filteredOrders.length} />;
 
+  // True until a Google Authenticator code was entered in this browser (it lasts 12 hours).
+  const [needsCode, setNeedsCode] = useState(false);
   const api = useCallback(async (path, options = {}) => {
     const response = await fetch(`${apiUrl}/api${path}`, { ...options, credentials: "include", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers } });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Request failed.");
+    if (!response.ok) {
+      if (result.twoFactor) { clearAdminDashboardCache(); setNeedsCode(true); }
+      throw new Error(result.error || "Request failed.");
+    }
     return result;
   }, []);
 
@@ -167,6 +174,7 @@ export function AdminDashboard() {
     setLoading(true); setError("");
     try {
       const accessData = await api("/admin/access");
+      if (!accessData.twoFactor?.verified) { setNeedsCode(true); return; }
       const allowed = new Set(accessData.permissions || []);
       const when = (keys, path, pick) => keys.some((key) => allowed.has(key)) ? api(path).then(pick) : Promise.resolve(undefined);
       const [overview, productList, orderList, userList, adminList, activityList, reviewList] = await Promise.all([
@@ -458,7 +466,7 @@ export function AdminDashboard() {
         </div>
       </header>
       {message && <p className="admin-notice" role="status">{message}</p>}
-      {loading ? <p className="admin-loading">Loading admin data…</p> : error && !access ? <p className="admin-loading">Sign in with an authorized admin account to continue.</p> : <>
+      {needsCode ? <div className="tfa-gate"><TwoFactorStep purpose="admin" onDone={() => { setNeedsCode(false); setError(""); refresh(true); }} /></div> : loading ? <p className="admin-loading">Loading admin data…</p> : error && !access ? <p className="admin-loading">Sign in with an authorized admin account to continue.</p> : <>
         {access && !visibleTabs.length && <p className="admin-loading">Your admin account has no sections yet. Ask the owner to give you access.</p>}
         {tab === "Overview" && can("overview") && data.stats && <>
           {can("orders") && heldOrders.length > 0 && <button type="button" className="admin-held-banner" onClick={() => openTab("Orders")}><strong>{heldOrders.length} order{heldOrders.length === 1 ? "" : "s"} on hold</strong><span>Payment needs review: confirm or decline in Orders →</span></button>}
@@ -573,6 +581,7 @@ export function AdminDashboard() {
         {tab === "Product history" && can("product_history") && <section className="admin-card"><h2>Product activity <small>({productActivity?.length || 0})</small></h2><p>Product add, edit, delete, stock renewal, and cancellation events, with the admin and exact time.</p><div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>Product</th><th>Action</th><th>Admin</th><th>Details</th><th>Date and time</th></tr></thead><tbody>{(productActivity || []).map((entry) => <tr key={entry._id}><td>{entry.productName}</td><td>{({ added: "Added", edited: "Edited", deleted: "Deleted", stock_renewed: "Stock renewed", codes_added: "Codes added", order_cancelled: "Order cancelled — stock returned" })[entry.action] || entry.action}</td><td>{entry.adminEmail}</td><td>{entry.details || "—"}</td><td>{entry.createdAt ? new Date(entry.createdAt).toLocaleString() : "—"}</td></tr>)}</tbody></table>{!productActivity?.length && <p className="admin-empty">No product activity recorded yet.</p>}</div></section>}
         {tab === "Blogs" && can("blogs") && <AdminBlogs api={api} />}
         {tab === "SEO" && can("seo") && <AdminSeo api={api} />}
+        {tab === "Admins" && access?.owner && <AdminLinks api={api} />}
         {tab === "Admins" && can("admins") && <AdminAccess api={api} admins={admins} access={access} onChanged={(text) => { setError(""); setMessage(text); return refresh(true); }} />}
       </>}
     </div>
